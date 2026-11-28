@@ -22,7 +22,7 @@ import { getTransportIcon } from '../../config/transportIcons.js';
 import siteInfo from '../../config/siteInfo.js';
 import { ROLES } from '../../config/roles.js';
 import { useAuth } from '../../context/authContext.js';
-import { formatDuration, formatPrice } from '../../utils/format.js';
+import { formatDuration, formatPrice, formatTourCode } from '../../utils/format.js';
 import './TourDetailPage.css';
 
 const hotlineHref = `tel:${siteInfo.hotline.replace(/\s/g, '')}`;
@@ -205,7 +205,7 @@ const TourDetailPage = () => {
             <FontAwesomeIcon icon={typeStyle.icon} />
             {tour.ten_loai_tour}
           </Link>
-          <span className="tour-detail__code">Mã tour {tour.ma_tour}</span>
+          <span className="tour-detail__code">Mã tour {formatTourCode(tour.ma_tour)}</span>
         </p>
         <h1 className="tour-detail__title">{tour.ten_tour}</h1>
         {/* Bước 30: nút trái tim yêu thích đặt cạnh tiêu đề */}

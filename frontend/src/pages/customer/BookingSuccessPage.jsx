@@ -18,7 +18,14 @@ import { getErrorMessage } from '../../api/axiosClient.js';
 import { BOOKING_STATUS, MY_BOOKINGS_PATH, PAYMENT_STATUS } from '../../config/booking.js';
 import siteInfo from '../../config/siteInfo.js';
 import { toAssetUrl } from '../../utils/assetUrl.js';
-import { addDays, formatDateOnly, formatDuration, formatPrice, formatWeekday } from '../../utils/format.js';
+import {
+  addDays,
+  formatBookingCode,
+  formatDateOnly,
+  formatDuration,
+  formatPrice,
+  formatWeekday,
+} from '../../utils/format.js';
 import './BookingSuccessPage.css';
 
 // Chùm hạt tỏa ra quanh dấu tick (một lần khi vào trang), màu theo bảng màu của website
@@ -97,7 +104,7 @@ const BookingSuccessPage = () => {
           </h1>
           <p className="confirm__lead">
             Chúng tôi đã giữ <strong>{booking.so_luong_khach} chỗ</strong> cho bạn · Mã đơn{' '}
-            <strong>#{booking.ma_don}</strong>
+            <strong>{formatBookingCode(booking.ma_don, booking.ngay_dat)}</strong>
             <span className="confirm__status">{BOOKING_STATUS[booking.trang_thai_don].label}</span>
           </p>
         </header>

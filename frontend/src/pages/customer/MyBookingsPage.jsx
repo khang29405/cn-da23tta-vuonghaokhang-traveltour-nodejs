@@ -19,7 +19,14 @@ import { useAuth } from '../../context/authContext.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
 import { BOOKING_STATUS, PAYMENT_STATUS, myBookingPath } from '../../config/booking.js';
 import { toAssetUrl } from '../../utils/assetUrl.js';
-import { addDays, formatDateOnly, formatDateTime, formatPrice, toDateInputValue } from '../../utils/format.js';
+import {
+  addDays,
+  formatBookingCode,
+  formatDateOnly,
+  formatDateTime,
+  formatPrice,
+  toDateInputValue,
+} from '../../utils/format.js';
 import './MyBookingsPage.css';
 
 const TABS = [{ value: '', label: 'Tất cả' }, ...Object.entries(BOOKING_STATUS).map(([value, { label }]) => ({ value, label }))];
@@ -93,7 +100,8 @@ const BookingTicket = ({ booking, today }) => {
 
         <span className="ticket-row__stub">
           <span className="ticket-row__code">
-            <span className="ticket-row__label">Mã đơn</span>#{booking.ma_don}
+            <span className="ticket-row__label">Mã đơn</span>
+            {formatBookingCode(booking.ma_don, booking.ngay_dat)}
             <span className="ticket-row__booked">Đặt lúc {formatDateTime(booking.ngay_dat)}</span>
           </span>
           <span className="ticket-row__badges">

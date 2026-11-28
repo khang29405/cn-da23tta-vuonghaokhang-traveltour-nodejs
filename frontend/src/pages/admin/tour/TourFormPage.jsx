@@ -18,7 +18,7 @@ import * as categoryApi from '../../../api/categoryApi.js';
 import { getAdminTour, createTour, updateTour } from '../../../api/tourApi.js';
 import { getErrorMessage } from '../../../api/axiosClient.js';
 import { useFlashNotice } from '../../../hooks/useFlashNotice.js';
-import { formatDate, formatNumber } from '../../../utils/format.js';
+import { formatDate, formatNumber, formatTourCode } from '../../../utils/format.js';
 import { ADMIN_PATH } from '../../../config/roles.js';
 import './TourFormPage.css';
 
@@ -554,7 +554,7 @@ const TourForm = ({ tourId }) => {
       {backLink}
       <h1 className="dashboard-page__title tour-form__title">
         {pageTitle}
-        {isEdit && <span className="tour-form__subtitle">#{tour.ma_tour}</span>}
+        {isEdit && <span className="tour-form__subtitle">{formatTourCode(tour.ma_tour)}</span>}
       </h1>
       {isEdit ? <TourEditTabs tourId={tour.ma_tour}>{infoContent}</TourEditTabs> : infoContent}
     </div>

@@ -17,7 +17,7 @@ import { getAdminTours, deleteTour } from '../../../api/tourApi.js';
 import { getDestinations, getTourTypes } from '../../../api/categoryApi.js';
 import { getErrorMessage } from '../../../api/axiosClient.js';
 import { useFlashNotice } from '../../../hooks/useFlashNotice.js';
-import { formatDuration, formatPrice } from '../../../utils/format.js';
+import { formatDuration, formatPrice, formatTourCode } from '../../../utils/format.js';
 import { toAssetUrl } from '../../../utils/assetUrl.js';
 import { ADMIN_PATH } from '../../../config/roles.js';
 import './TourListPage.css';
@@ -166,7 +166,7 @@ const TourListPage = () => {
                 {tour.ten_tour}
               </Link>
               <span className="tour-table__meta">
-                #{tour.ma_tour} · {formatDuration(tour.so_ngay, tour.so_dem)} · Từ {tour.ten_diem_khoi_hanh},{' '}
+                {formatTourCode(tour.ma_tour)} · {formatDuration(tour.so_ngay, tour.so_dem)} · Từ {tour.ten_diem_khoi_hanh},{' '}
                 {tour.ten_phuong_tien.toLowerCase()}
               </span>
             </div>

@@ -27,6 +27,7 @@ import siteInfo from '../../config/siteInfo.js';
 import { toAssetUrl } from '../../utils/assetUrl.js';
 import {
   addDays,
+  formatBookingCode,
   formatDateOnly,
   formatDateTime,
   formatDuration,
@@ -163,12 +164,13 @@ const MyBookingDetailPage = () => {
   const paid = booking.thanh_toan.reduce((sum, item) => sum + item.so_tien, 0);
   const paidPercent = Math.min(100, Math.round((paid / booking.tong_tien) * 100));
   const tourPath = `/tour/${booking.ma_tour}`;
+  const bookingCode = formatBookingCode(booking.ma_don, booking.ngay_dat);
 
   return (
     <div className="container order-detail">
       <BackLink />
       <header className="order-detail__head">
-        <h1 className="order-detail__title">Đơn #{booking.ma_don}</h1>
+        <h1 className="order-detail__title">Đơn {bookingCode}</h1>
         <StatusBadge statusMap={BOOKING_STATUS} value={booking.trang_thai_don} />
       </header>
 
@@ -272,7 +274,7 @@ const MyBookingDetailPage = () => {
         <aside className="order-side" aria-label="Tóm tắt thanh toán">
           <div className="order-side__code">
             <span>Mã đơn</span>
-            <strong>#{booking.ma_don}</strong>
+            <strong>{bookingCode}</strong>
             <span className="order-side__booked">Đặt lúc {formatDateTime(booking.ngay_dat)}</span>
           </div>
 

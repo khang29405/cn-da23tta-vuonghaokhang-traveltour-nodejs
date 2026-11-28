@@ -52,3 +52,12 @@ export const formatDateTime = (value) => {
 };
 
 export const formatDuration = (soNgay, soDem) => (soDem > 0 ? `${soNgay} ngày ${soDem} đêm` : `${soNgay} ngày`);
+
+// Mã hiển thị suy ra từ khóa số trong CSDL, không lưu riêng; đường dẫn và API vẫn dùng số
+export const formatTourCode = (id) => `T${String(id).padStart(4, '0')}`;
+
+// DH + ngày đặt (yyMMdd) + số đơn, ví dụ đơn 12 đặt 28/11/2026 → DH261128-0012
+export const formatBookingCode = (id, bookedAt) => {
+  const [year, month, day] = bookedAt.slice(0, 10).split('-');
+  return `DH${year.slice(2)}${month}${day}-${String(id).padStart(4, '0')}`;
+};
