@@ -19,13 +19,11 @@ import { getTour } from '../../api/publicTourApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
 import { getTourTypeStyle, tourTypeCssVars } from '../../config/tourTypeStyles.js';
 import { getTransportIcon } from '../../config/transportIcons.js';
-import siteInfo from '../../config/siteInfo.js';
+import ContactLinks from '../../components/ContactLinks/ContactLinks.jsx';
 import { ROLES } from '../../config/roles.js';
 import { useAuth } from '../../context/authContext.js';
 import { formatDuration, formatPrice, formatTourCode } from '../../utils/format.js';
 import './TourDetailPage.css';
-
-const hotlineHref = `tel:${siteInfo.hotline.replace(/\s/g, '')}`;
 
 // Bước 27: thêm mục "Đánh giá" vào đây và vào phần nội dung
 const SECTIONS = [
@@ -287,8 +285,7 @@ const TourDetailPage = () => {
               <DepartureCards key={tour.ma_tour} departures={tour.lich_khoi_hanh} days={tour.so_ngay} tourId={tour.ma_tour} canBook={canBook} />
             ) : (
               <p className="tour-detail__muted">
-                Tour hiện chưa có lịch khởi hành còn chỗ. Gọi <a href={hotlineHref}>{siteInfo.hotline}</a> để được tư vấn
-                lịch mới.
+                Tour hiện chưa có lịch khởi hành còn chỗ. Liên hệ <ContactLinks /> để được tư vấn lịch mới.
               </p>
             )}
           </section>

@@ -34,8 +34,6 @@ const bookingSteps = [
 
 const paymentIcons = { cash: faMoneyBillWave, bank: faBuildingColumns };
 
-const hotlineHref = `tel:${siteInfo.hotline.replace(/\s/g, '')}`;
-
 const scrollToTop = () => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
@@ -100,7 +98,7 @@ const Footer = () => (
           </div>
         </div>
         <div className="footer__help-actions">
-          <a href={hotlineHref} className="btn btn--primary">
+          <a href={siteInfo.hotlineHref} className="btn btn--primary">
             <FontAwesomeIcon icon={faPhone} />
             {siteInfo.hotline}
           </a>

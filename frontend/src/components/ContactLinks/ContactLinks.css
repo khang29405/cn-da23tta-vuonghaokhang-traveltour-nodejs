@@ -1,0 +1,9 @@
+.contact-links a {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.contact-links svg {
+  margin-right: 4px;
+  font-size: 0.85em;
+}

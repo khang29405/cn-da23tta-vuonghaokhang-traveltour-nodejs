@@ -7,8 +7,6 @@ import { toAssetUrl } from '../../utils/assetUrl.js';
 import { addDays, formatDateOnly, formatPrice } from '../../utils/format.js';
 import './CancelBookingDialog.css';
 
-const hotlineHref = `tel:${siteInfo.hotline.replace(/\s/g, '')}`;
-
 const OrderSummary = ({ booking, bookingCode }) => {
   const returnDate = booking.so_ngay > 1 ? addDays(booking.ngay_khoi_hanh, booking.so_ngay - 1) : null;
   return (
@@ -100,7 +98,7 @@ export const CancelRequestDialog = ({ open, booking, bookingCode, onClose }) => 
         <li>Đơn chuyển sang “Đã hủy” trong mục Đơn của tôi. Tiền đã trả (sau khi trừ phí hủy) được hoàn qua chuyển khoản.</li>
       </ol>
       <div className="cancel-dialog__contacts">
-        <a href={hotlineHref} className="btn btn--primary">
+        <a href={siteInfo.hotlineHref} className="btn btn--primary">
           <FontAwesomeIcon icon={faPhone} />
           {siteInfo.hotline}
         </a>

@@ -1,7 +1,8 @@
 // Viết tách nhóm cho dễ đọc; link gọi điện và link Zalo tự bỏ khoảng trắng
 const hotline = '0974 714 067';
+const hotlineDigits = hotline.replace(/\s/g, '');
 // Zalo nhắn qua số hotline (https://zalo.me/<số điện thoại>), đổi hotline là link Zalo đổi theo
-const zalo = `https://zalo.me/${hotline.replace(/\s/g, '')}`;
+const zalo = `https://zalo.me/${hotlineDigits}`;
 
 // Đây là THÔNG TIN MẪU (không phải của tổ chức có thật), sửa tại đây là toàn bộ website cập nhật theo
 const siteInfo = {
@@ -10,6 +11,7 @@ const siteInfo = {
   slogan: 'Chọn ngày đi, giữ chỗ trước, chuyện còn lại để chúng tôi lo.',
   address: 'Đường Hoàng Hoa Thám, Phường Trà Vinh, Tỉnh Vĩnh Long',
   hotline,
+  hotlineHref: `tel:${hotlineDigits}`,
   zalo,
   email: 'khangtv29405@gmail.com',
   workingHours: '8:00 – 20:00, Thứ 2 – Thứ 7',

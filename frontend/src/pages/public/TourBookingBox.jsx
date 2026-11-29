@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCircleCheck, faPhone } from '@fortawesome/free-solid-svg-icons';
-import siteInfo from '../../config/siteInfo.js';
+import { faCircleCheck } from '@fortawesome/free-solid-svg-icons';
 import { bookingPath } from '../../config/booking.js';
 import { FEW_SEATS } from '../../components/TourCard/TourCard.jsx';
+import ContactLinks from '../../components/ContactLinks/ContactLinks.jsx';
 import { addDays, formatDateOnly, formatPrice, formatWeekday } from '../../utils/format.js';
 
-const hotlineHref = `tel:${siteInfo.hotline.replace(/\s/g, '')}`;
 const CHIP_COUNT = 4;
 
 // Đúng quy trình đặt tour của hệ thống (Bước 20–23), không phải câu quảng cáo
@@ -68,8 +67,7 @@ const TourBookingBox = ({ ref, tour, selected, onSelect, canBook, onShowAllDates
         </div>
       ) : (
         <p className="booking-box__empty">
-          Tour hiện chưa có lịch khởi hành còn chỗ. Gọi <a href={hotlineHref}>{siteInfo.hotline}</a> để được báo khi có lịch
-          mới.
+          Tour hiện chưa có lịch khởi hành còn chỗ. Liên hệ <ContactLinks /> để được báo khi có lịch mới.
         </p>
       )}
 
@@ -92,10 +90,7 @@ const TourBookingBox = ({ ref, tour, selected, onSelect, canBook, onShowAllDates
       )}
 
       <p className="booking-box__help">
-        Cần tư vấn?{' '}
-        <a href={hotlineHref}>
-          <FontAwesomeIcon icon={faPhone} /> {siteInfo.hotline}
-        </a>
+        Cần tư vấn? <ContactLinks />
       </p>
     </aside>
   );

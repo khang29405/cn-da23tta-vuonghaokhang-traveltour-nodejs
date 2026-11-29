@@ -39,8 +39,6 @@ import {
 } from '../../utils/format.js';
 import './MyBookingDetailPage.css';
 
-const hotlineHref = `tel:${siteInfo.hotline.replace(/\s/g, '')}`;
-
 // Dòng ngắn dưới thanh tiến trình, nói khách đang chờ việc gì
 const NEXT_STEP_TEXT = {
   cho_xac_nhan: 'Nhân viên sẽ gọi số liên hệ để xác nhận đơn và hướng dẫn thanh toán.',
@@ -376,7 +374,7 @@ const MyBookingDetailPage = () => {
           <div className="order-side__help">
             <p>Cần hỗ trợ về đơn này?</p>
             <div className="order-side__contacts">
-              <a href={hotlineHref} className="btn btn--outline">
+              <a href={siteInfo.hotlineHref} className="btn btn--outline">
                 <FontAwesomeIcon icon={faPhone} />
                 {siteInfo.hotline}
               </a>

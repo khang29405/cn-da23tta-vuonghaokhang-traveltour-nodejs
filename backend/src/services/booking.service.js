@@ -105,7 +105,7 @@ export const cancelBookingAndRestoreSeats = async (booking, transaction) => {
 };
 
 const CUSTOMER_CANCEL_ERRORS = {
-  [BOOKING_STATUS.CONFIRMED]: 'Đơn đã được nhân viên xác nhận nên không thể tự hủy, vui lòng gọi tổng đài để được hỗ trợ',
+  [BOOKING_STATUS.CONFIRMED]: 'Đơn đã được nhân viên xác nhận nên không thể tự hủy, vui lòng liên hệ tổng đài hoặc Zalo để được hỗ trợ',
   [BOOKING_STATUS.COMPLETED]: 'Chuyến đi đã hoàn tất, không thể hủy đơn',
   [BOOKING_STATUS.CANCELLED]: 'Đơn này đã được hủy trước đó',
 };

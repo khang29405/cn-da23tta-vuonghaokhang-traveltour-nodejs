@@ -278,11 +278,6 @@
   color: var(--color-text-muted);
 }
 
-.booking-box__empty a {
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 .booking-box__action {
   width: 100%;
   min-height: 46px;
@@ -338,10 +333,6 @@
   font-size: var(--text-sm);
   text-align: center;
   color: var(--color-text-muted);
-}
-
-.booking-box__help a {
-  font-weight: 600;
 }
 
 /* Thanh mục dính ngay dưới navbar (60px) trong lúc cuộn phần nội dung */
@@ -430,11 +421,6 @@
 .tour-detail__muted {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
-}
-
-.tour-detail__muted a {
-  font-weight: 600;
-  white-space: nowrap;
 }
 
 .day-plan {
