@@ -7,24 +7,33 @@ import {
   faMinus,
   faPlus,
   faRotateRight,
+  faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons';
 import FormField from '../../components/FormField/FormField.jsx';
 import Modal from '../../components/Modal/Modal.jsx';
 import TourImage from '../../components/TourImage/TourImage.jsx';
+import ContactLinks from '../../components/ContactLinks/ContactLinks.jsx';
 import { FEW_SEATS } from '../../components/TourCard/TourCard.jsx';
 import { useAuth } from '../../context/authContext.js';
 import { getTour } from '../../api/publicTourApi.js';
-import { createBooking } from '../../api/bookingApi.js';
+import { createBooking, getMyBookings } from '../../api/bookingApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
-import { PAYMENT_METHODS } from '../../config/booking.js';
-import siteInfo from '../../config/siteInfo.js';
+import { BOOKING_STATUS, PAYMENT_METHODS, myBookingPath } from '../../config/booking.js';
 import { toAssetUrl } from '../../utils/assetUrl.js';
 import { PHONE_PATTERN } from '../../utils/validation.js';
-import { addDays, formatDateOnly, formatDuration, formatPrice, formatWeekday } from '../../utils/format.js';
+import {
+  addDays,
+  formatBookingCode,
+  formatDateOnly,
+  formatDuration,
+  formatPrice,
+  formatWeekday,
+} from '../../utils/format.js';
 import './BookingPage.css';
 
 const MAX_NOTE = 500;
-const hotlineHref = `tel:${siteInfo.hotline.replace(/\s/g, '')}`;
+// Giới hạn tối đa của API; một khách hiếm khi có hơn 50 đơn đang chờ hoặc đã xác nhận
+const ACTIVE_BOOKING_LIMIT = 50;
 
 const toGuestCount = (value) => (/^\d+$/.test(String(value)) ? Number(value) : Number.NaN);
 
@@ -64,6 +73,53 @@ const focusField = (selector) => {
   field?.focus({ preventScroll: true });
 };
 
+// Chuỗi YYYY-MM-DD so sánh được trực tiếp; hai chuyến trùng khi khoảng ngày đi → về giao nhau
+const overlaps = (startA, endA, startB, endB) => startA <= endB && startB <= endA;
+
+// Đơn còn hiệu lực trùng thời gian với lịch đang chọn. Chỉ cảnh báo, không chặn: một tài khoản có thể đặt hộ người khác
+const findConflicts = (activeBookings, departure, days) => {
+  if (!departure) return [];
+  const end = addDays(departure.ngay_khoi_hanh, days - 1);
+  return activeBookings
+    .map((booking) => ({ ...booking, ngay_ve: addDays(booking.ngay_khoi_hanh, booking.so_ngay - 1) }))
+    .filter((booking) => overlaps(booking.ngay_khoi_hanh, booking.ngay_ve, departure.ngay_khoi_hanh, end))
+    .map((booking) => ({ ...booking, isSameDeparture: booking.ma_lich_khoi_hanh === departure.ma_lich_khoi_hanh }));
+};
+
+const ConflictNotice = ({ conflicts }) => {
+  const hasSameDeparture = conflicts.some((booking) => booking.isSameDeparture);
+  return (
+    <div className="alert alert--warning booking-conflict" role="status">
+      <FontAwesomeIcon icon={faTriangleExclamation} />
+      <div>
+        <p className="booking-conflict__title">
+          {hasSameDeparture ? 'Bạn đã có đơn cho lịch khởi hành này' : 'Thời gian chuyến đi trùng với đơn bạn đã đặt'}
+        </p>
+        <ul className="booking-conflict__list">
+          {conflicts.map((booking) => (
+            <li key={booking.ma_don}>
+              <Link to={myBookingPath(booking.ma_don)} target="_blank" rel="noreferrer">
+                {formatBookingCode(booking.ma_don, booking.ngay_dat)}
+              </Link>{' '}
+              · {booking.ten_tour} · {formatDateOnly(booking.ngay_khoi_hanh)}
+              {booking.so_ngay > 1 && ` – ${formatDateOnly(booking.ngay_ve)}`} · {booking.so_luong_khach} khách ·{' '}
+              {BOOKING_STATUS[booking.trang_thai_don].label}
+            </li>
+          ))}
+        </ul>
+        <p>
+          {hasSameDeparture && (
+            <>
+              Để thay đổi số khách trên đơn hiện có, vui lòng liên hệ <ContactLinks /> thay vì đặt đơn mới.{' '}
+            </>
+          )}
+          Nếu đơn này dành cho người đi khác, bạn vẫn có thể tiếp tục đặt tour.
+        </p>
+      </div>
+    </div>
+  );
+};
+
 const BookingSkeleton = () => (
   <div className="container booking-page" aria-busy="true" aria-label="Đang tải thông tin đặt tour">
     <div className="skeleton booking-page__skeleton-line" />
@@ -98,6 +154,7 @@ const BookingPage = () => {
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
+  const [activeBookings, setActiveBookings] = useState([]);
 
   const loadTour = useCallback(async () => {
     setLoadError('');
@@ -112,6 +169,20 @@ const BookingPage = () => {
   useEffect(() => {
     loadTour();
   }, [loadTour]);
+
+  // Tải không được thì bỏ qua cảnh báo, không ảnh hưởng việc đặt tour
+  useEffect(() => {
+    let ignore = false;
+    const statuses = ['cho_xac_nhan', 'da_xac_nhan'];
+    Promise.all(statuses.map((status) => getMyBookings({ status, limit: ACTIVE_BOOKING_LIMIT })))
+      .then((results) => {
+        if (!ignore) setActiveBookings(results.flatMap((result) => result.items));
+      })
+      .catch(() => {});
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const selectedId = Number(searchParams.get('lich'));
   const departure = tour?.lich_khoi_hanh.find((item) => item.ma_lich_khoi_hanh === selectedId) ?? null;
@@ -199,6 +270,7 @@ const BookingPage = () => {
 
   const guests = toGuestCount(form.so_luong_khach);
   const totalText = guests >= 1 ? formatPrice(tour.gia * guests) : '—';
+  const conflicts = findConflicts(activeBookings, departure, tour.so_ngay);
   const cover = tour.anh_tour[0]?.duong_dan_anh;
   const errorAlert = serverError && (
     <p className="alert alert--error booking-summary__alert" role="alert">
@@ -227,8 +299,7 @@ const BookingPage = () => {
         <div className="booking-section">
           <p>Tour hiện không còn lịch khởi hành nào nhận đặt chỗ.</p>
           <p className="booking-section__muted">
-            Gọi <a href={hotlineHref}>{siteInfo.hotline}</a> để được tư vấn lịch mới, hoặc{' '}
-            <Link to="/tour">xem các tour khác</Link>.
+            Liên hệ <ContactLinks /> để được tư vấn lịch mới, hoặc <Link to="/tour">xem các tour khác</Link>.
           </p>
         </div>
       ) : (
@@ -269,6 +340,7 @@ const BookingPage = () => {
                 })}
               </div>
               {errors.departure && <p className="form-error">{errors.departure}</p>}
+              {conflicts.length > 0 && <ConflictNotice conflicts={conflicts} />}
             </fieldset>
 
             <section className="booking-section">
@@ -423,8 +495,8 @@ const BookingPage = () => {
             </div>
 
             <p className="booking-summary__policy">
-              <strong>Hủy đơn:</strong> bạn tự hủy được khi đơn còn chờ xác nhận. Đơn đã xác nhận muốn hủy, vui lòng gọi{' '}
-              <a href={hotlineHref}>{siteInfo.hotline}</a>.
+              <strong>Hủy đơn:</strong> bạn tự hủy được khi đơn còn chờ xác nhận. Đơn đã xác nhận muốn hủy, vui lòng liên hệ{' '}
+              <ContactLinks />.
             </p>
 
             <div className="booking-summary__desktop">
@@ -502,6 +574,15 @@ const BookingPage = () => {
                 <dd>{totalText}</dd>
               </div>
             </dl>
+            {conflicts.length > 0 && (
+              <p className="alert alert--warning booking-review__conflict">
+                <FontAwesomeIcon icon={faTriangleExclamation} />
+                <span>
+                  Chuyến đi này trùng thời gian với đơn{' '}
+                  {conflicts.map((booking) => formatBookingCode(booking.ma_don, booking.ngay_dat)).join(', ')} của bạn.
+                </span>
+              </p>
+            )}
             <p className="booking-review__note">
               Gửi đơn là {guests} chỗ được giữ ngay. Nhân viên sẽ gọi để xác nhận đơn và hướng dẫn thanh toán.
             </p>
