@@ -339,6 +339,30 @@
   color: var(--color-accent);
 }
 
+.order-detail__notice {
+  margin-bottom: var(--space-4);
+}
+
+.order-side__cancel {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.order-side__cancel-btn {
+  width: 100%;
+  color: var(--color-danger);
+}
+
+.order-side__cancel-btn:hover:not(:disabled) {
+  background: #fdeeee;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
 .order-side__help {
   display: grid;
   gap: var(--space-2);
@@ -348,8 +372,19 @@
   color: var(--color-text-muted);
 }
 
-.order-side__call {
-  width: 100%;
+.order-side__contacts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.order-side__contacts .btn {
+  padding-inline: var(--space-2);
+  white-space: nowrap;
+}
+
+.order-side__hours {
+  font-size: var(--text-xs);
 }
 
 .order-detail__message {

@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faLocationDot,
   faPhone,
-  faEnvelope,
+  faCommentDots,
   faClock,
   faHeadset,
   faMoneyBillWave,
@@ -102,11 +102,11 @@ const Footer = () => (
         <div className="footer__help-actions">
           <a href={hotlineHref} className="btn btn--primary">
             <FontAwesomeIcon icon={faPhone} />
-            Gọi {siteInfo.hotline}
+            {siteInfo.hotline}
           </a>
-          <a href={`mailto:${siteInfo.email}`} className="btn btn--outline">
-            <FontAwesomeIcon icon={faEnvelope} />
-            Gửi email
+          <a href={siteInfo.zalo} target="_blank" rel="noreferrer" className="btn btn--outline">
+            <FontAwesomeIcon icon={faCommentDots} />
+            Zalo
           </a>
         </div>
       </div>
@@ -148,8 +148,10 @@ const Footer = () => (
             <span>{siteInfo.address}</span>
           </li>
           <li>
-            <FontAwesomeIcon icon={faEnvelope} />
-            <a href={`mailto:${siteInfo.email}`}>{siteInfo.email}</a>
+            <FontAwesomeIcon icon={faCommentDots} />
+            <a href={siteInfo.zalo} target="_blank" rel="noreferrer">
+              Zalo {siteInfo.hotline}
+            </a>
           </li>
           <li>
             <FontAwesomeIcon icon={faClock} />

@@ -1,0 +1,108 @@
+.cancel-dialog {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.cancel-dialog__order {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.cancel-dialog__image {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+.cancel-dialog__info {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cancel-dialog__code {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.cancel-dialog__tour {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.cancel-dialog__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.cancel-dialog__meta svg {
+  margin-right: 6px;
+  font-size: var(--text-xs);
+}
+
+.cancel-dialog__total {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--color-border);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.cancel-dialog__total strong {
+  font-size: var(--text-lg);
+  color: var(--color-text);
+}
+
+.cancel-dialog__heading {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.cancel-dialog__lead {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.cancel-dialog__steps {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+  list-style: decimal;
+  font-size: var(--text-sm);
+}
+
+.cancel-dialog__contacts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.cancel-dialog__hours {
+  font-size: var(--text-xs);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.cancel-dialog__list {
+  display: grid;
+  gap: var(--space-1);
+  padding-left: var(--space-5);
+  list-style: disc;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}

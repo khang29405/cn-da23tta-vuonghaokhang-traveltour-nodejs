@@ -7,8 +7,10 @@ import {
   faBus,
   faCalendarCheck,
   faCalendarDays,
+  faCircleCheck,
   faCircleExclamation,
   faClock,
+  faCommentDots,
   faFlag,
   faLocationDot,
   faMoneyBillWave,
@@ -20,7 +22,8 @@ import {
 import TourImage from '../../components/TourImage/TourImage.jsx';
 import StatusBadge from '../../components/StatusBadge/StatusBadge.jsx';
 import BookingProgress from './BookingProgress.jsx';
-import { getMyBooking } from '../../api/bookingApi.js';
+import CancelBookingDialog, { CancelRequestDialog } from './CancelBookingDialog.jsx';
+import { cancelMyBooking, getMyBooking } from '../../api/bookingApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
 import { BOOKING_STATUS, MY_BOOKINGS_PATH, PAYMENT_STATUS } from '../../config/booking.js';
 import siteInfo from '../../config/siteInfo.js';
@@ -114,6 +117,9 @@ const MyBookingDetailPage = () => {
   const [booking, setBooking] = useState(null);
   const [error, setError] = useState('');
   const [isNotFound, setIsNotFound] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [notice, setNotice] = useState(null);
 
   const loadBooking = useCallback(async () => {
     setError('');
@@ -129,6 +135,23 @@ const MyBookingDetailPage = () => {
   useEffect(() => {
     loadBooking();
   }, [loadBooking]);
+
+  const handleCancel = async () => {
+    setIsCancelling(true);
+    try {
+      const updated = await cancelMyBooking(booking.ma_don);
+      setBooking(updated);
+      setNotice({ type: 'success', text: `Đã hủy đơn. ${updated.so_luong_khach} chỗ đã giữ được trả lại cho lịch khởi hành.` });
+    } catch (err) {
+      // Thường là nhân viên vừa xác nhận đơn: báo lý do rồi tải lại để trang hiện đúng trạng thái mới
+      setNotice({ type: 'error', text: getErrorMessage(err) });
+      loadBooking();
+    } finally {
+      setIsCancelling(false);
+      setConfirmOpen(false);
+      window.scrollTo({ top: 0 });
+    }
+  };
 
   if (isNotFound) {
     return (
@@ -161,6 +184,10 @@ const MyBookingDetailPage = () => {
   if (!booking) return <DetailSkeleton />;
 
   const isCancelled = booking.trang_thai_don === 'da_huy';
+  // Cùng điều kiện với backend; backend vẫn kiểm tra lại vì nhân viên có thể vừa xác nhận đơn
+  const canCancel = booking.trang_thai_don === 'cho_xac_nhan';
+  // Đơn đã xác nhận vẫn để nút ở đúng chỗ đó, chỉ đổi thành hướng dẫn nhờ nhân viên hủy, để khách không phải đi tìm
+  const needsStaffToCancel = booking.trang_thai_don === 'da_xac_nhan';
   const paid = booking.thanh_toan.reduce((sum, item) => sum + item.so_tien, 0);
   const paidPercent = Math.min(100, Math.round((paid / booking.tong_tien) * 100));
   const tourPath = `/tour/${booking.ma_tour}`;
@@ -173,6 +200,13 @@ const MyBookingDetailPage = () => {
         <h1 className="order-detail__title">Đơn {bookingCode}</h1>
         <StatusBadge statusMap={BOOKING_STATUS} value={booking.trang_thai_don} />
       </header>
+
+      {notice && (
+        <div className={`alert alert--${notice.type} order-detail__notice`} role={notice.type === 'error' ? 'alert' : 'status'}>
+          <FontAwesomeIcon icon={notice.type === 'error' ? faCircleExclamation : faCircleCheck} />
+          <span>{notice.text}</span>
+        </div>
+      )}
 
       <div className="order-detail__layout">
         <div className="order-detail__main">
@@ -326,16 +360,54 @@ const MyBookingDetailPage = () => {
             </dl>
           </div>
 
-          {/* Bước 23: nút "Hủy đơn" cho đơn còn chờ xác nhận đặt ở đây */}
+          {(canCancel || needsStaffToCancel) && (
+            <div className="order-side__cancel">
+              <p>
+                {canCancel
+                  ? 'Đổi kế hoạch? Bạn tự hủy được khi nhân viên chưa xác nhận đơn.'
+                  : 'Đổi kế hoạch? Đơn đã xác nhận cần nhân viên hỗ trợ hủy.'}
+              </p>
+              <button type="button" className="btn btn--outline order-side__cancel-btn" onClick={() => setConfirmOpen(true)}>
+                <FontAwesomeIcon icon={faBan} />
+                {canCancel ? 'Hủy đơn' : 'Yêu cầu hủy đơn'}
+              </button>
+            </div>
+          )}
           <div className="order-side__help">
             <p>Cần hỗ trợ về đơn này?</p>
-            <a href={hotlineHref} className="btn btn--outline order-side__call">
-              <FontAwesomeIcon icon={faPhone} />
-              Gọi {siteInfo.hotline}
-            </a>
+            <div className="order-side__contacts">
+              <a href={hotlineHref} className="btn btn--outline">
+                <FontAwesomeIcon icon={faPhone} />
+                {siteInfo.hotline}
+              </a>
+              <a href={siteInfo.zalo} target="_blank" rel="noreferrer" className="btn btn--outline">
+                <FontAwesomeIcon icon={faCommentDots} />
+                Zalo
+              </a>
+            </div>
+            <p className="order-side__hours">Trả lời {siteInfo.workingHours}</p>
           </div>
         </aside>
       </div>
+
+      {canCancel && (
+        <CancelBookingDialog
+          open={confirmOpen}
+          booking={booking}
+          bookingCode={bookingCode}
+          isProcessing={isCancelling}
+          onConfirm={handleCancel}
+          onClose={() => setConfirmOpen(false)}
+        />
+      )}
+      {needsStaffToCancel && (
+        <CancelRequestDialog
+          open={confirmOpen}
+          booking={booking}
+          bookingCode={bookingCode}
+          onClose={() => setConfirmOpen(false)}
+        />
+      )}
     </div>
   );
 };

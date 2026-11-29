@@ -1,11 +1,16 @@
+// Viết tách nhóm cho dễ đọc; link gọi điện và link Zalo tự bỏ khoảng trắng
+const hotline = '0974 714 067';
+// Zalo nhắn qua số hotline (https://zalo.me/<số điện thoại>), đổi hotline là link Zalo đổi theo
+const zalo = `https://zalo.me/${hotline.replace(/\s/g, '')}`;
+
 // Đây là THÔNG TIN MẪU (không phải của tổ chức có thật), sửa tại đây là toàn bộ website cập nhật theo
 const siteInfo = {
   name: 'TravelTour',
   companyName: 'Công ty Du lịch TravelTour',
   slogan: 'Chọn ngày đi, giữ chỗ trước, chuyện còn lại để chúng tôi lo.',
   address: 'Đường Hoàng Hoa Thám, Phường Trà Vinh, Tỉnh Vĩnh Long',
-  // Viết tách nhóm cho dễ đọc; link gọi điện tự bỏ khoảng trắng
-  hotline: '0974 714 067',
+  hotline,
+  zalo,
   email: 'khangtv29405@gmail.com',
   workingHours: '8:00 – 20:00, Thứ 2 – Thứ 7',
   // Thanh toán chỉ ghi nhận trạng thái, không qua cổng trực tuyến
@@ -14,10 +19,10 @@ const siteInfo = {
     { type: 'cash', label: 'Tiền mặt tại văn phòng' },
     { type: 'bank', label: 'Chuyển khoản ngân hàng' },
   ],
-  // Đang trỏ tới trang chủ mạng xã hội; có trang riêng thì thay link (Zalo: https://zalo.me/<số điện thoại>)
+  // Đang trỏ tới trang chủ mạng xã hội; có trang riêng thì thay link
   socials: {
     facebook: 'https://facebook.com/',
-    zalo: 'https://zalo.me/',
+    zalo,
     tiktok: 'https://tiktok.com/',
   },
 };
