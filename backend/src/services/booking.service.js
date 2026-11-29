@@ -96,3 +96,29 @@ export const getMyBookingDetail = async (customerId, id) => {
   if (!booking) throw new AppError(BOOKING_NOT_FOUND, 404);
   return { ...booking, thanh_toan: await bookingModel.findPaymentsByBooking(id) };
 };
+
+// Dùng chung cho khách hủy (Bước 23) và nhân viên hủy (Bước 24). Nơi gọi tự kiểm tra trạng thái được hủy
+// và truyền đơn đã khóa bằng findBookingForUpdate trong cùng transaction
+export const cancelBookingAndRestoreSeats = async (booking, transaction) => {
+  await bookingModel.markBookingCancelled(booking.ma_don, transaction);
+  await bookingModel.returnSeats(booking.ma_lich_khoi_hanh, booking.so_luong_khach, transaction);
+};
+
+const CUSTOMER_CANCEL_ERRORS = {
+  [BOOKING_STATUS.CONFIRMED]: 'Đơn đã được nhân viên xác nhận nên không thể tự hủy, vui lòng gọi tổng đài để được hỗ trợ',
+  [BOOKING_STATUS.COMPLETED]: 'Chuyến đi đã hoàn tất, không thể hủy đơn',
+  [BOOKING_STATUS.CANCELLED]: 'Đơn này đã được hủy trước đó',
+};
+
+// Khách chỉ tự hủy khi nhân viên chưa xác nhận (giả định 1 ở mục 5 kế hoạch)
+export const cancelMyBooking = async (customerId, id) => {
+  await runInTransaction(async (transaction) => {
+    const booking = await bookingModel.findBookingForUpdate(id, transaction);
+    if (!booking || booking.ma_khach_hang !== customerId) throw new AppError(BOOKING_NOT_FOUND, 404);
+    if (booking.trang_thai_don !== BOOKING_STATUS.PENDING) {
+      throw new AppError(CUSTOMER_CANCEL_ERRORS[booking.trang_thai_don], 400);
+    }
+    await cancelBookingAndRestoreSeats(booking, transaction);
+  });
+  return getMyBookingDetail(customerId, id);
+};

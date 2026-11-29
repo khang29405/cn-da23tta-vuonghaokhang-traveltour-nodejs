@@ -10,6 +10,13 @@ export const createBooking = async (req, res) => {
 export const getMyBookings = async (req, res) =>
   sendSuccess(res, await bookingService.getMyBookings(req.user.ma_nguoi_dung, req.query), 'Lịch sử đặt tour');
 
+export const cancelMyBooking = async (req, res) =>
+  sendSuccess(
+    res,
+    await bookingService.cancelMyBooking(req.user.ma_nguoi_dung, parseId(req.params.id)),
+    'Đã hủy đơn đặt tour, số chỗ đã được trả lại',
+  );
+
 export const getMyBookingById = async (req, res) =>
   sendSuccess(
     res,

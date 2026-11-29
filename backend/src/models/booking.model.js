@@ -1,5 +1,5 @@
 import { sql, getPool } from '../config/db.js';
-import { DEPARTURE_STATUS } from '../utils/constants.js';
+import { BOOKING_STATUS, DEPARTURE_STATUS } from '../utils/constants.js';
 
 const createRequest = async (transaction) => new sql.Request(transaction ?? (await getPool()));
 
@@ -46,6 +46,38 @@ export const takeSeats = async (departureId, soKhach, transaction) => {
           trang_thai = CASE WHEN so_cho_con_lai = @soKhach THEN @full ELSE trang_thai END
       WHERE ma_lich_khoi_hanh = @id AND so_cho_con_lai >= @soKhach`);
   return result.rowsAffected[0] === 1;
+};
+
+// Khóa dòng đơn tới hết transaction: khách hủy đúng lúc nhân viên xác nhận thì bên sau phải chờ và đọc trạng thái mới
+export const findBookingForUpdate = async (id, transaction) => {
+  const request = await createRequest(transaction);
+  const result = await request.input('id', sql.Int, id).query(`
+    SELECT ma_don, ma_khach_hang, trang_thai_don, so_luong_khach, ma_lich_khoi_hanh
+    FROM DON_DAT_TOUR WITH (UPDLOCK, ROWLOCK)
+    WHERE ma_don = @id`);
+  return result.recordset[0] ?? null;
+};
+
+export const markBookingCancelled = async (id, transaction) => {
+  const request = await createRequest(transaction);
+  await request
+    .input('id', sql.Int, id)
+    .input('cancelled', sql.VarChar(20), BOOKING_STATUS.CANCELLED)
+    .query('UPDATE DON_DAT_TOUR SET trang_thai_don = @cancelled, ngay_huy = SYSDATETIME() WHERE ma_don = @id');
+};
+
+// Có chỗ trống lại thì lịch đang "hết chỗ" mở bán lại; lịch đã khởi hành hoặc đã hủy giữ nguyên trạng thái
+export const returnSeats = async (departureId, soKhach, transaction) => {
+  const request = await createRequest(transaction);
+  await request
+    .input('id', sql.Int, departureId)
+    .input('soKhach', sql.Int, soKhach)
+    .input('full', sql.VarChar(20), DEPARTURE_STATUS.FULL)
+    .input('open', sql.VarChar(20), DEPARTURE_STATUS.OPEN).query(`
+      UPDATE LICH_KHOI_HANH
+      SET so_cho_con_lai = so_cho_con_lai + @soKhach,
+          trang_thai = CASE WHEN trang_thai = @full THEN @open ELSE trang_thai END
+      WHERE ma_lich_khoi_hanh = @id`);
 };
 
 // Ngày giờ trả về dạng chuỗi giờ máy chủ (CONVERT kiểu 126) để giao diện không bị lệch múi giờ

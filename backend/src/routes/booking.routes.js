@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createBooking, getMyBookings, getMyBookingById } from '../controllers/booking.controller.js';
+import { createBooking, getMyBookings, getMyBookingById, cancelMyBooking } from '../controllers/booking.controller.js';
 import { authenticate, authorize } from '../middlewares/auth.js';
 import { ROLES } from '../utils/constants.js';
 
@@ -11,5 +11,6 @@ router.post('/', createBooking);
 // /me phải đứng trước /:id
 router.get('/me', getMyBookings);
 router.get('/:id', getMyBookingById);
+router.put('/:id/cancel', cancelMyBooking);
 
 export default router;

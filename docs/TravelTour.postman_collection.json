@@ -4388,6 +4388,305 @@
               "body": "{\n    \"success\": false,\n    \"message\": \"Mã không hợp lệ\"\n}"
             }
           ]
+        },
+        {
+          "name": "cancel a booking",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/bookings/{{bookingId}}/cancel",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "bookings",
+                "{{bookingId}}",
+                "cancel"
+              ]
+            },
+            "description": "Khách tự hủy **đơn của chính mình**, chỉ khi đơn còn `cho_xac_nhan` (nhân viên chưa xác nhận). Không cần body.\n\nTrong một transaction: đơn chuyển sang `da_huy` và ghi `ngay_huy`; `so_luong_khach` của đơn được **trả lại** vào `so_cho_con_lai` của lịch khởi hành. Lịch đang `het_cho` thì chuyển về `mo` (mở bán lại); lịch đã khởi hành hoặc đã bị hủy giữ nguyên trạng thái.\n\n**Thành công:** 200 \"Đã hủy đơn đặt tour, số chỗ đã được trả lại\", `data` là chi tiết đơn sau khi hủy (giống `get a booking`).\n\n**Lỗi chính:**\n- 400 \"Đơn đã được nhân viên xác nhận nên không thể tự hủy, vui lòng gọi tổng đài để được hỗ trợ\": đơn `da_xac_nhan`\n- 400 \"Chuyến đi đã hoàn tất, không thể hủy đơn\": đơn `hoan_tat`\n- 400 \"Đơn này đã được hủy trước đó\": đơn `da_huy` (không trả chỗ lần nữa)\n- 404 \"Không tìm thấy đơn đặt tour\": đơn không tồn tại **hoặc là đơn của khách khác** (giống `get a booking`, không báo 403 để không lộ mã đơn)\n- 400 \"Mã không hợp lệ\"\n- 401, 403 như mô tả của thư mục\n\nĐể thử lại ca thành công: gửi `create a booking` (lưu `bookingId` mới) rồi gửi request này."
+          },
+          "response": [
+            {
+              "name": "200 Hủy đơn thành công",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/bookings/1/cancel",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "1",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã hủy đơn đặt tour, số chỗ đã được trả lại\",\n    \"data\": {\n        \"ma_don\": 1,\n        \"ngay_dat\": \"2026-11-28T19:51:53\",\n        \"so_luong_khach\": 2,\n        \"don_gia\": 1190000,\n        \"tong_tien\": 2380000,\n        \"trang_thai_don\": \"da_huy\",\n        \"ma_lich_khoi_hanh\": 16,\n        \"ngay_khoi_hanh\": \"2026-12-08\",\n        \"ma_tour\": 7,\n        \"ten_tour\": \"Ninh Bình trong ngày: Tràng An và hang Múa\",\n        \"so_ngay\": 1,\n        \"so_dem\": 0,\n        \"anh_dai_dien\": null,\n        \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n        \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n        \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai_lien_he\": \"0901000003\",\n        \"ghi_chu\": null,\n        \"ngay_huy\": \"2026-11-28T19:51:53\",\n        \"ten_diem_khoi_hanh\": \"Hà Nội\",\n        \"ten_diem_den\": \"Ninh Bình\",\n        \"ten_phuong_tien\": \"Ô tô\",\n        \"thanh_toan\": []\n    }\n}"
+            },
+            {
+              "name": "400 Đơn đã hủy trước đó",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/bookings/1/cancel",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "1",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Đơn này đã được hủy trước đó\"\n}"
+            },
+            {
+              "name": "400 Đơn đã được xác nhận",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/bookings/2/cancel",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "2",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Đơn đã được nhân viên xác nhận nên không thể tự hủy, vui lòng gọi tổng đài để được hỗ trợ\"\n}"
+            },
+            {
+              "name": "400 Chuyến đi đã hoàn tất",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/bookings/3/cancel",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "3",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Chuyến đi đã hoàn tất, không thể hủy đơn\"\n}"
+            },
+            {
+              "name": "404 Đơn của khách hàng khác",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customer2Token}}",
+                    "description": "Token của một khách hàng khác",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseURL}}/bookings/2/cancel",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "2",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Không tìm thấy đơn đặt tour\"\n}"
+            },
+            {
+              "name": "404 Không tìm thấy đơn",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/bookings/9999/cancel",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "9999",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Không tìm thấy đơn đặt tour\"\n}"
+            },
+            {
+              "name": "400 Mã đơn không hợp lệ",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/bookings/abc/cancel",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "abc",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Mã không hợp lệ\"\n}"
+            },
+            {
+              "name": "401 Chưa đăng nhập",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{baseURL}}/bookings/1/cancel",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "1",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn chưa đăng nhập\"\n}"
+            },
+            {
+              "name": "403 Tài khoản nhân viên",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{staffToken}}",
+                    "description": "Token của tài khoản nhân viên",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseURL}}/bookings/1/cancel",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "1",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn không có quyền thực hiện thao tác này\"\n}"
+            }
+          ]
         }
       ]
     },
