@@ -4691,6 +4691,1371 @@
       ]
     },
     {
+      "name": "manage/bookings",
+      "description": "Nhân viên, quản trị viên xử lý đơn đặt tour: xem, tìm, lọc đơn; xác nhận; ghi nhận thanh toán; hoàn tất; hủy.\n\n**Quyền:** nhân viên hoặc quản trị viên. Gửi request `login` bằng `nhanvien@traveltour.vn` (hoặc `quantri@traveltour.vn`) trước để lưu `token`. Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của khách hàng → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\n**Cách thử trọn vòng:** đăng nhập khách hàng, gửi `create a booking` (lưu `bookingId`) → đăng nhập nhân viên → `confirm a booking` → `add a payment` (cọc, rồi thu đủ) → `complete a booking` (chỉ thành công khi chuyến đã kết thúc). Mọi request dùng `{{bookingId}}`.\n\n**Máy trạng thái:** mỗi bước chuyển một API riêng: `confirm` (`cho_xac_nhan → da_xac_nhan`), `complete` (`da_xac_nhan → hoan_tat`), `cancel` (`cho_xac_nhan/da_xac_nhan → da_huy`); không chuyển ngược, không đổi đơn `da_huy`/`hoan_tat`. Mọi thao tác ghi khóa dòng đơn trong transaction.",
+      "item": [
+        {
+          "name": "get bookings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/manage/bookings?page=1&limit=10&status=&paymentStatus=&keyword=&departureFrom=&departureTo=&bookedFrom=&bookedTo=&sort=",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "manage",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "status",
+                  "value": ""
+                },
+                {
+                  "key": "paymentStatus",
+                  "value": ""
+                },
+                {
+                  "key": "keyword",
+                  "value": ""
+                },
+                {
+                  "key": "departureFrom",
+                  "value": ""
+                },
+                {
+                  "key": "departureTo",
+                  "value": ""
+                },
+                {
+                  "key": "bookedFrom",
+                  "value": ""
+                },
+                {
+                  "key": "bookedTo",
+                  "value": ""
+                },
+                {
+                  "key": "sort",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Danh sách mọi đơn đặt tour, phân trang (`page`, `limit` như quy ước chung).\n\n**Query (đều không bắt buộc, kết hợp được):**\n- `status`: `cho_xac_nhan`, `da_xac_nhan`, `hoan_tat`, `da_huy`\n- `paymentStatus`: `chua_thanh_toan`, `da_dat_coc`, `da_thanh_toan`\n- `keyword`: tên tài khoản khách, tên người liên hệ (không phân biệt dấu), số điện thoại liên hệ, email khách. Nhập số (`12`, `#12`) thì tìm thêm đơn số 12; nhập mã hiển thị (`DH261128-0012`) thì chỉ ra đúng đơn 12 đặt ngày 28/11/2026\n- `departureFrom`, `departureTo`: khoảng ngày khởi hành, dạng `YYYY-MM-DD`\n- `bookedFrom`, `bookedTo`: khoảng ngày đặt, dạng `YYYY-MM-DD`, tính cả ngày đầu và ngày cuối\n- `sort`: `newest` (mặc định, đơn mới đặt trước) hoặc `departure` (ngày khởi hành gần trước)\n\nGiá trị `status`, `paymentStatus`, `sort` sai thì bỏ qua; ngày sai định dạng thì 400.\n\n**Thành công:** 200 \"Danh sách đơn đặt tour\", `data` gồm `items` (mỗi đơn có thêm `ten_khach_hang`, người liên hệ, `tong_da_thu`), `pagination`, `filter` (bộ lọc đã áp dụng), `counts` (số đơn từng trạng thái trên **toàn bộ** đơn, dùng cho các tab).\n\n**Lỗi chính:**\n- 400 \"Ngày khởi hành từ phải có dạng YYYY-MM-DD\" (tương tự cho ngày khởi hành đến, ngày đặt từ, ngày đặt đến; ngày không có thật thì \"… không hợp lệ\")\n- 401, 403 như mô tả của thư mục"
+          },
+          "response": [
+            {
+              "name": "200 Danh sách đơn",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings?page=1&limit=10",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách đơn đặt tour\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_don\": 8,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 1,\n                \"don_gia\": 2890000,\n                \"tong_tien\": 2890000,\n                \"trang_thai_don\": \"cho_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 6,\n                \"ngay_khoi_hanh\": \"2026-12-22\",\n                \"ma_tour\": 2,\n                \"ten_tour\": \"Đà Lạt 3 ngày 2 đêm: Langbiang và đồi chè Cầu Đất\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 0\n            },\n            {\n                \"ma_don\": 7,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 2,\n                \"don_gia\": 4590000,\n                \"tong_tien\": 9180000,\n                \"trang_thai_don\": \"cho_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 4,\n                \"ngay_khoi_hanh\": \"2027-01-15\",\n                \"ma_tour\": 1,\n                \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 0\n            },\n            {\n                \"ma_don\": 6,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 1,\n                \"don_gia\": 4590000,\n                \"tong_tien\": 4590000,\n                \"trang_thai_don\": \"cho_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 3,\n                \"ngay_khoi_hanh\": \"2026-12-25\",\n                \"ma_tour\": 1,\n                \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 0\n            },\n            {\n                \"ma_don\": 5,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 1,\n                \"don_gia\": 4590000,\n                \"tong_tien\": 4590000,\n                \"trang_thai_don\": \"cho_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 2,\n                \"ngay_khoi_hanh\": \"2026-12-11\",\n                \"ma_tour\": 1,\n                \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 0\n            },\n            {\n                \"ma_don\": 4,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 2,\n                \"don_gia\": 5290000,\n                \"tong_tien\": 10580000,\n                \"trang_thai_don\": \"cho_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 12,\n                \"ngay_khoi_hanh\": \"2026-12-15\",\n                \"ma_tour\": 5,\n                \"ten_tour\": \"Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 0\n            },\n            {\n                \"ma_don\": 3,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 2,\n                \"don_gia\": 3690000,\n                \"tong_tien\": 7380000,\n                \"trang_thai_don\": \"cho_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 9,\n                \"ngay_khoi_hanh\": \"2026-12-10\",\n                \"ma_tour\": 4,\n                \"ten_tour\": \"Hạ Long 2 ngày 1 đêm: ngủ đêm trên du thuyền\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n                \"ho_ten_lien_he\": \"Nguyễn Thị Lan\",\n                \"so_dien_thoai_lien_he\": \"0912345678\",\n                \"phuong_thuc_thanh_toan\": \"Tiền mặt\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 0\n            },\n            {\n                \"ma_don\": 2,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 3,\n                \"don_gia\": 2890000,\n                \"tong_tien\": 8670000,\n                \"trang_thai_don\": \"cho_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 5,\n                \"ngay_khoi_hanh\": \"2026-12-08\",\n                \"ma_tour\": 2,\n                \"ten_tour\": \"Đà Lạt 3 ngày 2 đêm: Langbiang và đồi chè Cầu Đất\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 0\n            },\n            {\n                \"ma_don\": 1,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 2,\n                \"don_gia\": 1190000,\n                \"tong_tien\": 2380000,\n                \"trang_thai_don\": \"cho_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 16,\n                \"ngay_khoi_hanh\": \"2026-12-11\",\n                \"ma_tour\": 7,\n                \"ten_tour\": \"Ninh Bình trong ngày: Tràng An và hang Múa\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 0\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 10,\n            \"total\": 8,\n            \"totalPages\": 1\n        },\n        \"filter\": {\n            \"status\": null,\n            \"paymentStatus\": null,\n            \"departureFrom\": null,\n            \"departureTo\": null,\n            \"bookedFrom\": null,\n            \"bookedTo\": null,\n            \"sort\": \"newest\",\n            \"keyword\": null\n        },\n        \"counts\": {\n            \"cho_xac_nhan\": 8,\n            \"da_xac_nhan\": 0,\n            \"da_huy\": 0,\n            \"hoan_tat\": 0,\n            \"all\": 8\n        }\n    }\n}"
+            },
+            {
+              "name": "200 Tìm theo mã đơn hiển thị",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings?keyword=DH261201-0003",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": "DH261201-0003"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách đơn đặt tour\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_don\": 3,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 2,\n                \"don_gia\": 3690000,\n                \"tong_tien\": 7380000,\n                \"trang_thai_don\": \"cho_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 9,\n                \"ngay_khoi_hanh\": \"2026-12-10\",\n                \"ma_tour\": 4,\n                \"ten_tour\": \"Hạ Long 2 ngày 1 đêm: ngủ đêm trên du thuyền\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n                \"ho_ten_lien_he\": \"Nguyễn Thị Lan\",\n                \"so_dien_thoai_lien_he\": \"0912345678\",\n                \"phuong_thuc_thanh_toan\": \"Tiền mặt\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 0\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 10,\n            \"total\": 1,\n            \"totalPages\": 1\n        },\n        \"filter\": {\n            \"status\": null,\n            \"paymentStatus\": null,\n            \"departureFrom\": null,\n            \"departureTo\": null,\n            \"bookedFrom\": null,\n            \"bookedTo\": null,\n            \"sort\": \"newest\",\n            \"keyword\": \"DH261201-0003\"\n        },\n        \"counts\": {\n            \"cho_xac_nhan\": 8,\n            \"da_xac_nhan\": 0,\n            \"da_huy\": 0,\n            \"hoan_tat\": 0,\n            \"all\": 8\n        }\n    }\n}"
+            },
+            {
+              "name": "200 Tìm theo tên người liên hệ (không dấu)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings?keyword=nguyen thi lan",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": "nguyen thi lan"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách đơn đặt tour\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_don\": 3,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 2,\n                \"don_gia\": 3690000,\n                \"tong_tien\": 7380000,\n                \"trang_thai_don\": \"cho_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 9,\n                \"ngay_khoi_hanh\": \"2026-12-10\",\n                \"ma_tour\": 4,\n                \"ten_tour\": \"Hạ Long 2 ngày 1 đêm: ngủ đêm trên du thuyền\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n                \"ho_ten_lien_he\": \"Nguyễn Thị Lan\",\n                \"so_dien_thoai_lien_he\": \"0912345678\",\n                \"phuong_thuc_thanh_toan\": \"Tiền mặt\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 0\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 10,\n            \"total\": 1,\n            \"totalPages\": 1\n        },\n        \"filter\": {\n            \"status\": null,\n            \"paymentStatus\": null,\n            \"departureFrom\": null,\n            \"departureTo\": null,\n            \"bookedFrom\": null,\n            \"bookedTo\": null,\n            \"sort\": \"newest\",\n            \"keyword\": \"nguyen thi lan\"\n        },\n        \"counts\": {\n            \"cho_xac_nhan\": 8,\n            \"da_xac_nhan\": 0,\n            \"da_huy\": 0,\n            \"hoan_tat\": 0,\n            \"all\": 8\n        }\n    }\n}"
+            },
+            {
+              "name": "200 Lọc theo trạng thái và khoảng ngày khởi hành",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings?status=da_xac_nhan&departureFrom=2026-11-01&departureTo=2026-12-31&sort=departure",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "da_xac_nhan"
+                    },
+                    {
+                      "key": "departureFrom",
+                      "value": "2026-11-01"
+                    },
+                    {
+                      "key": "departureTo",
+                      "value": "2026-12-31"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "departure"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách đơn đặt tour\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_don\": 7,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 2,\n                \"don_gia\": 4590000,\n                \"tong_tien\": 9180000,\n                \"trang_thai_don\": \"da_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 4,\n                \"ngay_khoi_hanh\": \"2026-11-21\",\n                \"ma_tour\": 1,\n                \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"da_dat_coc\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 1000000\n            },\n            {\n                \"ma_don\": 4,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 2,\n                \"don_gia\": 5290000,\n                \"tong_tien\": 10580000,\n                \"trang_thai_don\": \"da_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 12,\n                \"ngay_khoi_hanh\": \"2026-12-01\",\n                \"ma_tour\": 5,\n                \"ten_tour\": \"Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"da_thanh_toan\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 10580000\n            },\n            {\n                \"ma_don\": 8,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 1,\n                \"don_gia\": 2890000,\n                \"tong_tien\": 2890000,\n                \"trang_thai_don\": \"da_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 6,\n                \"ngay_khoi_hanh\": \"2026-12-22\",\n                \"ma_tour\": 2,\n                \"ten_tour\": \"Đà Lạt 3 ngày 2 đêm: Langbiang và đồi chè Cầu Đất\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 0\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 10,\n            \"total\": 3,\n            \"totalPages\": 1\n        },\n        \"filter\": {\n            \"status\": \"da_xac_nhan\",\n            \"paymentStatus\": null,\n            \"departureFrom\": \"2026-11-01\",\n            \"departureTo\": \"2026-12-31\",\n            \"bookedFrom\": null,\n            \"bookedTo\": null,\n            \"sort\": \"departure\",\n            \"keyword\": null\n        },\n        \"counts\": {\n            \"cho_xac_nhan\": 2,\n            \"da_xac_nhan\": 3,\n            \"da_huy\": 3,\n            \"hoan_tat\": 1,\n            \"all\": 9\n        }\n    }\n}"
+            },
+            {
+              "name": "200 Lọc theo ngày đặt",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings?bookedFrom=2026-12-01&bookedTo=2026-12-01",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings"
+                  ],
+                  "query": [
+                    {
+                      "key": "bookedFrom",
+                      "value": "2026-12-01"
+                    },
+                    {
+                      "key": "bookedTo",
+                      "value": "2026-12-01"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách đơn đặt tour\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_don\": 9,\n                \"ngay_dat\": \"2026-12-01T16:30:45\",\n                \"so_luong_khach\": 1,\n                \"don_gia\": 3690000,\n                \"tong_tien\": 3690000,\n                \"trang_thai_don\": \"da_huy\",\n                \"ma_lich_khoi_hanh\": 10,\n                \"ngay_khoi_hanh\": \"2026-12-17\",\n                \"ma_tour\": 4,\n                \"ten_tour\": \"Hạ Long 2 ngày 1 đêm: ngủ đêm trên du thuyền\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 0\n            },\n            {\n                \"ma_don\": 8,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 1,\n                \"don_gia\": 2890000,\n                \"tong_tien\": 2890000,\n                \"trang_thai_don\": \"da_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 6,\n                \"ngay_khoi_hanh\": \"2026-12-22\",\n                \"ma_tour\": 2,\n                \"ten_tour\": \"Đà Lạt 3 ngày 2 đêm: Langbiang và đồi chè Cầu Đất\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 0\n            },\n            {\n                \"ma_don\": 7,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 2,\n                \"don_gia\": 4590000,\n                \"tong_tien\": 9180000,\n                \"trang_thai_don\": \"da_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 4,\n                \"ngay_khoi_hanh\": \"2026-11-21\",\n                \"ma_tour\": 1,\n                \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"da_dat_coc\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 1000000\n            },\n            {\n                \"ma_don\": 6,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 1,\n                \"don_gia\": 4590000,\n                \"tong_tien\": 4590000,\n                \"trang_thai_don\": \"cho_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 3,\n                \"ngay_khoi_hanh\": \"2026-11-28\",\n                \"ma_tour\": 1,\n                \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 0\n            },\n            {\n                \"ma_don\": 5,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 1,\n                \"don_gia\": 4590000,\n                \"tong_tien\": 4590000,\n                \"trang_thai_don\": \"cho_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 2,\n                \"ngay_khoi_hanh\": \"2026-12-11\",\n                \"ma_tour\": 1,\n                \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 0\n            },\n            {\n                \"ma_don\": 4,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 2,\n                \"don_gia\": 5290000,\n                \"tong_tien\": 10580000,\n                \"trang_thai_don\": \"da_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 12,\n                \"ngay_khoi_hanh\": \"2026-12-01\",\n                \"ma_tour\": 5,\n                \"ten_tour\": \"Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"da_thanh_toan\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 10580000\n            },\n            {\n                \"ma_don\": 2,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 3,\n                \"don_gia\": 2890000,\n                \"tong_tien\": 8670000,\n                \"trang_thai_don\": \"da_huy\",\n                \"ma_lich_khoi_hanh\": 5,\n                \"ngay_khoi_hanh\": \"2026-12-08\",\n                \"ma_tour\": 2,\n                \"ten_tour\": \"Đà Lạt 3 ngày 2 đêm: Langbiang và đồi chè Cầu Đất\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 0\n            },\n            {\n                \"ma_don\": 1,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 2,\n                \"don_gia\": 1190000,\n                \"tong_tien\": 2380000,\n                \"trang_thai_don\": \"hoan_tat\",\n                \"ma_lich_khoi_hanh\": 16,\n                \"ngay_khoi_hanh\": \"2026-11-29\",\n                \"ma_tour\": 7,\n                \"ten_tour\": \"Ninh Bình trong ngày: Tràng An và hang Múa\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"da_thanh_toan\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 2380000\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 10,\n            \"total\": 8,\n            \"totalPages\": 1\n        },\n        \"filter\": {\n            \"status\": null,\n            \"paymentStatus\": null,\n            \"departureFrom\": null,\n            \"departureTo\": null,\n            \"bookedFrom\": \"2026-12-01\",\n            \"bookedTo\": \"2026-12-01\",\n            \"sort\": \"newest\",\n            \"keyword\": null\n        },\n        \"counts\": {\n            \"cho_xac_nhan\": 2,\n            \"da_xac_nhan\": 3,\n            \"da_huy\": 3,\n            \"hoan_tat\": 1,\n            \"all\": 9\n        }\n    }\n}"
+            },
+            {
+              "name": "400 Ngày khởi hành sai định dạng",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings?departureFrom=01/12/2026",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings"
+                  ],
+                  "query": [
+                    {
+                      "key": "departureFrom",
+                      "value": "01/12/2026"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Ngày khởi hành từ phải có dạng YYYY-MM-DD\"\n}"
+            },
+            {
+              "name": "403 Tài khoản khách hàng",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}",
+                    "description": "Token của tài khoản khách hàng",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn không có quyền thực hiện thao tác này\"\n}"
+            },
+            {
+              "name": "401 Chưa đăng nhập",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn chưa đăng nhập\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "get a booking",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/manage/bookings/{{bookingId}}",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "manage",
+                "bookings",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Chi tiết một đơn: thông tin như chi tiết đơn của khách, thêm khách hàng (`ma_khach_hang`, `ten_khach_hang`, `email_khach_hang`, `so_dien_thoai_khach_hang`), nhân viên xử lý (`ma_nhan_vien`, `ten_nhan_vien`, `null` khi chưa ai xử lý), lịch khởi hành (`tong_so_cho`, `so_cho_con_lai`, `trang_thai_lich`), `tong_da_thu` và các phiếu thu `thanh_toan`.\n\n**Thành công:** 200 \"Chi tiết đơn đặt tour\".\n\n**Lỗi chính:**\n- 404 \"Không tìm thấy đơn đặt tour\", 400 \"Mã không hợp lệ\"\n- 401, 403 như mô tả của thư mục"
+          },
+          "response": [
+            {
+              "name": "200 Chi tiết đơn",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/{{bookingId}}",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "{{bookingId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Chi tiết đơn đặt tour\",\n    \"data\": {\n        \"ma_don\": 1,\n        \"ngay_dat\": \"2026-12-01T16:30:43\",\n        \"so_luong_khach\": 2,\n        \"don_gia\": 1190000,\n        \"tong_tien\": 2380000,\n        \"trang_thai_don\": \"cho_xac_nhan\",\n        \"ma_lich_khoi_hanh\": 16,\n        \"ngay_khoi_hanh\": \"2026-12-11\",\n        \"ma_tour\": 7,\n        \"ten_tour\": \"Ninh Bình trong ngày: Tràng An và hang Múa\",\n        \"so_ngay\": 1,\n        \"so_dem\": 0,\n        \"anh_dai_dien\": null,\n        \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n        \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n        \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai_lien_he\": \"0901000003\",\n        \"ghi_chu\": null,\n        \"ngay_huy\": null,\n        \"ten_diem_khoi_hanh\": \"Hà Nội\",\n        \"ten_diem_den\": \"Ninh Bình\",\n        \"ten_phuong_tien\": \"Ô tô\",\n        \"ma_khach_hang\": 3,\n        \"ten_khach_hang\": \"Phạm Gia Bảo\",\n        \"email_khach_hang\": \"khachhang@gmail.com\",\n        \"so_dien_thoai_khach_hang\": \"0901000003\",\n        \"ma_nhan_vien\": null,\n        \"ten_nhan_vien\": null,\n        \"tong_so_cho\": 40,\n        \"so_cho_con_lai\": 38,\n        \"trang_thai_lich\": \"mo\",\n        \"tong_da_thu\": 0,\n        \"thanh_toan\": []\n    }\n}"
+            },
+            {
+              "name": "404 Không tìm thấy đơn",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/9999",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "9999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Không tìm thấy đơn đặt tour\"\n}"
+            },
+            {
+              "name": "400 Mã đơn không hợp lệ",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/abc",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "abc"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Mã không hợp lệ\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "confirm a booking",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/manage/bookings/{{bookingId}}/confirm",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "manage",
+                "bookings",
+                "{{bookingId}}",
+                "confirm"
+              ]
+            },
+            "description": "Xác nhận đơn sau khi nhân viên đã gọi khách: `cho_xac_nhan` → `da_xac_nhan`, ghi người xác nhận vào `ma_nhan_vien`. Không cần body.\n\n**Thành công:** 200 \"Đã xác nhận đơn\", `data` là chi tiết đơn.\n\n**Lỗi chính:**\n- 400 \"Đơn đã được xác nhận trước đó\" / \"Đơn đã hủy, không thể xác nhận\" / \"Đơn đã hoàn tất, không thể xác nhận\"\n- 400 \"Lịch khởi hành của đơn đã bị hủy, không thể xác nhận\"\n- 400 \"Đã qua ngày khởi hành dd/mm/yyyy, không thể xác nhận đơn\"\n- 404 \"Không tìm thấy đơn đặt tour\", 400 \"Mã không hợp lệ\"\n- 401, 403 như mô tả của thư mục\n\nHai người bấm xác nhận cùng lúc: dòng đơn được khóa trong transaction nên chỉ một người thành công, người sau nhận 400."
+          },
+          "response": [
+            {
+              "name": "200 Xác nhận đơn",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/{{bookingId}}/confirm",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "{{bookingId}}",
+                    "confirm"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã xác nhận đơn\",\n    \"data\": {\n        \"ma_don\": 1,\n        \"ngay_dat\": \"2026-12-01T16:30:43\",\n        \"so_luong_khach\": 2,\n        \"don_gia\": 1190000,\n        \"tong_tien\": 2380000,\n        \"trang_thai_don\": \"da_xac_nhan\",\n        \"ma_lich_khoi_hanh\": 16,\n        \"ngay_khoi_hanh\": \"2026-12-11\",\n        \"ma_tour\": 7,\n        \"ten_tour\": \"Ninh Bình trong ngày: Tràng An và hang Múa\",\n        \"so_ngay\": 1,\n        \"so_dem\": 0,\n        \"anh_dai_dien\": null,\n        \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n        \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n        \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai_lien_he\": \"0901000003\",\n        \"ghi_chu\": null,\n        \"ngay_huy\": null,\n        \"ten_diem_khoi_hanh\": \"Hà Nội\",\n        \"ten_diem_den\": \"Ninh Bình\",\n        \"ten_phuong_tien\": \"Ô tô\",\n        \"ma_khach_hang\": 3,\n        \"ten_khach_hang\": \"Phạm Gia Bảo\",\n        \"email_khach_hang\": \"khachhang@gmail.com\",\n        \"so_dien_thoai_khach_hang\": \"0901000003\",\n        \"ma_nhan_vien\": 2,\n        \"ten_nhan_vien\": \"Lê Thị Ngọc Hân\",\n        \"tong_so_cho\": 40,\n        \"so_cho_con_lai\": 38,\n        \"trang_thai_lich\": \"mo\",\n        \"tong_da_thu\": 0,\n        \"thanh_toan\": []\n    }\n}"
+            },
+            {
+              "name": "400 Đơn đã được xác nhận",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/1/confirm",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "1",
+                    "confirm"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Đơn đã được xác nhận trước đó\"\n}"
+            },
+            {
+              "name": "400 Lịch khởi hành đã bị hủy",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/5/confirm",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "5",
+                    "confirm"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Lịch khởi hành của đơn đã bị hủy, không thể xác nhận\"\n}"
+            },
+            {
+              "name": "400 Đã qua ngày khởi hành",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/6/confirm",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "6",
+                    "confirm"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Đã qua ngày khởi hành 28/11/2026, không thể xác nhận đơn\"\n}"
+            },
+            {
+              "name": "404 Không tìm thấy đơn",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/9999/confirm",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "9999",
+                    "confirm"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Không tìm thấy đơn đặt tour\"\n}"
+            },
+            {
+              "name": "403 Tài khoản khách hàng",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}",
+                    "description": "Token của tài khoản khách hàng",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/1/confirm",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "1",
+                    "confirm"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn không có quyền thực hiện thao tác này\"\n}"
+            },
+            {
+              "name": "401 Chưa đăng nhập",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/1/confirm",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "1",
+                    "confirm"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn chưa đăng nhập\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "add a payment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phuong_thuc\": \"Chuyển khoản\",\n  \"so_tien\": 1000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/manage/bookings/{{bookingId}}/payments",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "manage",
+                "bookings",
+                "{{bookingId}}",
+                "payments"
+              ]
+            },
+            "description": "Ghi một **phiếu thu** khi công ty nhận tiền của khách (đặt cọc, trả nốt). Chỉ ghi nhận, không có cổng thanh toán.\n\n**Body:** `phuong_thuc` (bắt buộc: `Tiền mặt`, `Chuyển khoản`), `so_tien` (bắt buộc, số nguyên ≥ 1, không vượt số còn phải thu).\n\nChỉ đơn `da_xac_nhan`. Không giới hạn theo ngày: thu nốt tại điểm hẹn vào ngày khởi hành vẫn ghi được. Server tính lại `trang_thai_thanh_toan` từ tổng phiếu thu: chưa đủ `tong_tien` → `da_dat_coc`, đủ → `da_thanh_toan`.\n\n**Thành công:** 201 \"Đã ghi nhận thanh toán\", `data` là chi tiết đơn (có phiếu thu mới).\n\n**Lỗi chính:**\n- 400 \"Đơn chưa được xác nhận, vui lòng xác nhận đơn trước khi ghi nhận thanh toán\" / đơn đã hủy / đơn đã hoàn tất\n- 400 \"Số tiền vượt quá số còn phải thu (X đ)\", \"Đơn đã thanh toán đủ, không cần ghi nhận thêm\"\n- 400 \"Phương thức thanh toán chỉ nhận: Tiền mặt, Chuyển khoản\", \"Số tiền phải từ 1 trở lên\"\n- 404 \"Không tìm thấy đơn đặt tour\", 400 \"Mã không hợp lệ\"\n- 401, 403 như mô tả của thư mục"
+          },
+          "response": [
+            {
+              "name": "400 Đơn chưa được xác nhận",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phuong_thuc\": \"Tiền mặt\",\n  \"so_tien\": 500000\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/2/payments",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "2",
+                    "payments"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Đơn chưa được xác nhận, vui lòng xác nhận đơn trước khi ghi nhận thanh toán\"\n}"
+            },
+            {
+              "name": "400 Phương thức thanh toán không hợp lệ",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phuong_thuc\": \"Thẻ tín dụng\",\n  \"so_tien\": 500000\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/1/payments",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "1",
+                    "payments"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Phương thức thanh toán chỉ nhận: Tiền mặt, Chuyển khoản\"\n}"
+            },
+            {
+              "name": "400 Số tiền không hợp lệ",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phuong_thuc\": \"Chuyển khoản\",\n  \"so_tien\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/1/payments",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "1",
+                    "payments"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Số tiền phải từ 1 trở lên\"\n}"
+            },
+            {
+              "name": "201 Ghi nhận đặt cọc",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phuong_thuc\": \"Chuyển khoản\",\n  \"so_tien\": 714000\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/{{bookingId}}/payments",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "{{bookingId}}",
+                    "payments"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã ghi nhận thanh toán\",\n    \"data\": {\n        \"ma_don\": 1,\n        \"ngay_dat\": \"2026-12-01T16:30:43\",\n        \"so_luong_khach\": 2,\n        \"don_gia\": 1190000,\n        \"tong_tien\": 2380000,\n        \"trang_thai_don\": \"da_xac_nhan\",\n        \"ma_lich_khoi_hanh\": 16,\n        \"ngay_khoi_hanh\": \"2026-12-11\",\n        \"ma_tour\": 7,\n        \"ten_tour\": \"Ninh Bình trong ngày: Tràng An và hang Múa\",\n        \"so_ngay\": 1,\n        \"so_dem\": 0,\n        \"anh_dai_dien\": null,\n        \"trang_thai_thanh_toan\": \"da_dat_coc\",\n        \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n        \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai_lien_he\": \"0901000003\",\n        \"ghi_chu\": null,\n        \"ngay_huy\": null,\n        \"ten_diem_khoi_hanh\": \"Hà Nội\",\n        \"ten_diem_den\": \"Ninh Bình\",\n        \"ten_phuong_tien\": \"Ô tô\",\n        \"ma_khach_hang\": 3,\n        \"ten_khach_hang\": \"Phạm Gia Bảo\",\n        \"email_khach_hang\": \"khachhang@gmail.com\",\n        \"so_dien_thoai_khach_hang\": \"0901000003\",\n        \"ma_nhan_vien\": 2,\n        \"ten_nhan_vien\": \"Lê Thị Ngọc Hân\",\n        \"tong_so_cho\": 40,\n        \"so_cho_con_lai\": 38,\n        \"trang_thai_lich\": \"mo\",\n        \"tong_da_thu\": 714000,\n        \"thanh_toan\": [\n            {\n                \"ma_thanh_toan\": 1,\n                \"phuong_thuc\": \"Chuyển khoản\",\n                \"so_tien\": 714000,\n                \"ngay_ghi_nhan\": \"2026-12-01T16:30:44\"\n            }\n        ]\n    }\n}"
+            },
+            {
+              "name": "400 Vượt số tiền còn phải thu",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phuong_thuc\": \"Tiền mặt\",\n  \"so_tien\": 2380000\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/1/payments",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "1",
+                    "payments"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Số tiền vượt quá số còn phải thu (1.666.000 đ)\"\n}"
+            },
+            {
+              "name": "201 Thu đủ phần còn lại",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phuong_thuc\": \"Tiền mặt\",\n  \"so_tien\": 1666000\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/{{bookingId}}/payments",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "{{bookingId}}",
+                    "payments"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã ghi nhận thanh toán\",\n    \"data\": {\n        \"ma_don\": 1,\n        \"ngay_dat\": \"2026-12-01T16:30:43\",\n        \"so_luong_khach\": 2,\n        \"don_gia\": 1190000,\n        \"tong_tien\": 2380000,\n        \"trang_thai_don\": \"da_xac_nhan\",\n        \"ma_lich_khoi_hanh\": 16,\n        \"ngay_khoi_hanh\": \"2026-12-11\",\n        \"ma_tour\": 7,\n        \"ten_tour\": \"Ninh Bình trong ngày: Tràng An và hang Múa\",\n        \"so_ngay\": 1,\n        \"so_dem\": 0,\n        \"anh_dai_dien\": null,\n        \"trang_thai_thanh_toan\": \"da_thanh_toan\",\n        \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n        \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai_lien_he\": \"0901000003\",\n        \"ghi_chu\": null,\n        \"ngay_huy\": null,\n        \"ten_diem_khoi_hanh\": \"Hà Nội\",\n        \"ten_diem_den\": \"Ninh Bình\",\n        \"ten_phuong_tien\": \"Ô tô\",\n        \"ma_khach_hang\": 3,\n        \"ten_khach_hang\": \"Phạm Gia Bảo\",\n        \"email_khach_hang\": \"khachhang@gmail.com\",\n        \"so_dien_thoai_khach_hang\": \"0901000003\",\n        \"ma_nhan_vien\": 2,\n        \"ten_nhan_vien\": \"Lê Thị Ngọc Hân\",\n        \"tong_so_cho\": 40,\n        \"so_cho_con_lai\": 38,\n        \"trang_thai_lich\": \"mo\",\n        \"tong_da_thu\": 2380000,\n        \"thanh_toan\": [\n            {\n                \"ma_thanh_toan\": 1,\n                \"phuong_thuc\": \"Chuyển khoản\",\n                \"so_tien\": 714000,\n                \"ngay_ghi_nhan\": \"2026-12-01T16:30:44\"\n            },\n            {\n                \"ma_thanh_toan\": 2,\n                \"phuong_thuc\": \"Tiền mặt\",\n                \"so_tien\": 1666000,\n                \"ngay_ghi_nhan\": \"2026-12-01T16:30:44\"\n            }\n        ]\n    }\n}"
+            },
+            {
+              "name": "400 Đơn đã thanh toán đủ",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phuong_thuc\": \"Tiền mặt\",\n  \"so_tien\": 1000\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/1/payments",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "1",
+                    "payments"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Đơn đã thanh toán đủ, không cần ghi nhận thêm\"\n}"
+            },
+            {
+              "name": "201 Thu tiền đúng ngày khởi hành",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phuong_thuc\": \"Tiền mặt\",\n  \"so_tien\": 10580000\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/4/payments",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "4",
+                    "payments"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã ghi nhận thanh toán\",\n    \"data\": {\n        \"ma_don\": 4,\n        \"ngay_dat\": \"2026-12-01T16:30:43\",\n        \"so_luong_khach\": 2,\n        \"don_gia\": 5290000,\n        \"tong_tien\": 10580000,\n        \"trang_thai_don\": \"da_xac_nhan\",\n        \"ma_lich_khoi_hanh\": 12,\n        \"ngay_khoi_hanh\": \"2026-12-01\",\n        \"ma_tour\": 5,\n        \"ten_tour\": \"Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng\",\n        \"so_ngay\": 3,\n        \"so_dem\": 2,\n        \"anh_dai_dien\": null,\n        \"trang_thai_thanh_toan\": \"da_thanh_toan\",\n        \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n        \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai_lien_he\": \"0901000003\",\n        \"ghi_chu\": null,\n        \"ngay_huy\": null,\n        \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n        \"ten_diem_den\": \"Hội An\",\n        \"ten_phuong_tien\": \"Máy bay\",\n        \"ma_khach_hang\": 3,\n        \"ten_khach_hang\": \"Phạm Gia Bảo\",\n        \"email_khach_hang\": \"khachhang@gmail.com\",\n        \"so_dien_thoai_khach_hang\": \"0901000003\",\n        \"ma_nhan_vien\": 2,\n        \"ten_nhan_vien\": \"Lê Thị Ngọc Hân\",\n        \"tong_so_cho\": 25,\n        \"so_cho_con_lai\": 23,\n        \"trang_thai_lich\": \"mo\",\n        \"tong_da_thu\": 10580000,\n        \"thanh_toan\": [\n            {\n                \"ma_thanh_toan\": 3,\n                \"phuong_thuc\": \"Tiền mặt\",\n                \"so_tien\": 10580000,\n                \"ngay_ghi_nhan\": \"2026-12-01T16:30:44\"\n            }\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "complete a booking",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/manage/bookings/{{bookingId}}/complete",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "manage",
+                "bookings",
+                "{{bookingId}}",
+                "complete"
+              ]
+            },
+            "description": "Chuyển đơn sang **hoàn tất** sau khi chuyến đi đã diễn ra: `da_xac_nhan` → `hoan_tat`. Không cần body. Chỉ đơn hoàn tất mới được khách đánh giá tour.\n\n**Điều kiện (đủ cả ba):** đơn đang `da_xac_nhan`; chuyến đi đã kết thúc (ngày về = ngày khởi hành + `so_ngay` − 1 đã qua); đơn đã `da_thanh_toan`.\n\n**Thành công:** 200 \"Đơn đã chuyển sang hoàn tất\", `data` là chi tiết đơn.\n\n**Lỗi chính:**\n- 400 \"Đơn chưa được xác nhận, không thể chuyển sang hoàn tất\" / \"Đơn đã hủy, không thể chuyển sang hoàn tất\" / \"Đơn đã hoàn tất trước đó\"\n- 400 \"Chuyến đi kết thúc ngày dd/mm/yyyy, chỉ chuyển sang hoàn tất sau ngày này\"\n- 400 \"Đơn chưa thanh toán đủ (còn thiếu X đ), không thể chuyển sang hoàn tất\"\n- 404 \"Không tìm thấy đơn đặt tour\", 400 \"Mã không hợp lệ\"\n- 401, 403 như mô tả của thư mục"
+          },
+          "response": [
+            {
+              "name": "400 Đơn chưa được xác nhận",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/2/complete",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "2",
+                    "complete"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Đơn chưa được xác nhận, không thể chuyển sang hoàn tất\"\n}"
+            },
+            {
+              "name": "400 Chuyến đi chưa kết thúc",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/1/complete",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "1",
+                    "complete"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Chuyến đi kết thúc ngày 11/12/2026, chỉ chuyển sang hoàn tất sau ngày này\"\n}"
+            },
+            {
+              "name": "400 Chưa thanh toán đủ",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/7/complete",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "7",
+                    "complete"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Đơn chưa thanh toán đủ (còn thiếu 8.180.000 đ), không thể chuyển sang hoàn tất\"\n}"
+            },
+            {
+              "name": "200 Chuyển sang hoàn tất",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/{{bookingId}}/complete",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "{{bookingId}}",
+                    "complete"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đơn đã chuyển sang hoàn tất\",\n    \"data\": {\n        \"ma_don\": 1,\n        \"ngay_dat\": \"2026-12-01T16:30:43\",\n        \"so_luong_khach\": 2,\n        \"don_gia\": 1190000,\n        \"tong_tien\": 2380000,\n        \"trang_thai_don\": \"hoan_tat\",\n        \"ma_lich_khoi_hanh\": 16,\n        \"ngay_khoi_hanh\": \"2026-11-29\",\n        \"ma_tour\": 7,\n        \"ten_tour\": \"Ninh Bình trong ngày: Tràng An và hang Múa\",\n        \"so_ngay\": 1,\n        \"so_dem\": 0,\n        \"anh_dai_dien\": null,\n        \"trang_thai_thanh_toan\": \"da_thanh_toan\",\n        \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n        \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai_lien_he\": \"0901000003\",\n        \"ghi_chu\": null,\n        \"ngay_huy\": null,\n        \"ten_diem_khoi_hanh\": \"Hà Nội\",\n        \"ten_diem_den\": \"Ninh Bình\",\n        \"ten_phuong_tien\": \"Ô tô\",\n        \"ma_khach_hang\": 3,\n        \"ten_khach_hang\": \"Phạm Gia Bảo\",\n        \"email_khach_hang\": \"khachhang@gmail.com\",\n        \"so_dien_thoai_khach_hang\": \"0901000003\",\n        \"ma_nhan_vien\": 2,\n        \"ten_nhan_vien\": \"Lê Thị Ngọc Hân\",\n        \"tong_so_cho\": 40,\n        \"so_cho_con_lai\": 38,\n        \"trang_thai_lich\": \"mo\",\n        \"tong_da_thu\": 2380000,\n        \"thanh_toan\": [\n            {\n                \"ma_thanh_toan\": 1,\n                \"phuong_thuc\": \"Chuyển khoản\",\n                \"so_tien\": 714000,\n                \"ngay_ghi_nhan\": \"2026-12-01T16:30:44\"\n            },\n            {\n                \"ma_thanh_toan\": 2,\n                \"phuong_thuc\": \"Tiền mặt\",\n                \"so_tien\": 1666000,\n                \"ngay_ghi_nhan\": \"2026-12-01T16:30:44\"\n            }\n        ]\n    }\n}"
+            },
+            {
+              "name": "400 Đơn đã hoàn tất",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/1/complete",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "1",
+                    "complete"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Đơn đã hoàn tất trước đó\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "cancel a booking",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/manage/bookings/{{bookingId}}/cancel",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "manage",
+                "bookings",
+                "{{bookingId}}",
+                "cancel"
+              ]
+            },
+            "description": "Nhân viên hủy đơn `cho_xac_nhan` hoặc `da_xac_nhan` (ví dụ khách gọi tổng đài xin hủy, khách bỏ chuyến). Không cần body.\n\nTrong một transaction: đơn chuyển `da_huy`, ghi `ngay_huy`, **trả lại số chỗ** cho lịch (lịch `het_cho` thì mở bán lại), dùng chung hàm với khách tự hủy. Đơn chưa có người xử lý thì ghi người hủy vào `ma_nhan_vien`. **Phiếu thu đã có giữ nguyên** làm lịch sử, `trang_thai_thanh_toan` không đổi; tiền hoàn theo chính sách, nhân viên làm ngoài hệ thống.\n\n**Thành công:** 200 \"Đã hủy đơn, số chỗ đã được trả lại\", `data` là chi tiết đơn.\n\n**Lỗi chính:**\n- 400 \"Đơn này đã được hủy trước đó\", \"Đơn đã hoàn tất, không thể hủy\"\n- 404 \"Không tìm thấy đơn đặt tour\", 400 \"Mã không hợp lệ\"\n- 401, 403 như mô tả của thư mục"
+          },
+          "response": [
+            {
+              "name": "200 Hủy đơn chờ xác nhận",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/{{bookingId}}/cancel",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "{{bookingId}}",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã hủy đơn, số chỗ đã được trả lại\",\n    \"data\": {\n        \"ma_don\": 2,\n        \"ngay_dat\": \"2026-12-01T16:30:43\",\n        \"so_luong_khach\": 3,\n        \"don_gia\": 2890000,\n        \"tong_tien\": 8670000,\n        \"trang_thai_don\": \"da_huy\",\n        \"ma_lich_khoi_hanh\": 5,\n        \"ngay_khoi_hanh\": \"2026-12-08\",\n        \"ma_tour\": 2,\n        \"ten_tour\": \"Đà Lạt 3 ngày 2 đêm: Langbiang và đồi chè Cầu Đất\",\n        \"so_ngay\": 3,\n        \"so_dem\": 2,\n        \"anh_dai_dien\": null,\n        \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n        \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n        \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai_lien_he\": \"0901000003\",\n        \"ghi_chu\": null,\n        \"ngay_huy\": \"2026-12-01T16:30:45\",\n        \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n        \"ten_diem_den\": \"Đà Lạt\",\n        \"ten_phuong_tien\": \"Ô tô\",\n        \"ma_khach_hang\": 3,\n        \"ten_khach_hang\": \"Phạm Gia Bảo\",\n        \"email_khach_hang\": \"khachhang@gmail.com\",\n        \"so_dien_thoai_khach_hang\": \"0901000003\",\n        \"ma_nhan_vien\": 2,\n        \"ten_nhan_vien\": \"Lê Thị Ngọc Hân\",\n        \"tong_so_cho\": 35,\n        \"so_cho_con_lai\": 35,\n        \"trang_thai_lich\": \"mo\",\n        \"tong_da_thu\": 0,\n        \"thanh_toan\": []\n    }\n}"
+            },
+            {
+              "name": "200 Hủy đơn đã xác nhận, đã cọc",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/3/cancel",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "3",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã hủy đơn, số chỗ đã được trả lại\",\n    \"data\": {\n        \"ma_don\": 3,\n        \"ngay_dat\": \"2026-12-01T16:30:43\",\n        \"so_luong_khach\": 2,\n        \"don_gia\": 3690000,\n        \"tong_tien\": 7380000,\n        \"trang_thai_don\": \"da_huy\",\n        \"ma_lich_khoi_hanh\": 9,\n        \"ngay_khoi_hanh\": \"2026-12-10\",\n        \"ma_tour\": 4,\n        \"ten_tour\": \"Hạ Long 2 ngày 1 đêm: ngủ đêm trên du thuyền\",\n        \"so_ngay\": 2,\n        \"so_dem\": 1,\n        \"anh_dai_dien\": null,\n        \"trang_thai_thanh_toan\": \"da_dat_coc\",\n        \"phuong_thuc_thanh_toan\": \"Tiền mặt\",\n        \"ho_ten_lien_he\": \"Nguyễn Thị Lan\",\n        \"so_dien_thoai_lien_he\": \"0912345678\",\n        \"ghi_chu\": null,\n        \"ngay_huy\": \"2026-12-01T16:30:45\",\n        \"ten_diem_khoi_hanh\": \"Hà Nội\",\n        \"ten_diem_den\": \"Hạ Long\",\n        \"ten_phuong_tien\": \"Ô tô\",\n        \"ma_khach_hang\": 3,\n        \"ten_khach_hang\": \"Phạm Gia Bảo\",\n        \"email_khach_hang\": \"khachhang@gmail.com\",\n        \"so_dien_thoai_khach_hang\": \"0901000003\",\n        \"ma_nhan_vien\": 1,\n        \"ten_nhan_vien\": \"Trần Minh Quân\",\n        \"tong_so_cho\": 24,\n        \"so_cho_con_lai\": 24,\n        \"trang_thai_lich\": \"mo\",\n        \"tong_da_thu\": 2000000,\n        \"thanh_toan\": [\n            {\n                \"ma_thanh_toan\": 5,\n                \"phuong_thuc\": \"Tiền mặt\",\n                \"so_tien\": 2000000,\n                \"ngay_ghi_nhan\": \"2026-12-01T16:30:45\"\n            }\n        ]\n    }\n}"
+            },
+            {
+              "name": "400 Đơn đã hủy",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/2/cancel",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "2",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Đơn này đã được hủy trước đó\"\n}"
+            },
+            {
+              "name": "400 Đơn đã hoàn tất",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings/1/cancel",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings",
+                    "1",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Đơn đã hoàn tất, không thể hủy\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "admin/tours",
       "item": [
         {

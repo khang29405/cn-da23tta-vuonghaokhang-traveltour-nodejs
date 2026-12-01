@@ -7,5 +7,11 @@ export const toDateString = (date) => `${date.getFullYear()}-${pad(date.getMonth
 
 export const getToday = () => toDateString(new Date());
 
+// Cộng ngày cho chuỗi YYYY-MM-DD, ví dụ ngày về = ngày khởi hành + số ngày − 1; Date tự xử lý sang tháng, sang năm
+export const addDaysToDate = (dateString, days) => {
+  const [year, month, day] = dateString.split('-').map(Number);
+  return toDateString(new Date(year, month - 1, day + days));
+};
+
 // 2027-01-10 → 10/01/2027 (dùng trong thông báo lỗi)
 export const formatDate = (dateString) => dateString.split('-').reverse().join('/');
