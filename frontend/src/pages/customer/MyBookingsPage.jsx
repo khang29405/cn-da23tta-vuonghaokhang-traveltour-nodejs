@@ -21,6 +21,7 @@ import { BOOKING_STATUS, PAYMENT_STATUS, myBookingPath } from '../../config/book
 import { toAssetUrl } from '../../utils/assetUrl.js';
 import {
   addDays,
+  daysBetween,
   formatBookingCode,
   formatDateOnly,
   formatDateTime,
@@ -35,14 +36,6 @@ const parsePage = (value) => {
   const page = Number(value);
   return Number.isInteger(page) && page > 0 ? page : 1;
 };
-
-// So theo ngày UTC để không lệch một ngày khi đổi giờ mùa hè/mùa đông
-const toUtcDay = (dateString) => {
-  const [year, month, day] = dateString.split('-').map(Number);
-  return Date.UTC(year, month - 1, day);
-};
-
-const daysBetween = (from, to) => Math.round((toUtcDay(to) - toUtcDay(from)) / 86_400_000);
 
 // Nhãn đếm ngược tới ngày đi; đơn đã hủy không cần, chuyến đã qua chỉ ghi nhẹ
 const getCountdown = (booking, today) => {

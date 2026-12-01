@@ -28,6 +28,14 @@ export const addDays = (dateString, days) => {
   return toDateInputValue(date);
 };
 
+// Số ngày từ from tới to (YYYY-MM-DD); tính theo ngày UTC để không lệch một ngày khi đổi giờ mùa hè/mùa đông
+const toUtcDay = (dateString) => {
+  const [year, month, day] = dateString.split('-').map(Number);
+  return Date.UTC(year, month - 1, day);
+};
+
+export const daysBetween = (from, to) => Math.round((toUtcDay(to) - toUtcDay(from)) / 86_400_000);
+
 // Thứ viết tắt kiểu lịch Việt Nam: CN, T2 ... T7
 export const formatWeekdayShort = (dateString) => {
   const day = parseDateOnly(dateString).getDay();

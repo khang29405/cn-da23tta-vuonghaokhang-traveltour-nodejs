@@ -1,0 +1,62 @@
+.cancel-estimate {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.cancel-estimate__title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px var(--space-3);
+  font-weight: 600;
+}
+
+.cancel-estimate__title span {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.cancel-estimate__rows {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.cancel-estimate__rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.cancel-estimate__rows dt {
+  color: var(--color-text-muted);
+}
+
+.cancel-estimate__rows dd {
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cancel-estimate__refund {
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.cancel-estimate__refund dt {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.cancel-estimate__refund dd {
+  font-size: var(--text-lg);
+}
+
+.cancel-estimate__note {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
