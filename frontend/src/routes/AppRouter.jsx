@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Navigate, Routes, Route } from 'react-router-dom';
 import Layout from '../components/Layout/Layout.jsx';
 import DashboardLayout from '../components/DashboardLayout/DashboardLayout.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
@@ -9,10 +9,13 @@ import TourDetailPage from '../pages/public/TourDetailPage.jsx';
 import LoginPage from '../pages/public/LoginPage.jsx';
 import RegisterPage from '../pages/public/RegisterPage.jsx';
 import NotFoundPage from '../pages/public/NotFoundPage.jsx';
+import PolicyPage from '../pages/public/PolicyPage.jsx';
 import BookingPage from '../pages/customer/BookingPage.jsx';
 import BookingSuccessPage from '../pages/customer/BookingSuccessPage.jsx';
 import MyBookingsPage from '../pages/customer/MyBookingsPage.jsx';
 import MyBookingDetailPage from '../pages/customer/MyBookingDetailPage.jsx';
+import ManageBookingsPage from '../pages/staff/ManageBookingsPage.jsx';
+import ManageBookingDetailPage from '../pages/staff/ManageBookingDetailPage.jsx';
 import DashboardPlaceholder from '../pages/admin/DashboardPlaceholder.jsx';
 import CategoryPage from '../pages/admin/category/CategoryPage.jsx';
 import TourListPage from '../pages/admin/tour/TourListPage.jsx';
@@ -24,6 +27,11 @@ import { adminMenu, staffMenu } from '../config/dashboardMenus.js';
 const adminPages = {
   tour: TourListPage,
   'danh-muc': CategoryPage,
+  'don-dat-tour': ManageBookingsPage,
+};
+
+const staffPages = {
+  'don-dat-tour': ManageBookingsPage,
 };
 
 const renderMenuRoutes = (menu, pages = {}) =>
@@ -39,6 +47,7 @@ const AppRouter = () => (
       <Route index element={<HomePage />} />
       <Route path="tour" element={<ToursPage />} />
       <Route path="tour/:tourId" element={<TourDetailPage />} />
+      <Route path="chinh-sach" element={<PolicyPage />} />
       <Route element={<GuestRoute />}>
         <Route path="dang-nhap" element={<LoginPage />} />
         <Route path="dang-ky" element={<RegisterPage />} />
@@ -59,7 +68,9 @@ const AppRouter = () => (
     {/* Quản trị viên kế thừa quyền nhân viên nên vào được cả khu nhân viên */}
     <Route element={<ProtectedRoute roles={[ROLES.STAFF, ROLES.ADMIN]} />}>
       <Route path={STAFF_PATH} element={<DashboardLayout title="Nhân viên" basePath={STAFF_PATH} menu={staffMenu} />}>
-        {renderMenuRoutes(staffMenu)}
+        <Route index element={<Navigate to="don-dat-tour" replace />} />
+        {renderMenuRoutes(staffMenu, staffPages)}
+        <Route path="don-dat-tour/:bookingId" element={<ManageBookingDetailPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Route>
@@ -69,6 +80,7 @@ const AppRouter = () => (
         {renderMenuRoutes(adminMenu, adminPages)}
         <Route path="tour/them" element={<TourFormPage />} />
         <Route path="tour/:tourId" element={<TourFormPage />} />
+        <Route path="don-dat-tour/:bookingId" element={<ManageBookingDetailPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Route>

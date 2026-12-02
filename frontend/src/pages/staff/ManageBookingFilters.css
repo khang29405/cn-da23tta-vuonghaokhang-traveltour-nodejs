@@ -1,0 +1,96 @@
+.booking-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.booking-filters__search,
+.booking-filters__dates {
+  grid-column: 1 / -1;
+}
+
+.booking-filters__search {
+  position: relative;
+}
+
+.booking-filters__search-icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.dashboard__content .booking-filters__search-input {
+  padding-left: calc(var(--space-3) * 2 + 1em);
+}
+
+.booking-filters__select,
+.booking-filters__date-field {
+  min-width: 0;
+  cursor: pointer;
+}
+
+.booking-filters__dates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.booking-filters__date {
+  min-width: 0;
+}
+
+.booking-filters__dash {
+  color: var(--color-text-muted);
+}
+
+.booking-filters__clear {
+  justify-self: start;
+}
+
+@media (max-width: 479.98px) {
+  .booking-filters__dates {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .booking-filters__date-field {
+    grid-column: 1 / -1;
+  }
+
+  .booking-filters__dash {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .booking-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .booking-filters__search {
+    flex: 1 1 280px;
+  }
+
+  .booking-filters__select {
+    flex: 0 1 200px;
+  }
+
+  .booking-filters__dates {
+    display: flex;
+    flex: 0 1 auto;
+  }
+
+  .booking-filters__date-field {
+    width: 150px;
+  }
+
+  .booking-filters__date {
+    width: 140px;
+  }
+}

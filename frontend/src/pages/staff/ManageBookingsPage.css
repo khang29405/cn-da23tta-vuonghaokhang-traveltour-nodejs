@@ -1,0 +1,148 @@
+.manage-bookings__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.manage-bookings__title {
+  margin-bottom: 0;
+}
+
+.manage-bookings__tab-count {
+  margin-left: 6px;
+  padding: 0 6px;
+  background: var(--color-bg);
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.page-tabs__tab--active .manage-bookings__tab-count {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* relative: chữ ẩn "Thao tác" (visually-hidden, định vị tuyệt đối) ở cột cuối nằm trong khung cuộn,
+   không đẩy cả trang tràn ngang trên điện thoại */
+.booking-table__wrapper {
+  position: relative;
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  transition: opacity var(--transition);
+}
+
+.booking-table__wrapper--loading {
+  opacity: 0.6;
+}
+
+.booking-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.booking-table th,
+.booking-table td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.booking-table th {
+  background: var(--color-bg);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.booking-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.booking-table tbody tr:hover td {
+  background: #f9fbfd;
+}
+
+.booking-table__row--muted td {
+  color: var(--color-text-muted);
+}
+
+.booking-table__code {
+  display: block;
+  font-weight: 700;
+}
+
+.booking-table__strong {
+  display: block;
+  font-weight: 600;
+}
+
+.booking-table__sub {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.booking-table td.booking-table__wrap {
+  min-width: 150px;
+  white-space: normal;
+}
+
+.booking-table td.booking-table__tour {
+  min-width: 260px;
+  max-width: 420px;
+  white-space: normal;
+}
+
+.booking-table th.booking-table__money,
+.booking-table td.booking-table__money {
+  text-align: right;
+}
+
+.booking-table__total {
+  display: block;
+  font-weight: 700;
+  color: var(--color-accent-dark);
+}
+
+.booking-table__badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.booking-table th.booking-table__action,
+.booking-table td.booking-table__action {
+  width: 1%;
+  text-align: right;
+}
+
+.booking-table td.booking-table__empty {
+  padding: var(--space-8) var(--space-3);
+  text-align: center;
+  white-space: normal;
+  color: var(--color-text-muted);
+}
+
+.booking-table__empty-action {
+  margin-left: var(--space-2);
+  padding: 0;
+  background: none;
+  border: 0;
+  font-weight: 600;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.booking-table__empty-action:hover {
+  text-decoration: underline;
+}
