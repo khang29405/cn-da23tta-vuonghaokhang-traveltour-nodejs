@@ -156,7 +156,7 @@ FROM (VALUES
 JOIN TOUR t ON t.ten_tour = v.ten_tour;
 
 -- Ngày khởi hành tính từ ngày chạy seed (so_ngay_toi: số ngày kể từ hôm nay) để lịch luôn ở tương lai;
--- một lịch đã qua (số âm, đã khởi hành) để xem được mục "Đã qua". Chưa có đơn nên số chỗ còn lại = tổng số chỗ.
+-- một lịch đã qua (số âm, đã khởi hành) để xem được mục "Đã qua". Số chỗ còn lại của lịch có đơn mẫu được tính lại ở cuối file.
 INSERT INTO LICH_KHOI_HANH (ma_tour, ngay_khoi_hanh, tong_so_cho, so_cho_con_lai, trang_thai)
 SELECT t.ma_tour, DATEADD(DAY, v.so_ngay_toi, CAST(GETDATE() AS DATE)), v.tong_so_cho, v.tong_so_cho, v.trang_thai
 FROM (VALUES
@@ -182,4 +182,103 @@ FROM (VALUES
 JOIN TOUR t ON t.ten_tour = v.ten_tour;
 GO
 
-PRINT N'Đã thêm dữ liệu mẫu (8 tour, lịch trình, lịch khởi hành). Tài khoản mẫu: quantri@traveltour.vn, nhanvien@traveltour.vn, khachhang@gmail.com (mật khẩu: Matkhau@123).';
+/* Dữ liệu demo đánh giá (Bước 26): khách mẫu, chuyến đã đi, đơn hoàn tất đã thanh toán đủ kèm đánh giá.
+   Khách mẫu dùng chung mật khẩu Matkhau@123; email @example.com là địa chỉ dành cho ví dụ, không phải người thật. */
+INSERT INTO NGUOI_DUNG (ho_ten, email, mat_khau, so_dien_thoai, dia_chi, ma_vai_tro)
+SELECT v.ho_ten, v.email, '$2b$10$fgBDX4yZ4RT2rNompiO4.us3NmhsBQDrMXec1SePgnWZ7rsABsTfC', v.so_dien_thoai, v.dia_chi,
+       (SELECT ma_vai_tro FROM VAI_TRO WHERE ten_vai_tro = 'khach_hang')
+FROM (VALUES
+  (N'Nguyễn Thị Lan',  'lan.nguyen@example.com', '0902000001', N'Quận 3, TP. Hồ Chí Minh'),
+  (N'Trần Quốc Huy',   'huy.tran@example.com',   '0902000002', N'Quận Cầu Giấy, Hà Nội'),
+  (N'Lê Minh Châu',    'chau.le@example.com',    '0902000003', N'Quận Hải Châu, Đà Nẵng'),
+  (N'Võ Thanh Tâm',    'tam.vo@example.com',     '0902000004', N'Phường Ninh Kiều, TP. Cần Thơ'),
+  (N'Đặng Hoài An',    'an.dang@example.com',    '0902000005', N'Quận Bình Thạnh, TP. Hồ Chí Minh')
+) AS v (ho_ten, email, so_dien_thoai, dia_chi);
+
+-- Các chuyến đã đi (số ngày âm); chuyến Phú Quốc đã qua có sẵn ở trên
+INSERT INTO LICH_KHOI_HANH (ma_tour, ngay_khoi_hanh, tong_so_cho, so_cho_con_lai, trang_thai)
+SELECT t.ma_tour, DATEADD(DAY, v.so_ngay_toi, CAST(GETDATE() AS DATE)), v.tong_so_cho, v.tong_so_cho, 'da_khoi_hanh'
+FROM (VALUES
+  (N'Đà Lạt 3 ngày 2 đêm: Langbiang và đồi chè Cầu Đất', -35, 35),
+  (N'Sa Pa 3 ngày 2 đêm: chinh phục Fansipan', -40, 20),
+  (N'Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng', -28, 25),
+  (N'Hạ Long 2 ngày 1 đêm: ngủ đêm trên du thuyền', -18, 24),
+  (N'Ninh Bình trong ngày: Tràng An và hang Múa', -12, 40)
+) AS v (ten_tour, so_ngay_toi, tong_so_cho)
+JOIN TOUR t ON t.ten_tour = v.ten_tour;
+
+-- Đơn hoàn tất: đặt trước ngày đi 20 ngày, nhân viên mẫu xác nhận
+INSERT INTO DON_DAT_TOUR (ma_lich_khoi_hanh, ma_khach_hang, ma_nhan_vien, so_luong_khach, don_gia, tong_tien,
+                          trang_thai_don, trang_thai_thanh_toan, phuong_thuc_thanh_toan,
+                          ho_ten_lien_he, so_dien_thoai_lien_he, ngay_dat)
+SELECT l.ma_lich_khoi_hanh, kh.ma_nguoi_dung,
+       (SELECT ma_nguoi_dung FROM NGUOI_DUNG WHERE email = 'nhanvien@traveltour.vn'),
+       v.so_khach, t.gia, t.gia * v.so_khach, 'hoan_tat', 'da_thanh_toan', v.phuong_thuc,
+       kh.ho_ten, kh.so_dien_thoai, DATEADD(HOUR, 9, CAST(DATEADD(DAY, -20, l.ngay_khoi_hanh) AS DATETIME2))
+FROM (VALUES
+  ('lan.nguyen@example.com', N'Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm', -20, 2, N'Chuyển khoản'),
+  ('huy.tran@example.com',   N'Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm', -20, 3, N'Chuyển khoản'),
+  ('khachhang@gmail.com',    N'Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm', -20, 4, N'Tiền mặt'),
+  ('chau.le@example.com',    N'Đà Lạt 3 ngày 2 đêm: Langbiang và đồi chè Cầu Đất', -35, 2, N'Chuyển khoản'),
+  ('tam.vo@example.com',     N'Đà Lạt 3 ngày 2 đêm: Langbiang và đồi chè Cầu Đất', -35, 1, N'Tiền mặt'),
+  ('an.dang@example.com',    N'Sa Pa 3 ngày 2 đêm: chinh phục Fansipan', -40, 2, N'Chuyển khoản'),
+  ('huy.tran@example.com',   N'Sa Pa 3 ngày 2 đêm: chinh phục Fansipan', -40, 2, N'Chuyển khoản'),
+  ('lan.nguyen@example.com', N'Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng', -28, 2, N'Chuyển khoản'),
+  ('chau.le@example.com',    N'Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng', -28, 1, N'Tiền mặt'),
+  ('tam.vo@example.com',     N'Hạ Long 2 ngày 1 đêm: ngủ đêm trên du thuyền', -18, 2, N'Chuyển khoản'),
+  ('an.dang@example.com',    N'Ninh Bình trong ngày: Tràng An và hang Múa', -12, 3, N'Tiền mặt'),
+  -- Đơn hoàn tất chưa đánh giá của tài khoản khách mẫu, để thử gửi đánh giá
+  ('khachhang@gmail.com',    N'Ninh Bình trong ngày: Tràng An và hang Múa', -12, 2, N'Chuyển khoản')
+) AS v (email, ten_tour, so_ngay_toi, so_khach, phuong_thuc)
+JOIN NGUOI_DUNG kh     ON kh.email = v.email
+JOIN TOUR t            ON t.ten_tour = v.ten_tour
+JOIN LICH_KHOI_HANH l  ON l.ma_tour = t.ma_tour AND l.ngay_khoi_hanh = DATEADD(DAY, v.so_ngay_toi, CAST(GETDATE() AS DATE));
+
+-- Mỗi đơn hoàn tất một phiếu thu đủ tiền, ghi trước ngày đi 7 ngày
+INSERT INTO THANH_TOAN (ma_don, phuong_thuc, so_tien, ngay_ghi_nhan)
+SELECT d.ma_don, d.phuong_thuc_thanh_toan, d.tong_tien,
+       DATEADD(HOUR, 10, CAST(DATEADD(DAY, -7, l.ngay_khoi_hanh) AS DATETIME2))
+FROM DON_DAT_TOUR d
+JOIN LICH_KHOI_HANH l ON l.ma_lich_khoi_hanh = d.ma_lich_khoi_hanh
+WHERE d.trang_thai_don = 'hoan_tat';
+
+-- Đánh giá gửi sau ngày về 1 ngày; một đánh giá quảng cáo đã bị quản trị ẩn (trang_thai_hien_thi = 0)
+INSERT INTO DANH_GIA (ma_don, so_sao, noi_dung, ngay_danh_gia, trang_thai_hien_thi)
+SELECT d.ma_don, v.so_sao, v.noi_dung,
+       DATEADD(HOUR, 20, CAST(DATEADD(DAY, t.so_ngay, l.ngay_khoi_hanh) AS DATETIME2)), v.hien_thi
+FROM (VALUES
+  ('lan.nguyen@example.com', N'Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm', 5,
+   N'Cáp treo Hòn Thơm rất đẹp, hướng dẫn viên nhiệt tình. Khách sạn gần biển, bữa sáng ngon.', 1),
+  ('huy.tran@example.com',   N'Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm', 4,
+   N'Lịch trình hợp lý, chỉ tiếc ngày thứ hai trời mưa nên phần lặn ngắm san hô bị rút ngắn.', 1),
+  ('khachhang@gmail.com',    N'Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm', 5,
+   N'Gia đình mình đi 4 người, các bé rất thích công viên nước. Sẽ quay lại.', 1),
+  ('chau.le@example.com',    N'Đà Lạt 3 ngày 2 đêm: Langbiang và đồi chè Cầu Đất', 5,
+   N'Săn mây ở đồi chè Cầu Đất buổi sáng rất đáng đi, xe đưa đón đúng giờ.', 1),
+  ('tam.vo@example.com',     N'Đà Lạt 3 ngày 2 đêm: Langbiang và đồi chè Cầu Đất', 3,
+   N'Tour ổn nhưng thời gian tự do hơi ít, khách sạn cách trung tâm khá xa.', 1),
+  ('an.dang@example.com',    N'Sa Pa 3 ngày 2 đêm: chinh phục Fansipan', 5,
+   N'Lên Fansipan đúng hôm trời quang. Hướng dẫn viên hỗ trợ người lớn tuổi rất chu đáo.', 1),
+  ('huy.tran@example.com',   N'Sa Pa 3 ngày 2 đêm: chinh phục Fansipan', 4, NULL, 1),
+  ('lan.nguyen@example.com', N'Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng', 5,
+   N'Lớp học nấu ăn và đi thuyền thả đèn hoa đăng là điểm nhấn của chuyến đi.', 1),
+  ('chau.le@example.com',    N'Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng', 1,
+   N'Có chỗ bán tour này rẻ hơn nhiều, inbox mình để lấy giá.', 0),
+  ('tam.vo@example.com',     N'Hạ Long 2 ngày 1 đêm: ngủ đêm trên du thuyền', 4,
+   N'Du thuyền sạch sẽ, bữa tối hải sản ngon. Chèo kayak qua hang Luồn rất vui.', 1),
+  ('an.dang@example.com',    N'Ninh Bình trong ngày: Tràng An và hang Múa', 5,
+   N'Đi trong ngày nhưng đủ Tràng An và hang Múa, rất đáng tiền.', 1)
+) AS v (email, ten_tour, so_sao, noi_dung, hien_thi)
+JOIN NGUOI_DUNG kh     ON kh.email = v.email
+JOIN TOUR t            ON t.ten_tour = v.ten_tour
+JOIN LICH_KHOI_HANH l  ON l.ma_tour = t.ma_tour AND l.trang_thai = 'da_khoi_hanh'
+JOIN DON_DAT_TOUR d    ON d.ma_lich_khoi_hanh = l.ma_lich_khoi_hanh AND d.ma_khach_hang = kh.ma_nguoi_dung;
+
+UPDATE l SET so_cho_con_lai = l.tong_so_cho - x.da_dat
+FROM LICH_KHOI_HANH l
+JOIN (SELECT ma_lich_khoi_hanh, SUM(so_luong_khach) AS da_dat
+      FROM DON_DAT_TOUR WHERE trang_thai_don <> 'da_huy' GROUP BY ma_lich_khoi_hanh) x
+  ON x.ma_lich_khoi_hanh = l.ma_lich_khoi_hanh;
+GO
+
+PRINT N'Đã thêm dữ liệu mẫu (8 tour, lịch trình, lịch khởi hành, đơn đã hoàn tất kèm đánh giá). Tài khoản mẫu: quantri@traveltour.vn, nhanvien@traveltour.vn, khachhang@gmail.com (mật khẩu: Matkhau@123).';

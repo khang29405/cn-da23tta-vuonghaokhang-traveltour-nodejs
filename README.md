@@ -89,7 +89,7 @@ cd cn-da23tta-vuonghaokhang-traveltour-nodejs
 Mở SSMS, kết nối tới SQL Server, rồi chạy lần lượt hai file trong `backend/database/`:
 
 1. `schema.sql`: tạo cơ sở dữ liệu `TourDuLich` và 14 bảng.
-2. `seed.sql`: thêm dữ liệu mẫu (vai trò, tài khoản mẫu, danh mục, 8 tour mẫu kèm lịch trình và lịch khởi hành).
+2. `seed.sql`: thêm dữ liệu mẫu (vai trò, tài khoản mẫu, danh mục, 8 tour mẫu kèm lịch trình và lịch khởi hành, vài chuyến đã đi có đơn hoàn tất và đánh giá).
 
 Chạy lại `schema.sql` sẽ xóa toàn bộ dữ liệu cũ để tạo lại từ đầu.
 
@@ -158,7 +158,9 @@ Có sau khi chạy `seed.sql`. Cả 3 tài khoản dùng chung mật khẩu **`M
 
 ## Tour mẫu
 
-`seed.sql` có sẵn 8 tour thuộc đủ các loại tour, điểm đến, điểm khởi hành và phương tiện. Mỗi tour có lịch trình theo ngày và lịch khởi hành. Ngày khởi hành được tính từ ngày chạy `seed.sql` nên luôn nằm ở tương lai
+`seed.sql` có sẵn 8 tour thuộc đủ các loại tour, điểm đến, điểm khởi hành và phương tiện. Mỗi tour có lịch trình theo ngày và lịch khởi hành. Ngày khởi hành được tính từ ngày chạy `seed.sql` nên các lịch đang mở bán luôn nằm ở tương lai.
+
+Để có sẵn điểm đánh giá khi demo, `seed.sql` thêm vài chuyến đã đi, mỗi chuyến có đơn đã hoàn tất (đã thanh toán đủ) kèm đánh giá của 5 khách mẫu (email `...@example.com`, cùng mật khẩu `Matkhau@123`); một đánh giá đã bị ẩn. Tài khoản `khachhang@gmail.com` có một đơn hoàn tất đã đánh giá và một đơn hoàn tất **chưa đánh giá** để thử chức năng đánh giá.
 
 Tour mẫu chưa có ảnh. Ảnh tour không đưa lên Git: đăng nhập quản trị viên, vào **Tour → Sửa → Ảnh tour** để tải ảnh lên. Ảnh được lưu trong `backend/uploads/`.
 
