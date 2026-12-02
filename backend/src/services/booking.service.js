@@ -1,5 +1,6 @@
 import AppError from '../utils/AppError.js';
 import * as bookingModel from '../models/booking.model.js';
+import * as reviewModel from '../models/review.model.js';
 import { runInTransaction } from '../utils/transaction.js';
 import { getToday, formatDate } from '../utils/date.js';
 import { parsePagination, buildPagination, toPaginatedData } from '../utils/pagination.js';
@@ -94,7 +95,11 @@ export const getMyBookings = async (customerId, query) => {
 export const getMyBookingDetail = async (customerId, id) => {
   const booking = await bookingModel.findCustomerBookingById(id, customerId);
   if (!booking) throw new AppError(BOOKING_NOT_FOUND, 404);
-  return { ...booking, thanh_toan: await bookingModel.findPaymentsByBooking(id) };
+  const [thanhToan, danhGia] = await Promise.all([
+    bookingModel.findPaymentsByBooking(id),
+    reviewModel.findReviewByBooking(id),
+  ]);
+  return { ...booking, thanh_toan: thanhToan, danh_gia: danhGia };
 };
 
 // Dùng chung cho khách hủy (Bước 23) và nhân viên hủy (Bước 24). Nơi gọi tự kiểm tra trạng thái được hủy

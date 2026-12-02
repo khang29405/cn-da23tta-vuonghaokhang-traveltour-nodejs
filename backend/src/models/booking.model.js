@@ -125,8 +125,9 @@ export const findBookingsByCustomer = async (customerId, status, { offset, limit
   const result = await request
     .input('offset', sql.Int, offset)
     .input('limit', sql.Int, limit).query(`
-      ${BOOKING_SELECT}
+      ${BOOKING_SELECT}, dg.ma_danh_gia, dg.so_sao AS so_sao_danh_gia
       ${BOOKING_FROM}
+      LEFT JOIN DANH_GIA dg ON dg.ma_don = d.ma_don
       ${CUSTOMER_WHERE}
       ORDER BY d.ngay_dat DESC, d.ma_don DESC
       OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY`);

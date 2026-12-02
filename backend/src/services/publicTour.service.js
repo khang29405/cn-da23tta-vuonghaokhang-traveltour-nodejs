@@ -1,6 +1,7 @@
 import AppError from '../utils/AppError.js';
 import * as tourModel from '../models/tour.model.js';
 import * as departureModel from '../models/departure.model.js';
+import * as reviewModel from '../models/review.model.js';
 import { getToday } from '../utils/date.js';
 import { parsePagination, buildPagination, toPaginatedData } from '../utils/pagination.js';
 import { toKeyword, toLikePattern, toFilterId, toFilterAmount } from '../utils/queryFilter.js';
@@ -76,11 +77,12 @@ export const getTourDetail = async (id) => {
   const tour = await tourModel.findTourById(id);
   if (!tour || !tour.trang_thai_hien_thi) throw new AppError('Không tìm thấy tour', 404);
 
-  const [lichTrinh, anhTour, lichKhoiHanh] = await Promise.all([
+  const [lichTrinh, anhTour, lichKhoiHanh, rating] = await Promise.all([
     tourModel.findItineraryByTourId(id),
     tourModel.findImagesByTourId(id),
     departureModel.findBookableDeparturesByTour(id, getToday()),
+    reviewModel.findTourRating(id),
   ]);
   const { trang_thai_hien_thi: _hienThi, ...publicTour } = tour;
-  return { ...publicTour, lich_trinh: lichTrinh, anh_tour: anhTour, lich_khoi_hanh: lichKhoiHanh };
+  return { ...publicTour, ...rating, lich_trinh: lichTrinh, anh_tour: anhTour, lich_khoi_hanh: lichKhoiHanh };
 };

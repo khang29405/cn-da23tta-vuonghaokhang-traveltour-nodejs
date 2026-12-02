@@ -1,5 +1,6 @@
 import { sql, getPool } from '../config/db.js';
 import { BOOKABLE_DEPARTURE, bindBookableInputs } from './departure.model.js';
+import { TOUR_RATING_APPLY } from './review.model.js';
 
 // Bảng TOUR, LICH_TRINH (và đọc ANH_TOUR, LICH_KHOI_HANH khi cần).
 // Hàm ghi nhận `transaction` từ service để nhiều câu lệnh cùng thành công hoặc cùng hủy;
@@ -169,7 +170,8 @@ const TOUR_CARD_COLUMNS = `
    ORDER BY a.la_anh_dai_dien DESC, a.thu_tu_hien_thi, a.ma_anh) AS anh_dai_dien,
   gn.ma_lich_khoi_hanh AS ma_lich_gan_nhat,
   CONVERT(CHAR(10), gn.ngay_khoi_hanh, 23) AS ngay_khoi_hanh_gan_nhat,
-  gn.so_cho_con_lai AS so_cho_con_lai_gan_nhat`;
+  gn.so_cho_con_lai AS so_cho_con_lai_gan_nhat,
+  rv.diem_trung_binh, rv.so_luot_danh_gia`;
 
 // departureCondition: điều kiện chọn lịch (bí danh l) để lấy lịch gần nhất
 const tourCardFrom = (departureCondition) => `
@@ -179,7 +181,8 @@ const tourCardFrom = (departureCondition) => `
     FROM LICH_KHOI_HANH l
     WHERE l.ma_tour = t.ma_tour AND ${departureCondition}
     ORDER BY l.ngay_khoi_hanh, l.ma_lich_khoi_hanh
-  ) gn`;
+  ) gn
+  ${TOUR_RATING_APPLY}`;
 
 const TOUR_CARD_FROM = `${tourCardFrom(BOOKABLE_DEPARTURE)}
   WHERE t.trang_thai_hien_thi = 1`;
@@ -243,6 +246,9 @@ const PUBLIC_SORT_ORDERS = {
   price_asc: 't.gia, t.ma_tour',
   price_desc: 't.gia DESC, t.ma_tour DESC',
   newest: 't.ngay_tao DESC, t.ma_tour DESC',
+  // Tour chưa có đánh giá xếp cuối; cùng điểm thì tour nhiều lượt đánh giá hơn đứng trước
+  rating: `CASE WHEN rv.diem_trung_binh IS NULL THEN 1 ELSE 0 END, rv.diem_trung_binh DESC,
+    rv.so_luot_danh_gia DESC, t.ma_tour`,
 };
 
 export const PUBLIC_TOUR_SORTS = Object.keys(PUBLIC_SORT_ORDERS);
