@@ -19,6 +19,7 @@ import { getTour } from '../../api/publicTourApi.js';
 import { createBooking, getMyBookings } from '../../api/bookingApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
 import { BOOKING_STATUS, PAYMENT_METHODS, myBookingPath } from '../../config/booking.js';
+import PolicyLink from '../../components/PolicyLink/PolicyLink.jsx';
 import { toAssetUrl } from '../../utils/assetUrl.js';
 import { PHONE_PATTERN } from '../../utils/validation.js';
 import {
@@ -494,10 +495,13 @@ const BookingPage = () => {
               <strong>{totalText}</strong>
             </div>
 
-            <p className="booking-summary__policy">
-              <strong>Hủy đơn:</strong> bạn tự hủy được khi đơn còn chờ xác nhận. Đơn đã xác nhận muốn hủy, vui lòng liên hệ{' '}
-              <ContactLinks />.
-            </p>
+            <div className="booking-summary__policy">
+              <p>
+                <strong>Hủy đơn:</strong> miễn phí khi đơn đang chờ xác nhận, bạn tự hủy trong mục Đơn của tôi. Đơn đã xác
+                nhận được hủy qua <ContactLinks /> và áp dụng phí hủy theo số ngày còn lại trước khởi hành.
+              </p>
+              <PolicyLink />
+            </div>
 
             <div className="booking-summary__desktop">
               {errorAlert}
@@ -584,7 +588,8 @@ const BookingPage = () => {
               </p>
             )}
             <p className="booking-review__note">
-              Gửi đơn là {guests} chỗ được giữ ngay. Nhân viên sẽ gọi để xác nhận đơn và hướng dẫn thanh toán.
+              Gửi đơn là {guests} chỗ được giữ ngay. Nhân viên sẽ gọi để xác nhận đơn và hướng dẫn thanh toán. Khi gửi
+              đơn, bạn xác nhận đã đọc và đồng ý với <PolicyLink />.
             </p>
           </>
         )}

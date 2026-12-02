@@ -14,6 +14,7 @@ import {
 import { faFacebookF, faTiktok } from '@fortawesome/free-brands-svg-icons';
 import Logo from '../Logo/Logo.jsx';
 import siteInfo from '../../config/siteInfo.js';
+import PolicyLink from '../PolicyLink/PolicyLink.jsx';
 import { getTourTypes, getDeparturePoints } from '../../api/categoryApi.js';
 import './Footer.css';
 
@@ -133,7 +134,10 @@ const Footer = () => (
             </li>
           ))}
         </ol>
-        <p className="footer__note">Bạn tự hủy được khi đơn chưa được xác nhận.</p>
+        <div className="footer__note">
+          <p>Đơn chưa được xác nhận có thể hủy miễn phí ngay trên website.</p>
+          <PolicyLink newTab={false} className="footer__link" />
+        </div>
       </div>
 
       <FooterTourLinks />

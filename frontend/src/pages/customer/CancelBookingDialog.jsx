@@ -1,7 +1,9 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCalendarDays, faCommentDots, faPhone, faUserGroup } from '@fortawesome/free-solid-svg-icons';
 import Modal from '../../components/Modal/Modal.jsx';
+import PolicyLink from '../../components/PolicyLink/PolicyLink.jsx';
 import TourImage from '../../components/TourImage/TourImage.jsx';
+import CancellationEstimate from '../../components/CancellationEstimate/CancellationEstimate.jsx';
 import siteInfo from '../../config/siteInfo.js';
 import { toAssetUrl } from '../../utils/assetUrl.js';
 import { addDays, formatDateOnly, formatPrice } from '../../utils/format.js';
@@ -63,7 +65,9 @@ const CancelBookingDialog = ({ open, booking, bookingCode, isProcessing, onConfi
           <strong>{booking.so_luong_khach} chỗ</strong> đang giữ được trả lại cho lịch khởi hành{' '}
           {formatDateOnly(booking.ngay_khoi_hanh)} để khách khác đặt.
         </li>
-        <li>Không mất phí hủy.</li>
+        <li>
+          Đơn chưa được xác nhận nên được hủy miễn phí, theo <PolicyLink>Chính sách hủy tour</PolicyLink>.
+        </li>
         <li>
           <strong>Đơn đã hủy không khôi phục được.</strong> Muốn đi lại, bạn cần đặt đơn mới.
         </li>
@@ -72,9 +76,9 @@ const CancelBookingDialog = ({ open, booking, bookingCode, isProcessing, onConfi
   </Modal>
 );
 
-// Đơn đã xác nhận: khách không tự hủy (có thể đã thu tiền, có phí hủy) nên chỉ hướng dẫn các bước nhờ nhân viên hủy.
-// Bước 25 thêm phí hủy và hoàn dự kiến theo chính sách vào hộp này
-export const CancelRequestDialog = ({ open, booking, bookingCode, onClose }) => (
+// Đơn đã xác nhận: khách không tự hủy (có thể đã thu tiền, có phí hủy) nên chỉ hướng dẫn các bước nhờ nhân viên hủy,
+// kèm phí hủy và hoàn dự kiến nếu hủy hôm nay để khách biết trước khi gọi
+export const CancelRequestDialog = ({ open, booking, bookingCode, paid, today, onClose }) => (
   <Modal
     open={open}
     title="Yêu cầu hủy đơn"
@@ -94,9 +98,10 @@ export const CancelRequestDialog = ({ open, booking, bookingCode, onClose }) => 
         <li>
           Gọi tổng đài hoặc nhắn Zalo, đọc mã đơn <strong>{bookingCode}</strong>.
         </li>
-        <li>Nhân viên báo phí hủy theo chính sách (tính theo số ngày còn lại trước ngày khởi hành) và hủy đơn khi bạn đồng ý.</li>
+        <li>Nhân viên thông báo phí hủy (tính theo số ngày còn lại trước ngày khởi hành) và tiến hành hủy khi bạn đồng ý.</li>
         <li>Đơn chuyển sang “Đã hủy” trong mục Đơn của tôi. Tiền đã trả (sau khi trừ phí hủy) được hoàn qua chuyển khoản.</li>
       </ol>
+      <CancellationEstimate booking={booking} paid={paid} today={today} />
       <div className="cancel-dialog__contacts">
         <a href={siteInfo.hotlineHref} className="btn btn--primary">
           <FontAwesomeIcon icon={faPhone} />

@@ -295,6 +295,10 @@
   color: var(--color-text);
 }
 
+.booking-summary__policy .policy-link {
+  margin-top: var(--space-2);
+}
+
 .booking-summary__alert {
   margin-top: var(--space-4);
 }

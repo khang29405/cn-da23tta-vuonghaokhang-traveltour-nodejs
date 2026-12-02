@@ -339,6 +339,20 @@
   color: var(--color-accent);
 }
 
+.pay-progress__guide {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  list-style: none;
+}
+
+.pay-progress__guide strong {
+  color: var(--color-text);
+}
+
 .order-detail__notice {
   margin-bottom: var(--space-4);
 }

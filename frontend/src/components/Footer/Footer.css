@@ -150,6 +150,11 @@
   list-style: none;
 }
 
+.footer__link {
+  margin-top: var(--space-2);
+  color: #fff;
+}
+
 .footer__list a {
   color: inherit;
 }

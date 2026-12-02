@@ -23,6 +23,7 @@ import TourImage from '../../components/TourImage/TourImage.jsx';
 import StatusBadge from '../../components/StatusBadge/StatusBadge.jsx';
 import BookingProgress from './BookingProgress.jsx';
 import CancelBookingDialog, { CancelRequestDialog } from './CancelBookingDialog.jsx';
+import { CancellationSettlement } from '../../components/CancellationEstimate/CancellationEstimate.jsx';
 import { cancelMyBooking, getMyBooking } from '../../api/bookingApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
 import { BOOKING_STATUS, MY_BOOKINGS_PATH, PAYMENT_STATUS } from '../../config/booking.js';
@@ -36,7 +37,11 @@ import {
   formatDuration,
   formatPrice,
   formatWeekday,
+  toDateInputValue,
 } from '../../utils/format.js';
+import { getMinimumDeposit, getPaymentDeadline, isLateBooking } from '../../utils/bookingPolicy.js';
+import bookingPolicy from '../../config/bookingPolicy.js';
+import PolicyLink from '../../components/PolicyLink/PolicyLink.jsx';
 import './MyBookingDetailPage.css';
 
 // Dòng ngắn dưới thanh tiến trình, nói khách đang chờ việc gì
@@ -118,6 +123,7 @@ const MyBookingDetailPage = () => {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [today] = useState(() => toDateInputValue(new Date()));
 
   const loadBooking = useCallback(async () => {
     setError('');
@@ -190,6 +196,8 @@ const MyBookingDetailPage = () => {
   const paidPercent = Math.min(100, Math.round((paid / booking.tong_tien) * 100));
   const tourPath = `/tour/${booking.ma_tour}`;
   const bookingCode = formatBookingCode(booking.ma_don, booking.ngay_dat);
+  // Nhắc theo chính sách chỉ khi đơn đã xác nhận (đã được hướng dẫn thanh toán) mà chưa trả đủ
+  const showPaymentGuide = needsStaffToCancel && paid < booking.tong_tien;
 
   return (
     <div className="container order-detail">
@@ -223,6 +231,7 @@ const MyBookingDetailPage = () => {
                 <p className="order-detail__cancelled">
                   <FontAwesomeIcon icon={faBan} />
                   Đơn đã hủy{booking.ngay_huy && ` lúc ${formatDateTime(booking.ngay_huy)}`}.
+                  {paid > 0 && ' Phí hủy và tiền hoàn xem ở phần Thanh toán.'}
                 </p>
               ) : (
                 <div className="order-detail__progress">
@@ -356,15 +365,34 @@ const MyBookingDetailPage = () => {
                 <dd>{booking.phuong_thuc_thanh_toan}</dd>
               </div>
             </dl>
+            {showPaymentGuide && (
+              <ul className="pay-progress__guide">
+                {paid === 0 && !isLateBooking(booking.ngay_khoi_hanh, booking.ngay_dat) && (
+                  <li>
+                    Đặt cọc ít nhất <strong>{formatPrice(getMinimumDeposit(booking.tong_tien))}</strong> (
+                    {bookingPolicy.depositPercent}% tổng tiền) trong {bookingPolicy.depositDays} ngày kể từ khi nhân viên xác
+                    nhận đơn.
+                  </li>
+                )}
+                <li>
+                  Còn lại <strong>{formatPrice(booking.tong_tien - paid)}</strong>, cần thanh toán đủ chậm nhất ngày{' '}
+                  <strong>{formatDateOnly(getPaymentDeadline(booking.ngay_khoi_hanh, booking.ngay_dat))}</strong>.
+                </li>
+              </ul>
+            )}
           </div>
+
+          {isCancelled && booking.ngay_huy && <CancellationSettlement booking={booking} paid={paid} />}
 
           {(canCancel || needsStaffToCancel) && (
             <div className="order-side__cancel">
               <p>
                 {canCancel
-                  ? 'Đổi kế hoạch? Bạn tự hủy được khi nhân viên chưa xác nhận đơn.'
-                  : 'Đổi kế hoạch? Đơn đã xác nhận cần nhân viên hỗ trợ hủy.'}
+                  ? 'Cần thay đổi kế hoạch? Đơn chưa được xác nhận, bạn có thể tự hủy miễn phí.'
+                  : 'Cần thay đổi kế hoạch? Đơn đã xác nhận được hủy qua nhân viên hỗ trợ, ' +
+                    'phí hủy tính theo số ngày còn lại trước khởi hành.'}
               </p>
+              <PolicyLink newTab={false} />
               <button type="button" className="btn btn--outline order-side__cancel-btn" onClick={() => setConfirmOpen(true)}>
                 <FontAwesomeIcon icon={faBan} />
                 {canCancel ? 'Hủy đơn' : 'Yêu cầu hủy đơn'}
@@ -403,6 +431,8 @@ const MyBookingDetailPage = () => {
           open={confirmOpen}
           booking={booking}
           bookingCode={bookingCode}
+          paid={paid}
+          today={today}
           onClose={() => setConfirmOpen(false)}
         />
       )}
