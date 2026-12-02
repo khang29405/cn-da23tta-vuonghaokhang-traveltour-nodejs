@@ -4,6 +4,11 @@ export const formatNumber = (value) => numberFormatter.format(value);
 
 export const formatPrice = (value) => `${numberFormatter.format(value)} đ`;
 
+// Điểm đánh giá luôn 1 chữ số thập phân theo kiểu Việt Nam: 4,7; 5,0
+const ratingFormatter = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+export const formatRating = (value) => ratingFormatter.format(value);
+
 const dateFormatter = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 export const formatDate = (value) => dateFormatter.format(new Date(value));

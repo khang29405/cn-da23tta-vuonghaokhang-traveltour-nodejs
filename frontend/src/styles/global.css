@@ -15,6 +15,8 @@
   --color-success: #12854a;
   --color-warning: #b86e00;
   --color-danger: #d62f2f;
+  /* Sao đánh giá: vàng riêng, không dùng màu cam nhấn (dành cho nút đặt tour và giá) */
+  --color-rating: #f2a900;
 
   --font-base: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
