@@ -41,6 +41,32 @@
   font-size: 1.5rem;
 }
 
+.tour-detail__rating {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.tour-detail__rating strong {
+  font-size: var(--text-base);
+  color: var(--color-text);
+}
+
+.tour-detail__rating span {
+  color: var(--color-primary);
+}
+
+.tour-detail__rating:hover span {
+  text-decoration: underline;
+}
+
+.tour-detail__rating-star {
+  align-self: center;
+  color: var(--color-rating);
+}
+
 .tour-detail__layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

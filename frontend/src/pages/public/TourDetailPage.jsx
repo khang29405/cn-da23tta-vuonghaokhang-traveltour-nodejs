@@ -8,12 +8,14 @@ import {
   faFlag,
   faCircleExclamation,
   faRotateRight,
+  faStar,
 } from '@fortawesome/free-solid-svg-icons';
 import TourGallery from './TourGallery.jsx';
 import TourItinerary from './TourItinerary.jsx';
 import DepartureCards from './DepartureCards.jsx';
 import TourBookingBox, { MobileBookingBar } from './TourBookingBox.jsx';
 import RelatedTours from './RelatedTours.jsx';
+import TourReviews from './TourReviews.jsx';
 import TourImage from '../../components/TourImage/TourImage.jsx';
 import { getTour } from '../../api/publicTourApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
@@ -22,14 +24,14 @@ import { getTransportIcon } from '../../config/transportIcons.js';
 import ContactLinks from '../../components/ContactLinks/ContactLinks.jsx';
 import { ROLES } from '../../config/roles.js';
 import { useAuth } from '../../context/authContext.js';
-import { formatDuration, formatPrice, formatTourCode } from '../../utils/format.js';
+import { formatDuration, formatPrice, formatRating, formatTourCode } from '../../utils/format.js';
 import './TourDetailPage.css';
 
-// Bước 27: thêm mục "Đánh giá" vào đây và vào phần nội dung
 const SECTIONS = [
   { id: 'tong-quan', label: 'Tổng quan' },
   { id: 'lich-trinh', label: 'Lịch trình' },
   { id: 'lich-khoi-hanh', label: 'Lịch khởi hành' },
+  { id: 'danh-gia', label: 'Đánh giá' },
 ];
 
 // Navbar 60px + thanh mục ~48px: mục được tính là "đang xem" khi đầu mục đã lên tới dưới thanh mục
@@ -204,6 +206,20 @@ const TourDetailPage = () => {
             {tour.ten_loai_tour}
           </Link>
           <span className="tour-detail__code">Mã tour {formatTourCode(tour.ma_tour)}</span>
+          {tour.so_luot_danh_gia > 0 && (
+            <a
+              href="#danh-gia"
+              className="tour-detail__rating"
+              onClick={(event) => {
+                event.preventDefault();
+                scrollToSection('danh-gia');
+              }}
+            >
+              <FontAwesomeIcon icon={faStar} className="tour-detail__rating-star" />
+              <strong>{formatRating(tour.diem_trung_binh)}</strong>/5
+              <span>· {tour.so_luot_danh_gia} đánh giá</span>
+            </a>
+          )}
         </p>
         <h1 className="tour-detail__title">{tour.ten_tour}</h1>
         {/* Bước 30: nút trái tim yêu thích đặt cạnh tiêu đề */}
@@ -290,7 +306,9 @@ const TourDetailPage = () => {
             )}
           </section>
 
-          {/* Bước 27: mục "Đánh giá" của khách đã đi tour đặt ở đây */}
+          <section id="danh-gia" className="tour-detail__section">
+            <TourReviews key={tour.ma_tour} tourId={tour.ma_tour} sectionId="danh-gia" />
+          </section>
         </div>
       </div>
 

@@ -39,6 +39,7 @@ const SORT_OPTIONS = [
   { value: 'price_asc', label: 'Giá thấp đến cao' },
   { value: 'price_desc', label: 'Giá cao đến thấp' },
   { value: 'newest', label: 'Tour mới nhất' },
+  { value: 'rating', label: 'Đánh giá cao nhất' },
 ];
 
 const parsePage = (value) => {

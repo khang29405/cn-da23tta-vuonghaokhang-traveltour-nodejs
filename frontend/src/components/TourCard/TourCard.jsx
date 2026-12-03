@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import TourImage from '../TourImage/TourImage.jsx';
 import { getTourTypeStyle, tourTypeCssVars } from '../../config/tourTypeStyles.js';
-import { formatDayMonth, formatDuration, formatPrice, formatWeekdayShort } from '../../utils/format.js';
+import { faStar } from '@fortawesome/free-solid-svg-icons';
+import { formatDayMonth, formatDuration, formatPrice, formatRating, formatWeekdayShort } from '../../utils/format.js';
 import { toAssetUrl } from '../../utils/assetUrl.js';
 import './TourCard.css';
 
@@ -31,7 +32,13 @@ const TourCard = ({ tour }) => {
           <p className="tour-card__facts">
             {formatDuration(tour.so_ngay, tour.so_dem)} · {tour.ten_phuong_tien} · Từ {tour.ten_diem_khoi_hanh}
           </p>
-          {/* Bước 27: số sao đánh giá trung bình đặt dưới dòng thông tin */}
+          {tour.so_luot_danh_gia > 0 && (
+            <p className="tour-card__rating" aria-label={`Điểm đánh giá ${formatRating(tour.diem_trung_binh)} trên 5`}>
+              <FontAwesomeIcon icon={faStar} className="tour-card__star" />
+              <strong>{formatRating(tour.diem_trung_binh)}</strong>
+              <span>({tour.so_luot_danh_gia} đánh giá)</span>
+            </p>
+          )}
 
           <div className="tour-card__footer">
             <div className="tour-card__departure">

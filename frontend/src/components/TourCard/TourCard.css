@@ -130,6 +130,23 @@
   color: var(--color-accent);
 }
 
+.tour-card__rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.tour-card__rating strong {
+  color: var(--color-text);
+}
+
+.tour-card__star {
+  font-size: 0.75rem;
+  color: var(--color-rating);
+}
+
 .tour-card__title + .tour-card__facts {
   margin-top: 2px;
 }
