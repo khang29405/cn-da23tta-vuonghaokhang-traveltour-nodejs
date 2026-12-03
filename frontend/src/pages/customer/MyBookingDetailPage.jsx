@@ -18,12 +18,19 @@ import {
   faReceipt,
   faRotateRight,
   faUserGroup,
+  faPen,
+  faTrashCan,
+  faEyeSlash,
 } from '@fortawesome/free-solid-svg-icons';
 import TourImage from '../../components/TourImage/TourImage.jsx';
 import StatusBadge from '../../components/StatusBadge/StatusBadge.jsx';
 import BookingProgress from './BookingProgress.jsx';
 import CancelBookingDialog, { CancelRequestDialog } from './CancelBookingDialog.jsx';
 import { CancellationSettlement } from '../../components/CancellationEstimate/CancellationEstimate.jsx';
+import StarRating from '../../components/StarRating/StarRating.jsx';
+import ReviewForm, { STAR_LABELS } from './ReviewForm.jsx';
+import { REVIEW_MESSAGES, useReviewDelete } from './useReviewActions.jsx';
+import { notifyReviewsChanged } from '../../hooks/usePendingReviews.js';
 import { cancelMyBooking, getMyBooking } from '../../api/bookingApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
 import { BOOKING_STATUS, MY_BOOKINGS_PATH, PAYMENT_STATUS } from '../../config/booking.js';
@@ -115,6 +122,57 @@ const DetailSkeleton = () => (
   </div>
 );
 
+// Đơn hoàn tất: mời đánh giá, hoặc hiện đánh giá đã gửi kèm nút sửa/xóa
+// Đơn hoàn tất: chưa đánh giá thì form hiện sẵn; đã đánh giá thì hiện đánh giá, bấm Sửa là form mở ngay trong khung
+const ReviewPanel = ({ bookingId, review, isEditing, onEdit, onCancelEdit, onSaved, onDelete }) => {
+  if (!review || isEditing) {
+    return (
+      <section className="order-panel order-review">
+        <h2 className="order-panel__title">{review ? 'Sửa đánh giá' : 'Đánh giá chuyến đi'}</h2>
+        {!review && (
+          <p className="order-review__invite">
+            Cảm ơn bạn đã đồng hành cùng chúng tôi. Đánh giá của bạn giúp những khách hàng khác chọn tour phù hợp và giúp
+            chúng tôi nâng cao chất lượng dịch vụ.
+          </p>
+        )}
+        <ReviewForm bookingId={bookingId} review={review} onCancel={review ? onCancelEdit : undefined} onSaved={onSaved} />
+      </section>
+    );
+  }
+  return (
+    <section className="order-panel order-review">
+      <h2 className="order-panel__title">Đánh giá chuyến đi</h2>
+      <div className="order-review__head">
+        <StarRating value={review.so_sao} label={`${review.so_sao} sao`} />
+        <strong>{STAR_LABELS[review.so_sao]}</strong>
+        <span className="order-review__date">Đánh giá lúc {formatDateTime(review.ngay_danh_gia)}</span>
+      </div>
+      {review.noi_dung ? (
+        <p className="order-review__text">{review.noi_dung}</p>
+      ) : (
+        <p className="order-review__text order-review__text--empty">Bạn chưa để lại nhận xét.</p>
+      )}
+      {!review.trang_thai_hien_thi && (
+        <p className="order-review__hidden">
+          <FontAwesomeIcon icon={faEyeSlash} />
+          Đánh giá này đang tạm ẩn khỏi trang tour do chưa phù hợp với quy định nội dung. Bạn có thể chỉnh sửa lại nhận
+          xét.
+        </p>
+      )}
+      <div className="order-review__actions">
+        <button type="button" className="btn btn--outline btn--sm" onClick={onEdit}>
+          <FontAwesomeIcon icon={faPen} />
+          Sửa đánh giá
+        </button>
+        <button type="button" className="btn btn--outline btn--sm order-review__delete" onClick={onDelete}>
+          <FontAwesomeIcon icon={faTrashCan} />
+          Xóa
+        </button>
+      </div>
+    </section>
+  );
+};
+
 const MyBookingDetailPage = () => {
   const { bookingId } = useParams();
   const [booking, setBooking] = useState(null);
@@ -139,6 +197,21 @@ const MyBookingDetailPage = () => {
   useEffect(() => {
     loadBooking();
   }, [loadBooking]);
+
+  const [isEditingReview, setIsEditingReview] = useState(false);
+  const reviewDelete = useReviewDelete((bookingIdDeleted, message) => {
+    setNotice(message);
+    if (bookingIdDeleted) setBooking((current) => ({ ...current, danh_gia: null }));
+    else loadBooking();
+    notifyReviewsChanged();
+  });
+
+  const handleReviewSaved = (review, action) => {
+    setIsEditingReview(false);
+    setBooking((current) => ({ ...current, danh_gia: review }));
+    setNotice({ type: 'success', text: REVIEW_MESSAGES[action] });
+    notifyReviewsChanged();
+  };
 
   const handleCancel = async () => {
     setIsCancelling(true);
@@ -241,6 +314,24 @@ const MyBookingDetailPage = () => {
               )}
             </div>
           </section>
+
+          {booking.trang_thai_don === 'hoan_tat' && (
+            <ReviewPanel
+              bookingId={booking.ma_don}
+              review={booking.danh_gia}
+              isEditing={isEditingReview}
+              onEdit={() => {
+                setNotice(null);
+                setIsEditingReview(true);
+              }}
+              onCancelEdit={() => setIsEditingReview(false)}
+              onSaved={handleReviewSaved}
+              onDelete={() => {
+                setNotice(null);
+                reviewDelete.askDelete(booking.ma_don, booking.danh_gia.ma_danh_gia);
+              }}
+            />
+          )}
 
           <section className="order-panel">
             <h2 className="order-panel__title">Thông tin chuyến đi</h2>
@@ -436,6 +527,7 @@ const MyBookingDetailPage = () => {
           onClose={() => setConfirmOpen(false)}
         />
       )}
+      {reviewDelete.confirmDialog}
     </div>
   );
 };

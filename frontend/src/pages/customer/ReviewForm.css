@@ -1,0 +1,87 @@
+.review-form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.review-form__textarea {
+  resize: vertical;
+}
+
+.review-form__hint {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.review-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.star-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+/* Các sao liền nhau (khoảng cách nằm trong padding của nút) để rê chuột qua không có khe trống giữa hai sao */
+.star-input__stars {
+  display: flex;
+}
+
+.star-input__star {
+  padding: 2px 3px;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  line-height: 1;
+  color: #d5dbe2;
+  cursor: pointer;
+  transition: color var(--transition);
+}
+
+.star-input--md .star-input__star {
+  font-size: 1.5rem;
+}
+
+.star-input--sm .star-input__star {
+  font-size: 1.125rem;
+}
+
+/* Dùng ở cột hẹp (khối Chờ đánh giá): sao và nhãn vừa trên một hàng */
+.star-input--xs {
+  column-gap: var(--space-2);
+}
+
+.star-input--xs .star-input__star {
+  padding: 2px;
+  font-size: 0.9375rem;
+}
+
+.star-input__star--on {
+  color: var(--color-rating);
+}
+
+.star-input__star:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+/* Giữ bề rộng cố định theo nhãn dài nhất ("Chưa hài lòng"): nhãn đổi khi rê chuột không làm hàng sao bị xô dịch */
+.star-input__label {
+  min-width: 7.5em;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-input__star {
+    transition: none;
+  }
+}
