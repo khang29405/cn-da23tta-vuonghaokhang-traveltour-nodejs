@@ -5,16 +5,24 @@ import {
   faCalendarDays,
   faChevronRight,
   faCircleUser,
+  faCircleCheck,
   faCircleExclamation,
+  faPen,
   faPlaneDeparture,
   faRotateRight,
   faSuitcaseRolling,
+  faTrashCan,
   faUserGroup,
 } from '@fortawesome/free-solid-svg-icons';
 import TourImage from '../../components/TourImage/TourImage.jsx';
 import Pagination from '../../components/Pagination/Pagination.jsx';
 import StatusBadge from '../../components/StatusBadge/StatusBadge.jsx';
-import { getMyBookings } from '../../api/bookingApi.js';
+import StarRating from '../../components/StarRating/StarRating.jsx';
+import ReviewForm, { StarInput } from './ReviewForm.jsx';
+import { REVIEW_MESSAGES, useReviewDelete } from './useReviewActions.jsx';
+import PendingReviews from './PendingReviews.jsx';
+import { notifyReviewsChanged, usePendingReviews } from '../../hooks/usePendingReviews.js';
+import { getMyBooking, getMyBookings } from '../../api/bookingApi.js';
 import { useAuth } from '../../context/authContext.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
 import { BOOKING_STATUS, PAYMENT_STATUS, myBookingPath } from '../../config/booking.js';
@@ -56,7 +64,52 @@ const ListSkeleton = () => (
   </ul>
 );
 
-const BookingTicket = ({ booking, today }) => {
+// Đơn hoàn tất có dải đánh giá riêng bên dưới vé (không đặt nút trong thẻ Link của vé).
+// Chưa đánh giá: bấm sao ngay trên dải là form nhận xét mở ra tại chỗ, không cần mở hộp thoại
+const ReviewStrip = ({ booking, form, onPickStars, onEdit, onDelete, onCancel, onSaved, isOpening }) => {
+  if (form) {
+    return (
+      <div className="ticket-review ticket-review--open">
+        <p className="ticket-review__title">{form.review ? 'Sửa đánh giá' : 'Đánh giá chuyến đi'}</p>
+        <ReviewForm
+          bookingId={booking.ma_don}
+          review={form.review}
+          initialStars={form.initialStars}
+          onCancel={onCancel}
+          onSaved={onSaved}
+        />
+      </div>
+    );
+  }
+  if (booking.ma_danh_gia) {
+    return (
+      <div className="ticket-review ticket-review--done">
+        <span className="ticket-review__text">
+          Đánh giá của bạn
+          <StarRating value={booking.so_sao_danh_gia} size="sm" label={`${booking.so_sao_danh_gia} sao`} />
+        </span>
+        <span className="ticket-review__actions">
+          <button type="button" className="ticket-review__link" onClick={onEdit} disabled={isOpening}>
+            <FontAwesomeIcon icon={faPen} />
+            {isOpening ? 'Đang mở...' : 'Sửa'}
+          </button>
+          <button type="button" className="ticket-review__link ticket-review__link--danger" onClick={onDelete}>
+            <FontAwesomeIcon icon={faTrashCan} />
+            Xóa
+          </button>
+        </span>
+      </div>
+    );
+  }
+  return (
+    <div className="ticket-review">
+      <span className="ticket-review__text">Chuyến đi đã hoàn tất. Bạn đánh giá chuyến đi thế nào?</span>
+      <StarInput value={0} onChange={onPickStars} size="sm" emptyLabel="Đánh giá" />
+    </div>
+  );
+};
+
+const BookingTicket = ({ booking, today, review }) => {
   const returnDate = booking.so_ngay > 1 ? addDays(booking.ngay_khoi_hanh, booking.so_ngay - 1) : null;
   const countdown = getCountdown(booking, today);
   return (
@@ -108,6 +161,7 @@ const BookingTicket = ({ booking, today }) => {
           </span>
         </span>
       </Link>
+      {booking.trang_thai_don === 'hoan_tat' && review && <ReviewStrip booking={booking} {...review} />}
     </li>
   );
 };
@@ -121,6 +175,8 @@ const MyBookingsPage = () => {
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState(null);
+  const [openingId, setOpeningId] = useState(null);
 
   const updateQuery = useCallback(
     ({ nextStatus = status, nextPage = 1 }, options) => {
@@ -159,58 +215,121 @@ const MyBookingsPage = () => {
     loadBookings();
   }, [loadBookings]);
 
+  // Mỗi lúc chỉ mở form đánh giá của một đơn: { bookingId, review, initialStars }
+  const [openForm, setOpenForm] = useState(null);
+
+  const pendingReviews = usePendingReviews(true);
+
+  // Đánh giá vừa thay đổi ở bất kỳ đâu trên trang: tải lại danh sách đơn, khối Chờ đánh giá và số đếm ở menu
+  const afterReviewChange = (message) => {
+    setNotice(message);
+    loadBookings();
+    notifyReviewsChanged();
+  };
+
+  const reviewDelete = useReviewDelete((_bookingId, message) => afterReviewChange(message));
+
+  // Danh sách chỉ có số sao, nên lấy chi tiết đơn để có nội dung đánh giá trước khi mở form sửa
+  const editReview = async (booking) => {
+    setNotice(null);
+    setOpeningId(booking.ma_don);
+    try {
+      const detail = await getMyBooking(booking.ma_don);
+      setOpenForm({ bookingId: booking.ma_don, review: detail.danh_gia, initialStars: 0 });
+    } catch (err) {
+      setNotice({ type: 'error', text: getErrorMessage(err) });
+    } finally {
+      setOpeningId(null);
+    }
+  };
+
+  const reviewHandlers = (booking) => ({
+    form: openForm?.bookingId === booking.ma_don ? openForm : null,
+    onPickStars: (stars) => {
+      setNotice(null);
+      setOpenForm({ bookingId: booking.ma_don, review: null, initialStars: stars });
+    },
+    onEdit: () => editReview(booking),
+    onDelete: () => {
+      setNotice(null);
+      reviewDelete.askDelete(booking.ma_don, booking.ma_danh_gia);
+    },
+    onCancel: () => setOpenForm(null),
+    onSaved: (_review, action) => {
+      setOpenForm(null);
+      afterReviewChange({ type: 'success', text: REVIEW_MESSAGES[action] });
+    },
+    isOpening: openingId === booking.ma_don,
+  });
+
   // Lấy trạng thái từ dữ liệu máy chủ đã trả, không lấy từ URL: vừa đổi tab thì URL đã đổi nhưng data vẫn là của tab cũ
   const allCount = data?.counts.all ?? 0;
   const total = data?.pagination.total ?? 0;
 
   return (
     <div className="container my-bookings">
-      <aside className="account-side" aria-label="Tài khoản">
-        <div className="account-side__user">
-          <FontAwesomeIcon icon={faCircleUser} className="account-side__avatar" />
-          <div className="account-side__who">
-            <p className="account-side__name">{user.ho_ten}</p>
-            <p className="account-side__email">{user.email}</p>
+      <div className="my-bookings__side">
+        <aside className="account-side" aria-label="Tài khoản">
+          <div className="account-side__user">
+            <FontAwesomeIcon icon={faCircleUser} className="account-side__avatar" />
+            <div className="account-side__who">
+              <p className="account-side__name">{user.ho_ten}</p>
+              <p className="account-side__email">{user.email}</p>
+            </div>
           </div>
-        </div>
 
-        <dl className="account-side__stats">
-          <div>
-            <dt>Chuyến sắp tới</dt>
-            <dd>{data ? data.counts.cho_xac_nhan + data.counts.da_xac_nhan : '–'}</dd>
-          </div>
-          <div>
-            <dt>Đã hoàn tất</dt>
-            <dd>{data ? data.counts.hoan_tat : '–'}</dd>
-          </div>
-        </dl>
+          <dl className="account-side__stats">
+            <div>
+              <dt>Chuyến sắp tới</dt>
+              <dd>{data ? data.counts.cho_xac_nhan + data.counts.da_xac_nhan : '–'}</dd>
+            </div>
+            <div>
+              <dt>Đã hoàn tất</dt>
+              <dd>{data ? data.counts.hoan_tat : '–'}</dd>
+            </div>
+          </dl>
 
-        {data && allCount > 0 && (
-          <div className="booking-filter" role="tablist" aria-label="Lọc theo trạng thái đơn">
-            {TABS.map((tab) => {
-              const count = tab.value ? data.counts[tab.value] : allCount;
-              return (
-                <button
-                  key={tab.value || 'all'}
-                  type="button"
-                  role="tab"
-                  aria-selected={status === tab.value}
-                  className={`booking-filter__item${status === tab.value ? ' booking-filter__item--active' : ''}`}
-                  onClick={() => updateQuery({ nextStatus: tab.value })}
-                >
-                  {tab.label}
-                  <span className="booking-filter__count">{count}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </aside>
+          {data && allCount > 0 && (
+            <div className="booking-filter" role="tablist" aria-label="Lọc theo trạng thái đơn">
+              {TABS.map((tab) => {
+                const count = tab.value ? data.counts[tab.value] : allCount;
+                return (
+                  <button
+                    key={tab.value || 'all'}
+                    type="button"
+                    role="tab"
+                    aria-selected={status === tab.value}
+                    className={`booking-filter__item${status === tab.value ? ' booking-filter__item--active' : ''}`}
+                    onClick={() => updateQuery({ nextStatus: tab.value })}
+                  >
+                    {tab.label}
+                    <span className="booking-filter__count">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </aside>
+        <PendingReviews
+          bookings={pendingReviews.bookings}
+          onSaved={(_review, action) => afterReviewChange({ type: 'success', text: REVIEW_MESSAGES[action] })}
+        />
+      </div>
 
       <section className="my-bookings__main">
         <header className="my-bookings__head">
           <h1 className="my-bookings__title">Đơn của tôi</h1>
         </header>
+
+        {notice && (
+          <p
+            className={`alert alert--${notice.type} my-bookings__notice`}
+            role={notice.type === 'error' ? 'alert' : 'status'}
+          >
+            <FontAwesomeIcon icon={notice.type === 'error' ? faCircleExclamation : faCircleCheck} />
+            {notice.text}
+          </p>
+        )}
 
         {error && (
           <div className="alert alert--error my-bookings__error" role="alert">
@@ -248,13 +367,14 @@ const MyBookingsPage = () => {
           <>
             <ul className={`my-bookings__list${isLoading ? ' my-bookings__list--loading' : ''}`}>
               {data.items.map((booking) => (
-                <BookingTicket key={booking.ma_don} booking={booking} today={today} />
+                <BookingTicket key={booking.ma_don} booking={booking} today={today} review={reviewHandlers(booking)} />
               ))}
             </ul>
             <Pagination pagination={data.pagination} itemLabel="đơn" onPageChange={goToPage} disabled={isLoading} />
           </>
         )}
       </section>
+      {reviewDelete.confirmDialog}
     </div>
   );
 };

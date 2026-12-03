@@ -1,0 +1,110 @@
+/* Nằm ở cột trái hẹp dưới khung tài khoản: mỗi chuyến xếp dọc, hàng sao nằm dưới tên tour */
+.pending-reviews {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid #f1dfae;
+  border-top: 3px solid var(--color-rating);
+  border-radius: var(--radius-lg);
+}
+
+.pending-reviews__head {
+  margin-bottom: var(--space-1);
+}
+
+.pending-reviews__title {
+  font-size: var(--text-base);
+}
+
+.pending-reviews__title span {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.pending-reviews__sub {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.pending-reviews__list {
+  list-style: none;
+}
+
+.pending-review {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+}
+
+.pending-review + .pending-review {
+  border-top: 1px solid var(--color-border);
+}
+
+.pending-review:last-child {
+  padding-bottom: 0;
+}
+
+.pending-review__row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.pending-review__image {
+  display: block;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.pending-review__info {
+  display: grid;
+  min-width: 0;
+}
+
+.pending-review__name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-text);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.pending-review__name:hover {
+  color: var(--color-primary);
+}
+
+.pending-review__meta {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.pending-review__row .star-input {
+  grid-column: 1 / -1;
+}
+
+.pending-review .review-form__hint {
+  flex-wrap: wrap;
+}
+
+.pending-reviews__more {
+  width: 100%;
+  margin-top: var(--space-3);
+  padding: var(--space-2);
+  background: var(--color-bg);
+  border: 0;
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.pending-reviews__more:hover {
+  background: var(--color-primary-soft);
+}
