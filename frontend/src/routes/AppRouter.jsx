@@ -15,6 +15,7 @@ import BookingSuccessPage from '../pages/customer/BookingSuccessPage.jsx';
 import MyBookingsPage from '../pages/customer/MyBookingsPage.jsx';
 import MyBookingDetailPage from '../pages/customer/MyBookingDetailPage.jsx';
 import ManageBookingsPage from '../pages/staff/ManageBookingsPage.jsx';
+import ReviewListPage from '../pages/admin/review/ReviewListPage.jsx';
 import ManageBookingDetailPage from '../pages/staff/ManageBookingDetailPage.jsx';
 import DashboardPlaceholder from '../pages/admin/DashboardPlaceholder.jsx';
 import CategoryPage from '../pages/admin/category/CategoryPage.jsx';
@@ -28,6 +29,7 @@ const adminPages = {
   tour: TourListPage,
   'danh-muc': CategoryPage,
   'don-dat-tour': ManageBookingsPage,
+  'danh-gia': ReviewListPage,
 };
 
 const staffPages = {

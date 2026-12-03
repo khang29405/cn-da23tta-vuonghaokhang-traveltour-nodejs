@@ -1,0 +1,103 @@
+.tour-picker {
+  position: relative;
+  min-width: 0;
+}
+
+.tour-picker__icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+  transform: translateY(-50%);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.dashboard__content .tour-picker__input {
+  padding-right: calc(var(--space-3) * 2 + 1em);
+  padding-left: calc(var(--space-3) * 2 + 0.75em);
+  text-overflow: ellipsis;
+}
+
+.tour-picker__caret,
+.tour-picker__clear {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+}
+
+.tour-picker__caret {
+  right: var(--space-3);
+  font-size: 0.6875rem;
+  pointer-events: none;
+}
+
+.tour-picker__clear {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.tour-picker__clear:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* Danh sách giới hạn chiều cao, cuộn bên trong: nhiều tour vẫn gọn */
+.tour-picker__list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 10;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-block: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-panel);
+  list-style: none;
+}
+
+.tour-picker__option {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.tour-picker__option--active {
+  background: var(--color-bg);
+}
+
+.tour-picker__option--selected .tour-picker__name {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.tour-picker__code {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+
+.tour-picker__name {
+  min-width: 0;
+}
+
+.tour-picker__empty {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

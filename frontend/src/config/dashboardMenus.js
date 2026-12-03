@@ -15,7 +15,7 @@ export const adminMenu = [
   { path: 'tour', label: 'Tour', icon: faMapLocationDot },
   { path: 'danh-muc', label: 'Loại tour', icon: faTags },
   { path: 'don-dat-tour', label: 'Đơn đặt tour', icon: faClipboardList },
-  { path: 'danh-gia', label: 'Đánh giá', icon: faStar }, // Bước 28
+  { path: 'danh-gia', label: 'Đánh giá', icon: faStar },
   { path: 'khach-hang', label: 'Khách hàng', icon: faUsers }, // Bước 35
   { path: 'nhan-vien', label: 'Nhân viên', icon: faUserTie }, // Bước 35
 ];

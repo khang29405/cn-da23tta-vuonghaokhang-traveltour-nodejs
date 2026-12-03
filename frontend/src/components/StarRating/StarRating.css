@@ -1,12 +1,17 @@
+/* width: max-content để khung luôn đúng bằng hàng sao, kể cả khi nằm trong lưới/flex bị kéo giãn */
 .star-rating {
   position: relative;
   display: inline-block;
+  width: max-content;
   line-height: 1;
   white-space: nowrap;
   vertical-align: middle;
 }
 
+/* global.css đặt svg max-width: 100%, làm khung co theo nội dung tính sai bề rộng (hẹp hơn hàng sao)
+   khiến phần sao vàng theo phần trăm bị thiếu, ví dụ 5/5 chỉ tô 4 sao rưỡi */
 .star-rating svg {
+  max-width: none;
   margin-right: 2px;
 }
 
