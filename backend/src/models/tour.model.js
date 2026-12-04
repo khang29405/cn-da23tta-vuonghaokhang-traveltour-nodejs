@@ -173,9 +173,10 @@ const TOUR_CARD_COLUMNS = `
   gn.so_cho_con_lai AS so_cho_con_lai_gan_nhat,
   rv.diem_trung_binh, rv.so_luot_danh_gia`;
 
-// departureCondition: điều kiện chọn lịch (bí danh l) để lấy lịch gần nhất
-const tourCardFrom = (departureCondition) => `
+// departureCondition: điều kiện chọn lịch (bí danh l) để lấy lịch gần nhất; extraJoin: JOIN thêm (ví dụ YEU_THICH)
+const tourCardFrom = (departureCondition, extraJoin = '') => `
   ${TOUR_JOINS}
+  ${extraJoin}
   OUTER APPLY (
     SELECT TOP 1 l.ma_lich_khoi_hanh, l.ngay_khoi_hanh, l.so_cho_con_lai
     FROM LICH_KHOI_HANH l
@@ -271,6 +272,23 @@ export const findPublicTourCards = async (today, filters, { offset, limit }) => 
     SELECT ${TOUR_CARD_COLUMNS} ${tourCardFrom(departureCondition)}
     ${where}
     ORDER BY ${orderBy}
+    OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY`);
+  return result.recordset;
+};
+
+// Tour yêu thích của khách (GET /api/favorites): chỉ tour đang hiện, tour vừa thêm vào yêu thích đứng trước
+export const findFavoriteTourCards = async (today, userId, { offset, limit }) => {
+  const request = await createCardRequest(today);
+  const favoriteJoin = 'JOIN YEU_THICH yt ON yt.ma_tour = t.ma_tour AND yt.ma_nguoi_dung = @userId';
+  const result = await request
+    .input('userId', sql.Int, userId)
+    .input('offset', sql.Int, offset)
+    .input('limit', sql.Int, limit).query(`
+    SELECT ${TOUR_CARD_COLUMNS}, CAST(1 AS BIT) AS da_yeu_thich,
+           CONVERT(CHAR(19), yt.ngay_them, 126) AS ngay_them
+    ${tourCardFrom(BOOKABLE_DEPARTURE, favoriteJoin)}
+    WHERE t.trang_thai_hien_thi = 1
+    ORDER BY yt.ngay_them DESC, yt.ma_yeu_thich DESC
     OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY`);
   return result.recordset;
 };

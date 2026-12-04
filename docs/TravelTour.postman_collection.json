@@ -2176,7 +2176,7 @@
                 "home"
               ]
             },
-            "description": "Dữ liệu các dải tour ở trang chủ trong một lần gọi. Mỗi nhóm tối đa 8 tour.\n\n**Quyền:** công khai, không cần token.\n\n**Thành công:** 200 \"Dữ liệu trang chủ\", `data` gồm:\n- `sap_khoi_hanh`: tour có lịch còn chỗ, lịch gần nhất đứng trước\n- `tour_moi`: tour mới thêm đứng trước (kể cả tour chưa có lịch còn chỗ)\n- `theo_loai_tour`: mảng `{ ma_loai_tour, ten_loai_tour, danh_sach_tour }`; loại tour không có tour đang hiện thì bỏ qua. Trong mỗi loại, tour có lịch còn chỗ gần nhất đứng trước.\n\nMỗi thẻ tour gồm: `ma_tour`, `ten_tour`, `so_ngay`, `so_dem`, `gia`, loại tour, điểm đến, điểm khởi hành, phương tiện (mã và tên), `anh_dai_dien` (`null` khi chưa có ảnh) và lịch còn chỗ gần nhất: `ma_lich_gan_nhat`, `ngay_khoi_hanh_gan_nhat` (YYYY-MM-DD), `so_cho_con_lai_gan_nhat` (cả ba là `null` khi tour chưa có lịch còn chỗ).\n\nExample được chụp sau khi chuẩn bị bằng SQL: lịch gần nhất của tour Ninh Bình hết chỗ (nên lịch gần nhất là lịch kế tiếp), thêm lịch Phú Quốc khởi hành hôm nay (không được tính); loại tour \"Tâm linh\" chưa có tour nên không có trong `theo_loai_tour`.\n\nThẻ tour có thêm `diem_trung_binh` (điểm đánh giá trung bình, làm tròn 1 chữ số; `null` khi tour chưa có đánh giá đang hiện) và `so_luot_danh_gia` (Bước 26)."
+            "description": "Dữ liệu các dải tour ở trang chủ trong một lần gọi. Mỗi nhóm tối đa 8 tour.\n\n**Quyền:** công khai, không cần token.\n\n**Thành công:** 200 \"Dữ liệu trang chủ\", `data` gồm:\n- `sap_khoi_hanh`: tour có lịch còn chỗ, lịch gần nhất đứng trước\n- `tour_moi`: tour mới thêm đứng trước (kể cả tour chưa có lịch còn chỗ)\n- `theo_loai_tour`: mảng `{ ma_loai_tour, ten_loai_tour, danh_sach_tour }`; loại tour không có tour đang hiện thì bỏ qua. Trong mỗi loại, tour có lịch còn chỗ gần nhất đứng trước.\n\nMỗi thẻ tour gồm: `ma_tour`, `ten_tour`, `so_ngay`, `so_dem`, `gia`, loại tour, điểm đến, điểm khởi hành, phương tiện (mã và tên), `anh_dai_dien` (`null` khi chưa có ảnh) và lịch còn chỗ gần nhất: `ma_lich_gan_nhat`, `ngay_khoi_hanh_gan_nhat` (YYYY-MM-DD), `so_cho_con_lai_gan_nhat` (cả ba là `null` khi tour chưa có lịch còn chỗ).\n\nExample được chụp sau khi chuẩn bị bằng SQL: lịch gần nhất của tour Ninh Bình hết chỗ (nên lịch gần nhất là lịch kế tiếp), thêm lịch Phú Quốc khởi hành hôm nay (không được tính); loại tour \"Tâm linh\" chưa có tour nên không có trong `theo_loai_tour`.\n\nThẻ tour có thêm `diem_trung_binh` (điểm đánh giá trung bình, làm tròn 1 chữ số; `null` khi tour chưa có đánh giá đang hiện) và `so_luot_danh_gia` (Bước 26).\n\n**Gửi kèm token khách hàng (Bước 29):** mỗi tour có thêm `da_yeu_thich` (`true`/`false`). Không có token, token sai/hết hạn (vẫn 200 như khách vãng lai) hoặc token nhân viên/quản trị thì không có trường này."
           },
           "response": [
             {
@@ -2239,7 +2239,7 @@
                 }
               ]
             },
-            "description": "Danh sách tour đang hiện, có phân trang. Tour có lịch còn chỗ đứng trước (lịch gần nhất trước), sau đó đến tour mới thêm. Tìm kiếm, lọc, sắp xếp: xem request `get tours by filter` (cùng đường dẫn, thêm tham số query).\n\n**Quyền:** công khai, không cần token.\n\n**Query:** `page` (mặc định 1), `limit` (mặc định 12, tối đa 50). Giá trị sai hoặc vượt giới hạn được đưa về giá trị hợp lệ gần nhất.\n\n**Thành công:** 200 \"Danh sách tour\", `data` = `{ items, pagination }`. Mỗi thẻ tour gồm: `ma_tour`, `ten_tour`, `so_ngay`, `so_dem`, `gia`, loại tour, điểm đến, điểm khởi hành, phương tiện (mã và tên), `anh_dai_dien` (`null` khi chưa có ảnh) và lịch còn chỗ gần nhất: `ma_lich_gan_nhat`, `ngay_khoi_hanh_gan_nhat` (YYYY-MM-DD), `so_cho_con_lai_gan_nhat` (cả ba là `null` khi tour chưa có lịch còn chỗ). Cùng định dạng với thẻ tour ở `/tours/home`.\n\nThẻ tour có thêm `diem_trung_binh` (điểm đánh giá trung bình, làm tròn 1 chữ số; `null` khi tour chưa có đánh giá đang hiện) và `so_luot_danh_gia` (Bước 26)."
+            "description": "Danh sách tour đang hiện, có phân trang. Tour có lịch còn chỗ đứng trước (lịch gần nhất trước), sau đó đến tour mới thêm. Tìm kiếm, lọc, sắp xếp: xem request `get tours by filter` (cùng đường dẫn, thêm tham số query).\n\n**Quyền:** công khai, không cần token.\n\n**Query:** `page` (mặc định 1), `limit` (mặc định 12, tối đa 50). Giá trị sai hoặc vượt giới hạn được đưa về giá trị hợp lệ gần nhất.\n\n**Thành công:** 200 \"Danh sách tour\", `data` = `{ items, pagination }`. Mỗi thẻ tour gồm: `ma_tour`, `ten_tour`, `so_ngay`, `so_dem`, `gia`, loại tour, điểm đến, điểm khởi hành, phương tiện (mã và tên), `anh_dai_dien` (`null` khi chưa có ảnh) và lịch còn chỗ gần nhất: `ma_lich_gan_nhat`, `ngay_khoi_hanh_gan_nhat` (YYYY-MM-DD), `so_cho_con_lai_gan_nhat` (cả ba là `null` khi tour chưa có lịch còn chỗ). Cùng định dạng với thẻ tour ở `/tours/home`.\n\nThẻ tour có thêm `diem_trung_binh` (điểm đánh giá trung bình, làm tròn 1 chữ số; `null` khi tour chưa có đánh giá đang hiện) và `so_luot_danh_gia` (Bước 26).\n\n**Gửi kèm token khách hàng (Bước 29):** mỗi tour có thêm `da_yeu_thich` (`true`/`false`). Không có token, token sai/hết hạn (vẫn 200 như khách vãng lai) hoặc token nhân viên/quản trị thì không có trường này."
           },
           "response": [
             {
@@ -3490,7 +3490,7 @@
                 "{{tourId}}"
               ]
             },
-            "description": "Chi tiết một tour đang hiện: thông tin tour, mô tả tổng quan, lịch trình theo ngày (`lich_trinh`), bộ ảnh (`anh_tour`, ảnh đại diện đứng đầu) và các lịch còn chỗ (`lich_khoi_hanh`: `ma_lich_khoi_hanh`, `ngay_khoi_hanh`, `tong_so_cho`, `so_cho_con_lai`; ngày gần nhất trước).\n\n**Quyền:** công khai, không cần token.\n\n**Thành công:** 200 \"Chi tiết tour\".\n\n**Lỗi chính:**\n- 404 \"Không tìm thấy tour\" khi tour không tồn tại hoặc đang ẩn\n- 400 \"Mã không hợp lệ\" khi mã tour không phải số nguyên dương\n\nExample 200 là tour Ninh Bình (mã 7) sau khi đặt lịch gần nhất thành hết chỗ bằng SQL: lịch đó không có trong `lich_khoi_hanh`.\n\nCó thêm `diem_trung_binh` (điểm đánh giá trung bình, làm tròn 1 chữ số; `null` khi tour chưa có đánh giá đang hiện) và `so_luot_danh_gia`; danh sách đánh giá xem ở `get a tour's reviews` (thư mục `reviews`)."
+            "description": "Chi tiết một tour đang hiện: thông tin tour, mô tả tổng quan, lịch trình theo ngày (`lich_trinh`), bộ ảnh (`anh_tour`, ảnh đại diện đứng đầu) và các lịch còn chỗ (`lich_khoi_hanh`: `ma_lich_khoi_hanh`, `ngay_khoi_hanh`, `tong_so_cho`, `so_cho_con_lai`; ngày gần nhất trước).\n\n**Quyền:** công khai, không cần token.\n\n**Thành công:** 200 \"Chi tiết tour\".\n\n**Lỗi chính:**\n- 404 \"Không tìm thấy tour\" khi tour không tồn tại hoặc đang ẩn\n- 400 \"Mã không hợp lệ\" khi mã tour không phải số nguyên dương\n\nExample 200 là tour Ninh Bình (mã 7) sau khi đặt lịch gần nhất thành hết chỗ bằng SQL: lịch đó không có trong `lich_khoi_hanh`.\n\nCó thêm `diem_trung_binh` (điểm đánh giá trung bình, làm tròn 1 chữ số; `null` khi tour chưa có đánh giá đang hiện) và `so_luot_danh_gia`; danh sách đánh giá xem ở `get a tour's reviews` (thư mục `reviews`).\n\n**Gửi kèm token khách hàng (Bước 29):** mỗi tour có thêm `da_yeu_thich` (`true`/`false`). Không có token, token sai/hết hạn (vẫn 200 như khách vãng lai) hoặc token nhân viên/quản trị thì không có trường này."
           },
           "response": [
             {
@@ -3616,6 +3616,138 @@
               ],
               "cookie": [],
               "body": "{\n    \"success\": false,\n    \"message\": \"Mã không hợp lệ\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "get a tour (customer token)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/tours/{{tourId}}",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "tours",
+                "{{tourId}}"
+              ]
+            },
+            "description": "Giống `get a tour` nhưng gửi kèm token (dùng biến `token` của collection) để xem trường `da_yeu_thich`.\n\n- Token khách hàng: có `da_yeu_thich` (`true` khi tour nằm trong danh sách yêu thích)\n- Token sai hoặc hết hạn: vẫn 200, không có `da_yeu_thich` (không trả 401 để trang tour không lỗi)\n- Token nhân viên/quản trị: không có `da_yeu_thich`\n\n`get home tours` và `get tours` xử lý token giống hệt.\n\n**Thành công:** 200 \"Chi tiết tour\". **Lỗi chính:** như `get a tour`."
+          },
+          "response": [
+            {
+              "name": "200 Tour đã yêu thích",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/tours/{{tourId}}",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "tours",
+                    "{{tourId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Chi tiết tour\",\n    \"data\": {\n        \"ma_tour\": 1,\n        \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n        \"so_ngay\": 3,\n        \"so_dem\": 2,\n        \"gia\": 4590000,\n        \"ngay_tao\": \"2026-11-26T21:32:58.811Z\",\n        \"ma_loai_tour\": 1,\n        \"ten_loai_tour\": \"Biển đảo\",\n        \"ma_diem_den\": 1,\n        \"ten_diem_den\": \"Phú Quốc\",\n        \"ma_diem_khoi_hanh\": 1,\n        \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n        \"ma_phuong_tien\": 1,\n        \"ten_phuong_tien\": \"Máy bay\",\n        \"mo_ta_tong_quan\": \"Bay thẳng từ TP. Hồ Chí Minh, ở khách sạn 4 sao gần bãi Trường. Đi cano 3 đảo phía nam, lặn ngắm san hô, đi cáp treo Hòn Thơm và ngắm hoàng hôn ở Sunset Town.\",\n        \"diem_trung_binh\": 4.7,\n        \"so_luot_danh_gia\": 3,\n        \"da_yeu_thich\": true,\n        \"lich_trinh\": [\n            {\n                \"ma_lich_trinh\": 1,\n                \"ngay_thu\": 1,\n                \"tieu_de\": \"TP. Hồ Chí Minh – Phú Quốc\",\n                \"noi_dung_hoat_dong\": \"Bay đến Phú Quốc, nhận phòng khách sạn. Chiều tắm biển bãi Trường, tối dạo chợ đêm Dương Đông.\"\n            },\n            {\n                \"ma_lich_trinh\": 2,\n                \"ngay_thu\": 2,\n                \"tieu_de\": \"Cano 3 đảo và cáp treo Hòn Thơm\",\n                \"noi_dung_hoat_dong\": \"Đi cano tham quan hòn Móng Tay, hòn Gầm Ghì, lặn ngắm san hô. Chiều đi cáp treo Hòn Thơm, ngắm hoàng hôn ở Sunset Town.\"\n            },\n            {\n                \"ma_lich_trinh\": 3,\n                \"ngay_thu\": 3,\n                \"tieu_de\": \"Phú Quốc – TP. Hồ Chí Minh\",\n                \"noi_dung_hoat_dong\": \"Tham quan nhà thùng nước mắm, vườn tiêu, bãi Sao. Trả phòng, ra sân bay về TP. Hồ Chí Minh.\"\n            }\n        ],\n        \"anh_tour\": [\n            {\n                \"ma_anh\": 1,\n                \"duong_dan_anh\": \"/uploads/tour-demo-phu-quoc-1.jpg\",\n                \"la_anh_dai_dien\": true,\n                \"thu_tu_hien_thi\": 1\n            },\n            {\n                \"ma_anh\": 2,\n                \"duong_dan_anh\": \"/uploads/tour-demo-phu-quoc-2.jpg\",\n                \"la_anh_dai_dien\": false,\n                \"thu_tu_hien_thi\": 2\n            },\n            {\n                \"ma_anh\": 3,\n                \"duong_dan_anh\": \"/uploads/tour-demo-phu-quoc-3.jpg\",\n                \"la_anh_dai_dien\": false,\n                \"thu_tu_hien_thi\": 3\n            },\n            {\n                \"ma_anh\": 4,\n                \"duong_dan_anh\": \"/uploads/tour-demo-phu-quoc-4.jpg\",\n                \"la_anh_dai_dien\": false,\n                \"thu_tu_hien_thi\": 4\n            },\n            {\n                \"ma_anh\": 5,\n                \"duong_dan_anh\": \"/uploads/tour-demo-phu-quoc-5.jpg\",\n                \"la_anh_dai_dien\": false,\n                \"thu_tu_hien_thi\": 5\n            }\n        ],\n        \"lich_khoi_hanh\": [\n            {\n                \"ma_lich_khoi_hanh\": 3,\n                \"ngay_khoi_hanh\": \"2026-12-16\",\n                \"tong_so_cho\": 30,\n                \"so_cho_con_lai\": 28\n            },\n            {\n                \"ma_lich_khoi_hanh\": 4,\n                \"ngay_khoi_hanh\": \"2027-01-06\",\n                \"tong_so_cho\": 30,\n                \"so_cho_con_lai\": 30\n            }\n        ]\n    }\n}"
+            },
+            {
+              "name": "200 Tour chưa yêu thích",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/tours/{{tourId}}",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "tours",
+                    "{{tourId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Chi tiết tour\",\n    \"data\": {\n        \"ma_tour\": 3,\n        \"ten_tour\": \"Nha Trang 4 ngày 3 đêm: vịnh Nha Trang và tắm bùn khoáng\",\n        \"so_ngay\": 4,\n        \"so_dem\": 3,\n        \"gia\": 5490000,\n        \"ngay_tao\": \"2026-11-26T21:32:58.811Z\",\n        \"ma_loai_tour\": 1,\n        \"ten_loai_tour\": \"Biển đảo\",\n        \"ma_diem_den\": 3,\n        \"ten_diem_den\": \"Nha Trang\",\n        \"ma_diem_khoi_hanh\": 2,\n        \"ten_diem_khoi_hanh\": \"Hà Nội\",\n        \"ma_phuong_tien\": 1,\n        \"ten_phuong_tien\": \"Máy bay\",\n        \"mo_ta_tong_quan\": \"Bay từ Hà Nội đến Cam Ranh, nghỉ khách sạn 4 sao trên đường Trần Phú. Đi cano 4 đảo, lặn ngắm san hô Hòn Mun, tắm bùn khoáng nóng và tham quan tháp Bà Ponagar.\",\n        \"diem_trung_binh\": null,\n        \"so_luot_danh_gia\": 0,\n        \"da_yeu_thich\": false,\n        \"lich_trinh\": [\n            {\n                \"ma_lich_trinh\": 7,\n                \"ngay_thu\": 1,\n                \"tieu_de\": \"Hà Nội – Nha Trang\",\n                \"noi_dung_hoat_dong\": \"Bay đến Cam Ranh, nhận phòng khách sạn. Chiều tắm biển, tối dạo chợ đêm Nha Trang.\"\n            },\n            {\n                \"ma_lich_trinh\": 8,\n                \"ngay_thu\": 2,\n                \"tieu_de\": \"Tháp Bà Ponagar – tắm bùn\",\n                \"noi_dung_hoat_dong\": \"Tham quan tháp Bà Ponagar, nhà thờ Núi. Chiều tắm bùn khoáng nóng Tháp Bà.\"\n            },\n            {\n                \"ma_lich_trinh\": 9,\n                \"ngay_thu\": 3,\n                \"tieu_de\": \"Cano 4 đảo\",\n                \"noi_dung_hoat_dong\": \"Đi cano tham quan Hòn Mun, Hòn Tằm, lặn ngắm san hô, ăn trưa hải sản trên bè.\"\n            },\n            {\n                \"ma_lich_trinh\": 10,\n                \"ngay_thu\": 4,\n                \"tieu_de\": \"Nha Trang – Hà Nội\",\n                \"noi_dung_hoat_dong\": \"Mua hải sản khô ở chợ Đầm. Trưa ra sân bay Cam Ranh về Hà Nội.\"\n            }\n        ],\n        \"anh_tour\": [\n            {\n                \"ma_anh\": 10,\n                \"duong_dan_anh\": \"/uploads/tour-demo-nha-trang-1.jpg\",\n                \"la_anh_dai_dien\": true,\n                \"thu_tu_hien_thi\": 1\n            },\n            {\n                \"ma_anh\": 11,\n                \"duong_dan_anh\": \"/uploads/tour-demo-nha-trang-2.jpg\",\n                \"la_anh_dai_dien\": false,\n                \"thu_tu_hien_thi\": 2\n            },\n            {\n                \"ma_anh\": 12,\n                \"duong_dan_anh\": \"/uploads/tour-demo-nha-trang-3.jpg\",\n                \"la_anh_dai_dien\": false,\n                \"thu_tu_hien_thi\": 3\n            },\n            {\n                \"ma_anh\": 13,\n                \"duong_dan_anh\": \"/uploads/tour-demo-nha-trang-4.jpg\",\n                \"la_anh_dai_dien\": false,\n                \"thu_tu_hien_thi\": 4\n            },\n            {\n                \"ma_anh\": 14,\n                \"duong_dan_anh\": \"/uploads/tour-demo-nha-trang-5.jpg\",\n                \"la_anh_dai_dien\": false,\n                \"thu_tu_hien_thi\": 5\n            }\n        ],\n        \"lich_khoi_hanh\": [\n            {\n                \"ma_lich_khoi_hanh\": 8,\n                \"ngay_khoi_hanh\": \"2026-12-07\",\n                \"tong_so_cho\": 30,\n                \"so_cho_con_lai\": 29\n            },\n            {\n                \"ma_lich_khoi_hanh\": 9,\n                \"ngay_khoi_hanh\": \"2026-12-21\",\n                \"tong_so_cho\": 30,\n                \"so_cho_con_lai\": 30\n            }\n        ]\n    }\n}"
+            },
+            {
+              "name": "200 Token sai (như khách vãng lai)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/tours/{{tourId}}",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "tours",
+                    "{{tourId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Chi tiết tour\",\n    \"data\": {\n        \"ma_tour\": 1,\n        \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n        \"so_ngay\": 3,\n        \"so_dem\": 2,\n        \"gia\": 4590000,\n        \"ngay_tao\": \"2026-11-26T21:32:58.811Z\",\n        \"ma_loai_tour\": 1,\n        \"ten_loai_tour\": \"Biển đảo\",\n        \"ma_diem_den\": 1,\n        \"ten_diem_den\": \"Phú Quốc\",\n        \"ma_diem_khoi_hanh\": 1,\n        \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n        \"ma_phuong_tien\": 1,\n        \"ten_phuong_tien\": \"Máy bay\",\n        \"mo_ta_tong_quan\": \"Bay thẳng từ TP. Hồ Chí Minh, ở khách sạn 4 sao gần bãi Trường. Đi cano 3 đảo phía nam, lặn ngắm san hô, đi cáp treo Hòn Thơm và ngắm hoàng hôn ở Sunset Town.\",\n        \"diem_trung_binh\": 4.7,\n        \"so_luot_danh_gia\": 3,\n        \"lich_trinh\": [\n            {\n                \"ma_lich_trinh\": 1,\n                \"ngay_thu\": 1,\n                \"tieu_de\": \"TP. Hồ Chí Minh – Phú Quốc\",\n                \"noi_dung_hoat_dong\": \"Bay đến Phú Quốc, nhận phòng khách sạn. Chiều tắm biển bãi Trường, tối dạo chợ đêm Dương Đông.\"\n            },\n            {\n                \"ma_lich_trinh\": 2,\n                \"ngay_thu\": 2,\n                \"tieu_de\": \"Cano 3 đảo và cáp treo Hòn Thơm\",\n                \"noi_dung_hoat_dong\": \"Đi cano tham quan hòn Móng Tay, hòn Gầm Ghì, lặn ngắm san hô. Chiều đi cáp treo Hòn Thơm, ngắm hoàng hôn ở Sunset Town.\"\n            },\n            {\n                \"ma_lich_trinh\": 3,\n                \"ngay_thu\": 3,\n                \"tieu_de\": \"Phú Quốc – TP. Hồ Chí Minh\",\n                \"noi_dung_hoat_dong\": \"Tham quan nhà thùng nước mắm, vườn tiêu, bãi Sao. Trả phòng, ra sân bay về TP. Hồ Chí Minh.\"\n            }\n        ],\n        \"anh_tour\": [\n            {\n                \"ma_anh\": 1,\n                \"duong_dan_anh\": \"/uploads/tour-demo-phu-quoc-1.jpg\",\n                \"la_anh_dai_dien\": true,\n                \"thu_tu_hien_thi\": 1\n            },\n            {\n                \"ma_anh\": 2,\n                \"duong_dan_anh\": \"/uploads/tour-demo-phu-quoc-2.jpg\",\n                \"la_anh_dai_dien\": false,\n                \"thu_tu_hien_thi\": 2\n            },\n            {\n                \"ma_anh\": 3,\n                \"duong_dan_anh\": \"/uploads/tour-demo-phu-quoc-3.jpg\",\n                \"la_anh_dai_dien\": false,\n                \"thu_tu_hien_thi\": 3\n            },\n            {\n                \"ma_anh\": 4,\n                \"duong_dan_anh\": \"/uploads/tour-demo-phu-quoc-4.jpg\",\n                \"la_anh_dai_dien\": false,\n                \"thu_tu_hien_thi\": 4\n            },\n            {\n                \"ma_anh\": 5,\n                \"duong_dan_anh\": \"/uploads/tour-demo-phu-quoc-5.jpg\",\n                \"la_anh_dai_dien\": false,\n                \"thu_tu_hien_thi\": 5\n            }\n        ],\n        \"lich_khoi_hanh\": [\n            {\n                \"ma_lich_khoi_hanh\": 3,\n                \"ngay_khoi_hanh\": \"2026-12-16\",\n                \"tong_so_cho\": 30,\n                \"so_cho_con_lai\": 28\n            },\n            {\n                \"ma_lich_khoi_hanh\": 4,\n                \"ngay_khoi_hanh\": \"2027-01-06\",\n                \"tong_so_cho\": 30,\n                \"so_cho_con_lai\": 30\n            }\n        ]\n    }\n}"
+            },
+            {
+              "name": "200 Token nhân viên",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/tours/{{tourId}}",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "tours",
+                    "{{tourId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Chi tiết tour\",\n    \"data\": {\n        \"ma_tour\": 1,\n        \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n        \"so_ngay\": 3,\n        \"so_dem\": 2,\n        \"gia\": 4590000,\n        \"ngay_tao\": \"2026-11-26T21:32:58.811Z\",\n        \"ma_loai_tour\": 1,\n        \"ten_loai_tour\": \"Biển đảo\",\n        \"ma_diem_den\": 1,\n        \"ten_diem_den\": \"Phú Quốc\",\n        \"ma_diem_khoi_hanh\": 1,\n        \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n        \"ma_phuong_tien\": 1,\n        \"ten_phuong_tien\": \"Máy bay\",\n        \"mo_ta_tong_quan\": \"Bay thẳng từ TP. Hồ Chí Minh, ở khách sạn 4 sao gần bãi Trường. Đi cano 3 đảo phía nam, lặn ngắm san hô, đi cáp treo Hòn Thơm và ngắm hoàng hôn ở Sunset Town.\",\n        \"diem_trung_binh\": 4.7,\n        \"so_luot_danh_gia\": 3,\n        \"lich_trinh\": [\n            {\n                \"ma_lich_trinh\": 1,\n                \"ngay_thu\": 1,\n                \"tieu_de\": \"TP. Hồ Chí Minh – Phú Quốc\",\n                \"noi_dung_hoat_dong\": \"Bay đến Phú Quốc, nhận phòng khách sạn. Chiều tắm biển bãi Trường, tối dạo chợ đêm Dương Đông.\"\n            },\n            {\n                \"ma_lich_trinh\": 2,\n                \"ngay_thu\": 2,\n                \"tieu_de\": \"Cano 3 đảo và cáp treo Hòn Thơm\",\n                \"noi_dung_hoat_dong\": \"Đi cano tham quan hòn Móng Tay, hòn Gầm Ghì, lặn ngắm san hô. Chiều đi cáp treo Hòn Thơm, ngắm hoàng hôn ở Sunset Town.\"\n            },\n            {\n                \"ma_lich_trinh\": 3,\n                \"ngay_thu\": 3,\n                \"tieu_de\": \"Phú Quốc – TP. Hồ Chí Minh\",\n                \"noi_dung_hoat_dong\": \"Tham quan nhà thùng nước mắm, vườn tiêu, bãi Sao. Trả phòng, ra sân bay về TP. Hồ Chí Minh.\"\n            }\n        ],\n        \"anh_tour\": [\n            {\n                \"ma_anh\": 1,\n                \"duong_dan_anh\": \"/uploads/tour-demo-phu-quoc-1.jpg\",\n                \"la_anh_dai_dien\": true,\n                \"thu_tu_hien_thi\": 1\n            },\n            {\n                \"ma_anh\": 2,\n                \"duong_dan_anh\": \"/uploads/tour-demo-phu-quoc-2.jpg\",\n                \"la_anh_dai_dien\": false,\n                \"thu_tu_hien_thi\": 2\n            },\n            {\n                \"ma_anh\": 3,\n                \"duong_dan_anh\": \"/uploads/tour-demo-phu-quoc-3.jpg\",\n                \"la_anh_dai_dien\": false,\n                \"thu_tu_hien_thi\": 3\n            },\n            {\n                \"ma_anh\": 4,\n                \"duong_dan_anh\": \"/uploads/tour-demo-phu-quoc-4.jpg\",\n                \"la_anh_dai_dien\": false,\n                \"thu_tu_hien_thi\": 4\n            },\n            {\n                \"ma_anh\": 5,\n                \"duong_dan_anh\": \"/uploads/tour-demo-phu-quoc-5.jpg\",\n                \"la_anh_dai_dien\": false,\n                \"thu_tu_hien_thi\": 5\n            }\n        ],\n        \"lich_khoi_hanh\": [\n            {\n                \"ma_lich_khoi_hanh\": 3,\n                \"ngay_khoi_hanh\": \"2026-12-16\",\n                \"tong_so_cho\": 30,\n                \"so_cho_con_lai\": 28\n            },\n            {\n                \"ma_lich_khoi_hanh\": 4,\n                \"ngay_khoi_hanh\": \"2027-01-06\",\n                \"tong_so_cho\": 30,\n                \"so_cho_con_lai\": 30\n            }\n        ]\n    }\n}"
             }
           ]
         }
@@ -7154,6 +7286,481 @@
               ],
               "cookie": [],
               "body": "{\n    \"success\": false,\n    \"message\": \"Mã không hợp lệ\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "favorites",
+      "description": "Tour yêu thích của khách hàng (bảng `YEU_THICH`, mỗi cặp người dùng – tour chỉ một dòng).\n\n**Quyền:** khách hàng (token của tài khoản khách hàng, gán vào biến `token`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token nhân viên/quản trị → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\n`POST` và `DELETE` gọi lặp lại đều không báo lỗi (bấm trái tim hai lần vẫn đúng). Tour bị quản trị ẩn không xuất hiện trong danh sách nhưng dòng yêu thích vẫn giữ, hiện lại tour thì tour quay lại danh sách.\n\nCác API tour công khai (`get home tours`, `get tours`, `get a tour`) khi gửi kèm token khách hàng có thêm `da_yeu_thich` cho từng tour, xem request `get a tour (customer token)` ở thư mục `tours`.\n\nExample được chụp trên tài khoản khách hàng tạo riêng để thử (đã xóa sau khi chụp), tour mã 1 và 3; ca tour đang ẩn chuẩn bị bằng SQL (ẩn tour mã 5 rồi hiện lại).",
+      "item": [
+        {
+          "name": "get my favorites",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/favorites?page=1&limit=12",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "favorites"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "12"
+                }
+              ]
+            },
+            "description": "Danh sách tour yêu thích của tài khoản đang đăng nhập, tour vừa thêm đứng trước, có phân trang (`page` mặc định 1, `limit` mặc định 12, tối đa 50).\n\nChỉ gồm tour đang hiện. Mỗi item có đủ dữ liệu thẻ tour như `get tours` (tên, giá, ảnh đại diện, lịch còn chỗ gần nhất, `diem_trung_binh`, `so_luot_danh_gia`...) cộng `da_yeu_thich` (luôn `true`) và `ngay_them` (giờ máy chủ dạng `YYYY-MM-DDTHH:mm:ss`).\n\n**Thành công:** 200 \"Danh sách tour yêu thích\", `data` = `{ items, pagination }`; chưa có tour nào thì `items` rỗng.\n\n**Lỗi chính:**\n- 401, 403 như mô tả của thư mục"
+          },
+          "response": [
+            {
+              "name": "200 Danh sách tour yêu thích",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/favorites?page=1&limit=12",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "favorites"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "12"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách tour yêu thích\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_tour\": 3,\n                \"ten_tour\": \"Nha Trang 4 ngày 3 đêm: vịnh Nha Trang và tắm bùn khoáng\",\n                \"so_ngay\": 4,\n                \"so_dem\": 3,\n                \"gia\": 5490000,\n                \"ma_loai_tour\": 1,\n                \"ten_loai_tour\": \"Biển đảo\",\n                \"ma_diem_den\": 3,\n                \"ten_diem_den\": \"Nha Trang\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 1,\n                \"ten_phuong_tien\": \"Máy bay\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-nha-trang-1.jpg\",\n                \"ma_lich_gan_nhat\": 8,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-07\",\n                \"so_cho_con_lai_gan_nhat\": 29,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0,\n                \"da_yeu_thich\": true,\n                \"ngay_them\": \"2026-12-04T13:23:26\"\n            },\n            {\n                \"ma_tour\": 1,\n                \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"gia\": 4590000,\n                \"ma_loai_tour\": 1,\n                \"ten_loai_tour\": \"Biển đảo\",\n                \"ma_diem_den\": 1,\n                \"ten_diem_den\": \"Phú Quốc\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 1,\n                \"ten_phuong_tien\": \"Máy bay\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-phu-quoc-1.jpg\",\n                \"ma_lich_gan_nhat\": 3,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-16\",\n                \"so_cho_con_lai_gan_nhat\": 28,\n                \"diem_trung_binh\": 4.7,\n                \"so_luot_danh_gia\": 3,\n                \"da_yeu_thich\": true,\n                \"ngay_them\": \"2026-12-04T13:23:26\"\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 12,\n            \"total\": 2,\n            \"totalPages\": 1\n        }\n    }\n}"
+            },
+            {
+              "name": "200 Chưa có tour yêu thích",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/favorites?page=1&limit=12",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "favorites"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "12"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách tour yêu thích\",\n    \"data\": {\n        \"items\": [],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 12,\n            \"total\": 0,\n            \"totalPages\": 1\n        }\n    }\n}"
+            },
+            {
+              "name": "200 Tour đang ẩn không có trong danh sách",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/favorites?page=1&limit=12",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "favorites"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "12"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách tour yêu thích\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_tour\": 1,\n                \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"gia\": 4590000,\n                \"ma_loai_tour\": 1,\n                \"ten_loai_tour\": \"Biển đảo\",\n                \"ma_diem_den\": 1,\n                \"ten_diem_den\": \"Phú Quốc\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 1,\n                \"ten_phuong_tien\": \"Máy bay\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-phu-quoc-1.jpg\",\n                \"ma_lich_gan_nhat\": 3,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-16\",\n                \"so_cho_con_lai_gan_nhat\": 28,\n                \"diem_trung_binh\": 4.7,\n                \"so_luot_danh_gia\": 3,\n                \"da_yeu_thich\": true,\n                \"ngay_them\": \"2026-12-04T13:23:26\"\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 12,\n            \"total\": 1,\n            \"totalPages\": 1\n        }\n    }\n}"
+            },
+            {
+              "name": "401 Chưa đăng nhập",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/favorites?page=1&limit=12",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "favorites"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "12"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn chưa đăng nhập\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "add a tour to favorites",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/favorites/{{tourId}}",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "favorites",
+                "{{tourId}}"
+              ]
+            },
+            "description": "Thêm tour vào danh sách yêu thích. Không cần body.\n\n**Thành công:**\n- 201 \"Đã thêm tour vào danh sách yêu thích\"\n- 200 \"Tour đã có trong danh sách yêu thích\" khi tour đã có (không tạo dòng thứ hai)\n\n`data` = `{ ma_tour, da_yeu_thich: true }`.\n\n**Lỗi chính:**\n- 404 \"Không tìm thấy tour\": tour không tồn tại **hoặc đang ẩn**\n- 400 \"Mã không hợp lệ\" khi mã tour không phải số nguyên dương\n- 401, 403 như mô tả của thư mục"
+          },
+          "response": [
+            {
+              "name": "201 Thêm tour vào yêu thích",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/favorites/{{tourId}}",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "favorites",
+                    "{{tourId}}"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã thêm tour vào danh sách yêu thích\",\n    \"data\": {\n        \"ma_tour\": 1,\n        \"da_yeu_thich\": true\n    }\n}"
+            },
+            {
+              "name": "200 Tour đã có trong yêu thích",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/favorites/{{tourId}}",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "favorites",
+                    "{{tourId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Tour đã có trong danh sách yêu thích\",\n    \"data\": {\n        \"ma_tour\": 1,\n        \"da_yeu_thich\": true\n    }\n}"
+            },
+            {
+              "name": "404 Tour không tồn tại",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/favorites/{{tourId}}",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "favorites",
+                    "{{tourId}}"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Không tìm thấy tour\"\n}"
+            },
+            {
+              "name": "404 Tour đang ẩn",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/favorites/{{tourId}}",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "favorites",
+                    "{{tourId}}"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Không tìm thấy tour\"\n}"
+            },
+            {
+              "name": "400 Mã tour không hợp lệ",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/favorites/{{tourId}}",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "favorites",
+                    "{{tourId}}"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Mã không hợp lệ\"\n}"
+            },
+            {
+              "name": "403 Tài khoản nhân viên",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/favorites/{{tourId}}",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "favorites",
+                    "{{tourId}}"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn không có quyền thực hiện thao tác này\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "remove a tour from favorites",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/favorites/{{tourId}}",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "favorites",
+                "{{tourId}}"
+              ]
+            },
+            "description": "Bỏ tour khỏi danh sách yêu thích. Bỏ được cả tour đang bị ẩn.\n\n**Thành công:** 200, `data` = `{ ma_tour, da_yeu_thich: false }`:\n- \"Đã bỏ tour khỏi danh sách yêu thích\"\n- \"Tour không có trong danh sách yêu thích\" khi tour chưa yêu thích (không báo lỗi)\n\n**Lỗi chính:**\n- 400 \"Mã không hợp lệ\"\n- 401, 403 như mô tả của thư mục"
+          },
+          "response": [
+            {
+              "name": "200 Bỏ tour khỏi yêu thích",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/favorites/{{tourId}}",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "favorites",
+                    "{{tourId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã bỏ tour khỏi danh sách yêu thích\",\n    \"data\": {\n        \"ma_tour\": 3,\n        \"da_yeu_thich\": false\n    }\n}"
+            },
+            {
+              "name": "200 Tour chưa yêu thích",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/favorites/{{tourId}}",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "favorites",
+                    "{{tourId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Tour không có trong danh sách yêu thích\",\n    \"data\": {\n        \"ma_tour\": 3,\n        \"da_yeu_thich\": false\n    }\n}"
+            },
+            {
+              "name": "200 Bỏ tour đang ẩn",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/favorites/{{tourId}}",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "favorites",
+                    "{{tourId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã bỏ tour khỏi danh sách yêu thích\",\n    \"data\": {\n        \"ma_tour\": 5,\n        \"da_yeu_thich\": false\n    }\n}"
             }
           ]
         }

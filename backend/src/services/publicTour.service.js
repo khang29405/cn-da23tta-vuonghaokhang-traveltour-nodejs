@@ -2,18 +2,27 @@ import AppError from '../utils/AppError.js';
 import * as tourModel from '../models/tour.model.js';
 import * as departureModel from '../models/departure.model.js';
 import * as reviewModel from '../models/review.model.js';
+import * as favoriteModel from '../models/favorite.model.js';
 import { getToday } from '../utils/date.js';
 import { parsePagination, buildPagination, toPaginatedData } from '../utils/pagination.js';
 import { toKeyword, toLikePattern, toFilterId, toFilterAmount } from '../utils/queryFilter.js';
 import { requireDate } from '../utils/validation.js';
+import { ROLES } from '../utils/constants.js';
 
 // Xem tour dành cho khách (không cần đăng nhập): chỉ tour đang hiện (trang_thai_hien_thi = 1)
 
 const HOME_GROUP_LIMIT = 8;
 // Lưới thẻ tour mặc định 12 tour mỗi trang (quy ước phân trang ở mục 3 kehoach.md)
-const CARD_GRID_LIMIT = 12;
+export const CARD_GRID_LIMIT = 12;
 // Cột gia là DECIMAL(12, 0); giá lọc lớn hơn thì lấy giá trị này
 const MAX_PRICE = 999_999_999_999;
+
+// Chỉ khách hàng đăng nhập mới có tour yêu thích; khách vãng lai, nhân viên, quản trị trả null (thẻ tour không có da_yeu_thich)
+const loadFavoriteIds = async (user) =>
+  user?.vai_tro === ROLES.CUSTOMER ? new Set(await favoriteModel.findFavoriteTourIds(user.ma_nguoi_dung)) : null;
+
+const markFavorites = (tours, favoriteIds) =>
+  favoriteIds ? tours.map((tour) => ({ ...tour, da_yeu_thich: favoriteIds.has(tour.ma_tour) })) : tours;
 
 // Gom các dòng (đã xếp theo loại tour) thành từng nhóm loại tour; bỏ cột thu_tu chỉ dùng để lọc trong SQL
 const groupByTourType = (rows) => {
@@ -30,14 +39,19 @@ const groupByTourType = (rows) => {
 };
 
 // Dữ liệu các dải tour ở trang chủ trong một lần gọi, mỗi nhóm tối đa 8 tour
-export const getHomeTours = async () => {
+export const getHomeTours = async (user) => {
   const today = getToday();
-  const [sapKhoiHanh, tourMoi, theoLoai] = await Promise.all([
+  const [sapKhoiHanh, tourMoi, theoLoai, favoriteIds] = await Promise.all([
     tourModel.findUpcomingTourCards(today, HOME_GROUP_LIMIT),
     tourModel.findNewestTourCards(today, HOME_GROUP_LIMIT),
     tourModel.findTourCardsByType(today, HOME_GROUP_LIMIT),
+    loadFavoriteIds(user),
   ]);
-  return { sap_khoi_hanh: sapKhoiHanh, tour_moi: tourMoi, theo_loai_tour: groupByTourType(theoLoai) };
+  return {
+    sap_khoi_hanh: markFavorites(sapKhoiHanh, favoriteIds),
+    tour_moi: markFavorites(tourMoi, favoriteIds),
+    theo_loai_tour: groupByTourType(markFavorites(theoLoai, favoriteIds)),
+  };
 };
 
 // Đọc bộ lọc của khách. Giống bộ lọc ở trang quản trị: giá trị sai thì bỏ qua bộ lọc đó, không báo lỗi;
@@ -63,26 +77,28 @@ const parsePublicFilters = (query) => {
 
 // Danh sách tour có lọc, sắp xếp, phân trang. Các bộ lọc kết hợp với nhau (AND).
 // Không chọn sort thì tour có lịch còn chỗ gần nhất đứng trước.
-export const getTours = async (query) => {
+export const getTours = async (query, user) => {
   const filters = parsePublicFilters(query);
   const today = getToday();
-  const total = await tourModel.countPublicTours(today, filters);
+  const [total, favoriteIds] = await Promise.all([tourModel.countPublicTours(today, filters), loadFavoriteIds(user)]);
   const pagination = buildPagination(parsePagination(query, CARD_GRID_LIMIT), total);
   const tours = await tourModel.findPublicTourCards(today, filters, pagination);
-  return toPaginatedData(tours, pagination);
+  return toPaginatedData(markFavorites(tours, favoriteIds), pagination);
 };
 
 // Tour đang ẩn trả 404 giống tour không tồn tại để khách không biết được tour ẩn
-export const getTourDetail = async (id) => {
+export const getTourDetail = async (id, user) => {
   const tour = await tourModel.findTourById(id);
   if (!tour || !tour.trang_thai_hien_thi) throw new AppError('Không tìm thấy tour', 404);
 
-  const [lichTrinh, anhTour, lichKhoiHanh, rating] = await Promise.all([
+  const [lichTrinh, anhTour, lichKhoiHanh, rating, favoriteIds] = await Promise.all([
     tourModel.findItineraryByTourId(id),
     tourModel.findImagesByTourId(id),
     departureModel.findBookableDeparturesByTour(id, getToday()),
     reviewModel.findTourRating(id),
+    loadFavoriteIds(user),
   ]);
   const { trang_thai_hien_thi: _hienThi, ...publicTour } = tour;
-  return { ...publicTour, ...rating, lich_trinh: lichTrinh, anh_tour: anhTour, lich_khoi_hanh: lichKhoiHanh };
+  const [detail] = markFavorites([{ ...publicTour, ...rating }], favoriteIds);
+  return { ...detail, lich_trinh: lichTrinh, anh_tour: anhTour, lich_khoi_hanh: lichKhoiHanh };
 };
