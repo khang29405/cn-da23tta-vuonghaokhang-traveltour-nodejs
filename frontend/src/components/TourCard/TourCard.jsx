@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import TourImage from '../TourImage/TourImage.jsx';
+import FavoriteButton from '../FavoriteButton/FavoriteButton.jsx';
 import { getTourTypeStyle, tourTypeCssVars } from '../../config/tourTypeStyles.js';
 import { faStar } from '@fortawesome/free-solid-svg-icons';
 import { formatDayMonth, formatDuration, formatPrice, formatRating, formatWeekdayShort } from '../../utils/format.js';
@@ -24,7 +25,6 @@ const TourCard = ({ tour }) => {
             <FontAwesomeIcon icon={typeStyle.icon} />
             {tour.ten_loai_tour}
           </span>
-          {/* Bước 30: nút trái tim yêu thích đặt ở góc phải ảnh */}
         </div>
 
         <div className="tour-card__body">
@@ -61,6 +61,8 @@ const TourCard = ({ tour }) => {
           </div>
         </div>
       </Link>
+      {/* Đặt ngoài Link: nút bấm không được nằm trong thẻ <a> */}
+      <FavoriteButton tour={tour} />
     </article>
   );
 };

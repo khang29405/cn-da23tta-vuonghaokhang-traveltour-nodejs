@@ -1,5 +1,6 @@
 .tour-card {
   --type-color: #5f6b7a;
+  position: relative;
   --type-soft: #eef1f4;
   height: 100%;
   background: var(--color-surface);

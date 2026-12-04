@@ -61,6 +61,34 @@
   display: none;
 }
 
+.navbar__favorite {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  transition: background var(--transition), color var(--transition);
+}
+
+.navbar__favorite svg {
+  font-size: 1.125rem;
+}
+
+.navbar__favorite:hover,
+.navbar__favorite--active {
+  background: var(--color-bg);
+  color: #e0315b;
+}
+
+.navbar__favorite-text {
+  display: none;
+}
+
 .account-menu {
   position: relative;
 }
@@ -240,6 +268,10 @@
   }
 
   .account-menu__name {
+    display: inline;
+  }
+
+  .navbar__favorite-text {
     display: inline;
   }
 }

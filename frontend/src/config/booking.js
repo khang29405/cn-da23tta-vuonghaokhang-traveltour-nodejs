@@ -21,6 +21,7 @@ export const PAYMENT_METHODS = [
 ];
 
 export const MY_BOOKINGS_PATH = '/don-cua-toi';
+export const FAVORITES_PATH = '/tour-yeu-thich';
 
 export const myBookingPath = (bookingId) => `${MY_BOOKINGS_PATH}/${bookingId}`;
 

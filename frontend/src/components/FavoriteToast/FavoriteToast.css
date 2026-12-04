@@ -1,0 +1,133 @@
+.favorite-toast {
+  position: fixed;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  left: var(--space-3);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+  animation: favorite-toast-in 0.25s ease;
+}
+
+@keyframes favorite-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Trang chi tiết tour trên điện thoại có thanh Đặt tour dính đáy: đẩy thông báo lên trên thanh đó */
+body.has-book-bar .favorite-toast {
+  bottom: 84px;
+}
+
+.favorite-toast__thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.favorite-toast__thumb .tour-image__icon {
+  font-size: 1rem;
+}
+
+.favorite-toast__badge {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  background: var(--color-surface);
+  border-radius: 50%;
+  font-size: 0.625rem;
+  color: #e0315b;
+}
+
+.favorite-toast__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.favorite-toast__title {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+
+.favorite-toast__name {
+  overflow: hidden;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-text-muted);
+}
+
+.favorite-toast__action {
+  flex-shrink: 0;
+  padding: 6px var(--space-2);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.favorite-toast__action:hover {
+  background: var(--color-primary-soft);
+}
+
+.favorite-toast__close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.favorite-toast__close:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+@media (min-width: 640px) {
+  .favorite-toast {
+    right: auto;
+    bottom: var(--space-5);
+    left: var(--space-5);
+    width: 460px;
+  }
+}
+
+@media (min-width: 1024px) {
+  body.has-book-bar .favorite-toast {
+    bottom: var(--space-5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .favorite-toast {
+    animation: none;
+  }
+}

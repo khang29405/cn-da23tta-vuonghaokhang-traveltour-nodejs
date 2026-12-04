@@ -14,6 +14,7 @@ import BookingPage from '../pages/customer/BookingPage.jsx';
 import BookingSuccessPage from '../pages/customer/BookingSuccessPage.jsx';
 import MyBookingsPage from '../pages/customer/MyBookingsPage.jsx';
 import MyBookingDetailPage from '../pages/customer/MyBookingDetailPage.jsx';
+import FavoritesPage from '../pages/customer/FavoritesPage.jsx';
 import ManageBookingsPage from '../pages/staff/ManageBookingsPage.jsx';
 import ReviewListPage from '../pages/admin/review/ReviewListPage.jsx';
 import ManageBookingDetailPage from '../pages/staff/ManageBookingDetailPage.jsx';
@@ -64,6 +65,7 @@ const AppRouter = () => (
         <Route path="dat-tour/thanh-cong/:bookingId" element={<BookingSuccessPage />} />
         <Route path="don-cua-toi" element={<MyBookingsPage />} />
         <Route path="don-cua-toi/:bookingId" element={<MyBookingDetailPage />} />
+        <Route path="tour-yeu-thich" element={<FavoritesPage />} />
       </Route>
     </Route>
 

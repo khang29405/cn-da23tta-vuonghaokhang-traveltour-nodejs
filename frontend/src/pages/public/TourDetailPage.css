@@ -36,8 +36,15 @@
   text-decoration: underline;
 }
 
-.tour-detail__title {
+.tour-detail__title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
   margin-top: var(--space-2);
+}
+
+.tour-detail__title {
   font-size: 1.5rem;
 }
 

@@ -24,6 +24,7 @@ const LoginPage = () => {
   const registeredEmail = state?.registeredEmail;
   const from = state?.from;
   const isBooking = from?.pathname.endsWith('/dat-tour');
+  const isFavorite = state?.intent === 'favorite';
 
   const [form, setForm] = useState({ email: registeredEmail ?? '', mat_khau: '' });
   const [errors, setErrors] = useState({});
@@ -67,6 +68,12 @@ const LoginPage = () => {
         <p className="alert alert--info auth-form__alert" role="status">
           <FontAwesomeIcon icon={faCircleInfo} />
           Đăng nhập để tiếp tục đặt tour. Chưa có tài khoản thì đăng ký nhanh ở cuối trang.
+        </p>
+      )}
+      {isFavorite && !registeredEmail && !serverError && (
+        <p className="alert alert--info auth-form__alert" role="status">
+          <FontAwesomeIcon icon={faCircleInfo} />
+          Đăng nhập để lưu tour vào danh sách yêu thích. Đăng nhập xong, tour bạn vừa chọn sẽ được lưu ngay.
         </p>
       )}
       {serverError && (

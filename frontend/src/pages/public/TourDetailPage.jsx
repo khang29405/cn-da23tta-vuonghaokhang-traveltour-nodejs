@@ -17,6 +17,7 @@ import TourBookingBox, { MobileBookingBar } from './TourBookingBox.jsx';
 import RelatedTours from './RelatedTours.jsx';
 import TourReviews from './TourReviews.jsx';
 import TourImage from '../../components/TourImage/TourImage.jsx';
+import FavoriteButton from '../../components/FavoriteButton/FavoriteButton.jsx';
 import { getTour } from '../../api/publicTourApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
 import { getTourTypeStyle, tourTypeCssVars } from '../../config/tourTypeStyles.js';
@@ -221,8 +222,10 @@ const TourDetailPage = () => {
             </a>
           )}
         </p>
-        <h1 className="tour-detail__title">{tour.ten_tour}</h1>
-        {/* Bước 30: nút trái tim yêu thích đặt cạnh tiêu đề */}
+        <div className="tour-detail__title-row">
+          <h1 className="tour-detail__title">{tour.ten_tour}</h1>
+          <FavoriteButton key={tour.ma_tour} tour={tour} variant="labeled" />
+        </div>
       </header>
 
       <div className="tour-detail__layout">
