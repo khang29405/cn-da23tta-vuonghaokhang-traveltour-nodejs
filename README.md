@@ -89,7 +89,10 @@ cd cn-da23tta-vuonghaokhang-traveltour-nodejs
 Mở SSMS, kết nối tới SQL Server, rồi chạy lần lượt hai file trong `backend/database/`:
 
 1. `schema.sql`: tạo cơ sở dữ liệu `TourDuLich` và 14 bảng.
-2. `seed.sql`: thêm dữ liệu mẫu (vai trò, tài khoản mẫu, danh mục, 8 tour mẫu kèm lịch trình và lịch khởi hành, vài chuyến đã đi có đơn hoàn tất và đánh giá).
+2. `seed.sql`: thêm dữ liệu mẫu: vai trò, danh mục, 8 tour kèm lịch trình và lịch khởi hành (tính từ ngày chạy file nên luôn ở tương lai), vài chuyến đã đi có đơn hoàn tất và đánh giá. Có sẵn 3 tài khoản dùng chung mật khẩu `Matkhau@123`:
+   - `quantri@traveltour.vn`: quản trị viên
+   - `nhanvien@traveltour.vn`: nhân viên
+   - `khachhang@gmail.com`: khách hàng, có một đơn hoàn tất chưa đánh giá để thử chức năng đánh giá
 
 Chạy lại `schema.sql` sẽ xóa toàn bộ dữ liệu cũ để tạo lại từ đầu.
 
@@ -121,7 +124,7 @@ npm run dev      # chế độ phát triển, tự khởi động lại khi sử
 npm start
 ```
 
-Kiểm tra: mở <http://localhost:5000/api/health>. Backend chạy đúng và kết nối được cơ sở dữ liệu sẽ trả về `"success": true` cùng `"connected": true`. Nếu trả mã 503, xem lý do lỗi in trên terminal của backend (thường là sai `DB_SERVER` hoặc mật khẩu).
+Kiểm tra: mở <http://localhost:5000/api/health>. Backend chạy đúng và kết nối được cơ sở dữ liệu sẽ trả về `"success": true` cùng `"connected": true`.
 
 ### 4. Cấu hình và chạy frontend
 
@@ -144,30 +147,7 @@ Chạy frontend:
 npm run dev
 ```
 
-Mở địa chỉ Vite in ra trên terminal (mặc định <http://localhost:5173>).
+Mở địa chỉ Vite in ra trên terminal (mặc định <http://localhost:5173>), đăng nhập bằng tài khoản mẫu ở bước 2; hệ thống tự chuyển tới trang của từng vai trò.
 
-## Tài khoản mẫu
+Tour mẫu chưa có ảnh vì ảnh không đưa lên Git: đăng nhập quản trị viên, vào **Tour → Sửa → Ảnh tour** để tải ảnh lên (lưu trong `backend/uploads/`).
 
-Có sau khi chạy `seed.sql`. Cả 3 tài khoản dùng chung mật khẩu **`Matkhau@123`**. Đăng nhập tại `http://localhost:5173/dang-nhap`, hệ thống tự chuyển tới trang của từng vai trò.
-
-| Vai trò | Email | Trang sau khi đăng nhập |
-|---|---|---|
-| Quản trị viên | `quantri@traveltour.vn` | `/admin` (trang quản trị) |
-| Nhân viên | `nhanvien@traveltour.vn` | `/nhan-vien` (xử lý đơn đặt tour) |
-| Khách hàng | `khachhang@gmail.com` | `/` (trang chủ) |
-
-## Tour mẫu
-
-`seed.sql` có sẵn 8 tour thuộc đủ các loại tour, điểm đến, điểm khởi hành và phương tiện. Mỗi tour có lịch trình theo ngày và lịch khởi hành. Ngày khởi hành được tính từ ngày chạy `seed.sql` nên các lịch đang mở bán luôn nằm ở tương lai.
-
-Để có sẵn điểm đánh giá khi demo, `seed.sql` thêm vài chuyến đã đi, mỗi chuyến có đơn đã hoàn tất (đã thanh toán đủ) kèm đánh giá của 5 khách mẫu (email `...@example.com`, cùng mật khẩu `Matkhau@123`); một đánh giá đã bị ẩn. Tài khoản `khachhang@gmail.com` có một đơn hoàn tất đã đánh giá và một đơn hoàn tất **chưa đánh giá** để thử chức năng đánh giá.
-
-Tour mẫu chưa có ảnh. Ảnh tour không đưa lên Git: đăng nhập quản trị viên, vào **Tour → Sửa → Ảnh tour** để tải ảnh lên. Ảnh được lưu trong `backend/uploads/`.
-
-## Tài liệu
-
-Các tài liệu của đồ án đặt trong thư mục `docs/`:
-
-- Sơ đồ use case và mô hình ERD (file `.png` và file gốc `.drawio`).
-- Bộ sưu tập Postman các API (`TravelTour.postman_collection.json`): trong Postman chọn **Import** rồi chọn file này. Gửi request đăng nhập trước để lấy token cho các API cần đăng nhập.
-- Báo cáo đồ án (sẽ bổ sung khi hoàn thành).
