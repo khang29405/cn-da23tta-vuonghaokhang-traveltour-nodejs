@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCircleExclamation } from '@fortawesome/free-solid-svg-icons';
 import AuthShell from '../../components/AuthShell/AuthShell.jsx';
 import FormField from '../../components/FormField/FormField.jsx';
-import PasswordInput from '../../components/PasswordInput/PasswordInput.jsx';
+import ShowPasswordCheckbox from '../../components/ShowPasswordCheckbox/ShowPasswordCheckbox.jsx';
 import * as authApi from '../../api/authApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
 import { EMAIL_PATTERN, PHONE_PATTERN, PASSWORD_HINT, getPasswordError } from '../../utils/validation.js';
@@ -42,6 +42,7 @@ const RegisterPage = () => {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = ({ target: { name, value } }) => {
     setForm((current) => ({ ...current, [name]: value }));
@@ -101,49 +102,52 @@ const RegisterPage = () => {
 
       <form onSubmit={handleSubmit} noValidate>
         <FormField id="register-name" label="Họ và tên" error={errors.ho_ten}>
-          <input {...fieldProps('ho_ten', 'register-name')} autoComplete="name" placeholder="Nguyễn Văn An" />
+          <input {...fieldProps('ho_ten', 'register-name')} autoComplete="name" />
+        </FormField>
+
+        <FormField id="register-email" label="Email" error={errors.email}>
+          <input {...fieldProps('email', 'register-email')} type="email" autoComplete="email" />
+        </FormField>
+
+        <FormField id="register-phone" label="Số điện thoại (không bắt buộc)" error={errors.so_dien_thoai}>
+          <input
+            {...fieldProps('so_dien_thoai', 'register-phone')}
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel"
+          />
         </FormField>
 
         <div className="auth-form__row">
-          <FormField id="register-email" label="Email" error={errors.email}>
+          <FormField id="register-password" label="Mật khẩu" error={errors.mat_khau}>
             <input
-              {...fieldProps('email', 'register-email')}
-              type="email"
-              autoComplete="email"
-              placeholder="nguyenvanan@gmail.com"
-            />
-          </FormField>
-
-          <FormField id="register-phone" label="Số điện thoại (tùy chọn)" error={errors.so_dien_thoai}>
-            <input
-              {...fieldProps('so_dien_thoai', 'register-phone')}
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel"
-              placeholder="0912345678"
-            />
-          </FormField>
-        </div>
-
-        <div className="auth-form__row">
-          <FormField id="register-password" label="Mật khẩu" error={errors.mat_khau} hint={PASSWORD_HINT}>
-            <PasswordInput
               {...fieldProps('mat_khau', 'register-password')}
-              className={errors.mat_khau ? 'input--error' : ''}
+              type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
-              placeholder="••••••••"
+              aria-describedby="register-password-message register-password-hint"
             />
           </FormField>
 
           <FormField id="register-password-confirm" label="Nhập lại mật khẩu" error={errors.xac_nhan_mat_khau}>
-            <PasswordInput
+            <input
               {...fieldProps('xac_nhan_mat_khau', 'register-password-confirm')}
-              className={errors.xac_nhan_mat_khau ? 'input--error' : ''}
+              type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
-              placeholder="••••••••"
             />
           </FormField>
         </div>
+        {/* Gợi ý đặt dưới cả hàng thay vì dưới một ô để hai ô mật khẩu luôn thẳng hàng; có lỗi thì lỗi thay gợi ý như FormField */}
+        {!errors.mat_khau && (
+          <p id="register-password-hint" className="form-field__hint">
+            Mật khẩu: {PASSWORD_HINT.toLowerCase()}
+          </p>
+        )}
+        {/* Một ô tick hiện cả hai ô để người dùng tự so hai lần gõ */}
+        <ShowPasswordCheckbox
+          checked={showPassword}
+          onChange={setShowPassword}
+          controls="register-password register-password-confirm"
+        />
 
         <button type="submit" className="btn btn--primary auth-form__submit" disabled={isSubmitting}>
           {isSubmitting ? 'Đang tạo tài khoản...' : 'Đăng ký'}

@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCircleCheck, faCircleExclamation, faCircleInfo } from '@fortawesome/free-solid-svg-icons';
 import AuthShell from '../../components/AuthShell/AuthShell.jsx';
 import FormField from '../../components/FormField/FormField.jsx';
-import PasswordInput from '../../components/PasswordInput/PasswordInput.jsx';
+import ShowPasswordCheckbox from '../../components/ShowPasswordCheckbox/ShowPasswordCheckbox.jsx';
 import { useAuth } from '../../context/authContext.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
 import { EMAIL_PATTERN } from '../../utils/validation.js';
@@ -30,6 +30,7 @@ const LoginPage = () => {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = ({ target: { name, value } }) => {
     setForm((current) => ({ ...current, [name]: value }));
@@ -90,7 +91,6 @@ const LoginPage = () => {
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="nguyenvanan@gmail.com"
             className={`input${errors.email ? ' input--error' : ''}`}
             value={form.email}
             onChange={handleChange}
@@ -100,12 +100,12 @@ const LoginPage = () => {
         </FormField>
 
         <FormField id="login-password" label="Mật khẩu" error={errors.mat_khau}>
-          <PasswordInput
+          <input
             id="login-password"
             name="mat_khau"
+            type={showPassword ? 'text' : 'password'}
             autoComplete="current-password"
-            placeholder="••••••••"
-            className={errors.mat_khau ? 'input--error' : ''}
+            className={`input${errors.mat_khau ? ' input--error' : ''}`}
             value={form.mat_khau}
             onChange={handleChange}
             aria-invalid={Boolean(errors.mat_khau)}
@@ -113,6 +113,7 @@ const LoginPage = () => {
             autoFocus={Boolean(registeredEmail)}
           />
         </FormField>
+        <ShowPasswordCheckbox checked={showPassword} onChange={setShowPassword} controls="login-password" />
 
         <button type="submit" className="btn btn--primary auth-form__submit" disabled={isSubmitting}>
           {isSubmitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
