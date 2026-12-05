@@ -11442,6 +11442,547 @@
       ]
     },
     {
+      "name": "admin/statistics",
+      "description": "Thống kê doanh thu cho trang quản trị.\n\n**Quyền:** chỉ quản trị viên (gửi `login` bằng `quantri@traveltour.vn`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token nhân viên, khách hàng → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\n**Cách tính doanh thu:** là **tiền đã thu thật**, tức tổng `so_tien` các phiếu thu (`THANH_TOAN`), kể cả tiền cọc của đơn đã hủy (công ty giữ lại, hoàn tiền làm ngoài hệ thống). Đơn chưa có phiếu thu nào không tính. Mỗi đơn được tính vào **ngày khởi hành** của lịch mà đơn đặt (tháng diễn ra chuyến đi), không theo ngày đặt hay ngày ghi phiếu thu.\n\n`so_don` là số đơn có phiếu thu, `so_khach` là tổng số khách của các đơn đó.",
+      "item": [
+        {
+          "name": "get revenue by month",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/admin/statistics/revenue-by-month?year=2026",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "admin",
+                "statistics",
+                "revenue-by-month"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                }
+              ]
+            },
+            "description": "Doanh thu 12 tháng của một năm, tính theo tháng của ngày khởi hành.\n\n**Query:** `year` (không bắt buộc, số nguyên 2000–2100; không gửi thì lấy năm hiện tại).\n\n**Thành công:** 200 \"Doanh thu theo tháng\", `data` = `{ nam, tong_doanh_thu, thang }`; `thang` luôn đủ 12 phần tử `{ thang, doanh_thu, so_don, so_khach }`, tháng không có doanh thu trả 0. Năm không có dữ liệu vẫn trả đủ 12 tháng bằng 0.\n\n**Lỗi chính:**\n- 400 \"Năm phải là số nguyên\" (ví dụ `year=abc`)\n- 400 \"Năm phải từ 2000 trở lên\" / \"Năm tối đa 2100\"\n- 401, 403 như mô tả của thư mục"
+          },
+          "response": [
+            {
+              "name": "200 Doanh thu năm 2026",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/statistics/revenue-by-month?year=2026",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "statistics",
+                    "revenue-by-month"
+                  ],
+                  "query": [
+                    {
+                      "key": "year",
+                      "value": "2026"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Doanh thu theo tháng\",\n    \"data\": {\n        \"nam\": 2026,\n        \"tong_doanh_thu\": 182011000,\n        \"thang\": [\n            {\n                \"thang\": 1,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 2,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 3,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 4,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 5,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 6,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 7,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 8,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 9,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 10,\n                \"doanh_thu\": 92300000,\n                \"so_don\": 11,\n                \"so_khach\": 24\n            },\n            {\n                \"thang\": 11,\n                \"doanh_thu\": 50890000,\n                \"so_don\": 9,\n                \"so_khach\": 21\n            },\n            {\n                \"thang\": 12,\n                \"doanh_thu\": 38821000,\n                \"so_don\": 11,\n                \"so_khach\": 19\n            }\n        ]\n    }\n}"
+            },
+            {
+              "name": "200 Năm không có dữ liệu (đủ 12 tháng bằng 0)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/statistics/revenue-by-month?year=2025",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "statistics",
+                    "revenue-by-month"
+                  ],
+                  "query": [
+                    {
+                      "key": "year",
+                      "value": "2025"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Doanh thu theo tháng\",\n    \"data\": {\n        \"nam\": 2025,\n        \"tong_doanh_thu\": 0,\n        \"thang\": [\n            {\n                \"thang\": 1,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 2,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 3,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 4,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 5,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 6,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 7,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 8,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 9,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 10,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 11,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            },\n            {\n                \"thang\": 12,\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0\n            }\n        ]\n    }\n}"
+            },
+            {
+              "name": "400 Năm không phải số",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/statistics/revenue-by-month?year=abc",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "statistics",
+                    "revenue-by-month"
+                  ],
+                  "query": [
+                    {
+                      "key": "year",
+                      "value": "abc"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Năm phải là số nguyên\"\n}"
+            },
+            {
+              "name": "400 Năm ngoài khoảng",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/statistics/revenue-by-month?year=1999",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "statistics",
+                    "revenue-by-month"
+                  ],
+                  "query": [
+                    {
+                      "key": "year",
+                      "value": "1999"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Năm phải từ 2000 trở lên\"\n}"
+            },
+            {
+              "name": "403 Tài khoản khách hàng",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}",
+                    "description": "Token của tài khoản khách hàng",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseURL}}/admin/statistics/revenue-by-month?year=2026",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "statistics",
+                    "revenue-by-month"
+                  ],
+                  "query": [
+                    {
+                      "key": "year",
+                      "value": "2026"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn không có quyền thực hiện thao tác này\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "get revenue by tour",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/admin/statistics/revenue-by-tour?from=2026-11-01&to=2026-11-30",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "admin",
+                "statistics",
+                "revenue-by-tour"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-11-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-11-30"
+                }
+              ]
+            },
+            "description": "Doanh thu, số đơn, số khách và tỉ lệ lấp đầy theo từng tour trong khoảng ngày khởi hành, doanh thu cao nhất trước. Liệt kê tour có doanh thu hoặc có lịch khởi hành (chưa hủy) trong khoảng, nên tour có lịch mà chưa thu đồng nào vẫn hiện với doanh thu 0.\n\n**Query (không bắt buộc):** `from`, `to` dạng `YYYY-MM-DD`, lọc theo ngày khởi hành (tính cả hai đầu). Bỏ trống cả hai thì tính toàn bộ.\n\n**Thành công:** 200 \"Doanh thu theo tour\", `data` = `{ tu_ngay, den_ngay, tong_doanh_thu, tours }`; mỗi tour `{ ma_tour, ten_tour, doanh_thu, so_don, so_khach, tong_so_cho, so_cho_da_dat, ty_le_lap_day }`.\n- `tong_so_cho`: tổng chỗ của các lịch **chưa hủy** trong khoảng.\n- `so_cho_da_dat`: số khách của các đơn chưa hủy trên các lịch đó (**gồm cả đơn chờ xác nhận** vì đơn đang giữ chỗ), nên có thể lớn hơn `so_khach` (chỉ tính đơn đã có phiếu thu).\n- `ty_le_lap_day`: `so_cho_da_dat / tong_so_cho` theo %, 1 chữ số thập phân; `null` khi tour không có lịch chưa hủy nào trong khoảng.\n\n**Lỗi chính:**\n- 400 \"Ngày khởi hành từ phải trước hoặc bằng ngày khởi hành đến\"\n- 400 \"Ngày khởi hành từ phải có dạng YYYY-MM-DD\" (tương tự với `to`)\n- 400 \"Ngày khởi hành từ không hợp lệ\" (ngày không có thật, ví dụ 30/02)\n- 401, 403 như mô tả của thư mục"
+          },
+          "response": [
+            {
+              "name": "200 Doanh thu theo tour tháng 11/2026",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/statistics/revenue-by-tour?from=2026-11-01&to=2026-11-30",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "statistics",
+                    "revenue-by-tour"
+                  ],
+                  "query": [
+                    {
+                      "key": "from",
+                      "value": "2026-11-01"
+                    },
+                    {
+                      "key": "to",
+                      "value": "2026-11-30"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Doanh thu theo tour\",\n    \"data\": {\n        \"tu_ngay\": \"2026-11-01\",\n        \"den_ngay\": \"2026-11-30\",\n        \"tong_doanh_thu\": 50890000,\n        \"tours\": [\n            {\n                \"ma_tour\": 12,\n                \"ten_tour\": \"Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng\",\n                \"doanh_thu\": 15870000,\n                \"so_don\": 2,\n                \"so_khach\": 3,\n                \"tong_so_cho\": 25,\n                \"so_cho_da_dat\": 3,\n                \"ty_le_lap_day\": 12\n            },\n            {\n                \"ma_tour\": 10,\n                \"ten_tour\": \"Hạ Long 2 ngày 1 đêm: ngủ đêm trên du thuyền\",\n                \"doanh_thu\": 14760000,\n                \"so_don\": 2,\n                \"so_khach\": 4,\n                \"tong_so_cho\": 24,\n                \"so_cho_da_dat\": 4,\n                \"ty_le_lap_day\": 16.7\n            },\n            {\n                \"ma_tour\": 16,\n                \"ten_tour\": \"Cần Thơ 2 ngày 1 đêm: chợ nổi Cái Răng và bến Ninh Kiều\",\n                \"doanh_thu\": 14310000,\n                \"so_don\": 3,\n                \"so_khach\": 9,\n                \"tong_so_cho\": 30,\n                \"so_cho_da_dat\": 9,\n                \"ty_le_lap_day\": 30\n            },\n            {\n                \"ma_tour\": 14,\n                \"ten_tour\": \"Ninh Bình trong ngày: Tràng An và hang Múa\",\n                \"doanh_thu\": 5950000,\n                \"so_don\": 2,\n                \"so_khach\": 5,\n                \"tong_so_cho\": 80,\n                \"so_cho_da_dat\": 6,\n                \"ty_le_lap_day\": 7.5\n            },\n            {\n                \"ma_tour\": 1,\n                \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0,\n                \"tong_so_cho\": 30,\n                \"so_cho_da_dat\": 0,\n                \"ty_le_lap_day\": 0\n            },\n            {\n                \"ma_tour\": 6,\n                \"ten_tour\": \"Mộc Châu 2 ngày 1 đêm: đồi chè trái tim và thác Dải Yếm\",\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0,\n                \"tong_so_cho\": 30,\n                \"so_cho_da_dat\": 2,\n                \"ty_le_lap_day\": 6.7\n            },\n            {\n                \"ma_tour\": 8,\n                \"ten_tour\": \"Côn Đảo 2 ngày 1 đêm: di tích nhà tù và nghĩa trang Hàng Dương\",\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0,\n                \"tong_so_cho\": 20,\n                \"so_cho_da_dat\": 0,\n                \"ty_le_lap_day\": 0\n            },\n            {\n                \"ma_tour\": 9,\n                \"ten_tour\": \"Đà Lạt 3 ngày 2 đêm: Langbiang và đồi chè Cầu Đất\",\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0,\n                \"tong_so_cho\": 35,\n                \"so_cho_da_dat\": 0,\n                \"ty_le_lap_day\": 0\n            },\n            {\n                \"ma_tour\": 13,\n                \"ten_tour\": \"Sài Gòn 1 ngày: chợ Bến Thành và ẩm thực đường phố\",\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0,\n                \"tong_so_cho\": 30,\n                \"so_cho_da_dat\": 1,\n                \"ty_le_lap_day\": 3.3\n            },\n            {\n                \"ma_tour\": 17,\n                \"ten_tour\": \"Bến Tre 1 ngày: xuồng ba lá rạch dừa và cồn Phụng\",\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0,\n                \"tong_so_cho\": 35,\n                \"so_cho_da_dat\": 1,\n                \"ty_le_lap_day\": 2.9\n            },\n            {\n                \"ma_tour\": 19,\n                \"ten_tour\": \"Tây Ninh 1 ngày: núi Bà Đen và Tòa Thánh Cao Đài\",\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0,\n                \"tong_so_cho\": 40,\n                \"so_cho_da_dat\": 30,\n                \"ty_le_lap_day\": 75\n            }\n        ]\n    }\n}"
+            },
+            {
+              "name": "200 Toàn bộ thời gian (không gửi from, to)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/statistics/revenue-by-tour",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "statistics",
+                    "revenue-by-tour"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Doanh thu theo tour\",\n    \"data\": {\n        \"tu_ngay\": null,\n        \"den_ngay\": null,\n        \"tong_doanh_thu\": 182011000,\n        \"tours\": [\n            {\n                \"ma_tour\": 1,\n                \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n                \"doanh_thu\": 44064000,\n                \"so_don\": 4,\n                \"so_khach\": 11,\n                \"tong_so_cho\": 150,\n                \"so_cho_da_dat\": 13,\n                \"ty_le_lap_day\": 8.7\n            },\n            {\n                \"ma_tour\": 16,\n                \"ten_tour\": \"Cần Thơ 2 ngày 1 đêm: chợ nổi Cái Răng và bến Ninh Kiều\",\n                \"doanh_thu\": 25440000,\n                \"so_don\": 6,\n                \"so_khach\": 16,\n                \"tong_so_cho\": 120,\n                \"so_cho_da_dat\": 13,\n                \"ty_le_lap_day\": 10.8\n            },\n            {\n                \"ma_tour\": 9,\n                \"ten_tour\": \"Đà Lạt 3 ngày 2 đêm: Langbiang và đồi chè Cầu Đất\",\n                \"doanh_thu\": 23120000,\n                \"so_don\": 6,\n                \"so_khach\": 8,\n                \"tong_so_cho\": 195,\n                \"so_cho_da_dat\": 18,\n                \"ty_le_lap_day\": 9.2\n            },\n            {\n                \"ma_tour\": 12,\n                \"ten_tour\": \"Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng\",\n                \"doanh_thu\": 15870000,\n                \"so_don\": 2,\n                \"so_khach\": 3,\n                \"tong_so_cho\": 100,\n                \"so_cho_da_dat\": 3,\n                \"ty_le_lap_day\": 3\n            },\n            {\n                \"ma_tour\": 5,\n                \"ten_tour\": \"Hà Giang 4 ngày 3 đêm: cao nguyên đá Đồng Văn và đèo Mã Pí Lèng\",\n                \"doanh_thu\": 15560000,\n                \"so_don\": 2,\n                \"so_khach\": 4,\n                \"tong_so_cho\": 49,\n                \"so_cho_da_dat\": 9,\n                \"ty_le_lap_day\": 18.4\n            },\n            {\n                \"ma_tour\": 10,\n                \"ten_tour\": \"Hạ Long 2 ngày 1 đêm: ngủ đêm trên du thuyền\",\n                \"doanh_thu\": 14760000,\n                \"so_don\": 2,\n                \"so_khach\": 4,\n                \"tong_so_cho\": 96,\n                \"so_cho_da_dat\": 9,\n                \"ty_le_lap_day\": 9.4\n            },\n            {\n                \"ma_tour\": 4,\n                \"ten_tour\": \"Sa Pa 3 ngày 2 đêm: chinh phục Fansipan\",\n                \"doanh_thu\": 13000000,\n                \"so_don\": 2,\n                \"so_khach\": 4,\n                \"tong_so_cho\": 80,\n                \"so_cho_da_dat\": 4,\n                \"ty_le_lap_day\": 5\n            },\n            {\n                \"ma_tour\": 11,\n                \"ten_tour\": \"Mũi Né 2 ngày 1 đêm: resort biển và đồi cát bay\",\n                \"doanh_thu\": 8760000,\n                \"so_don\": 2,\n                \"so_khach\": 4,\n                \"tong_so_cho\": 90,\n                \"so_cho_da_dat\": 5,\n                \"ty_le_lap_day\": 5.6\n            },\n            {\n                \"ma_tour\": 7,\n                \"ten_tour\": \"Huế 4 ngày 3 đêm: cố đô và nhã nhạc cung đình\",\n                \"doanh_thu\": 7980000,\n                \"so_don\": 1,\n                \"so_khach\": 2,\n                \"tong_so_cho\": 90,\n                \"so_cho_da_dat\": 2,\n                \"ty_le_lap_day\": 2.2\n            },\n            {\n                \"ma_tour\": 15,\n                \"ten_tour\": \"Phong Nha 3 ngày 2 đêm: động Thiên Đường và zipline sông Chày\",\n                \"doanh_thu\": 7180000,\n                \"so_don\": 1,\n                \"so_khach\": 2,\n                \"tong_so_cho\": 32,\n                \"so_cho_da_dat\": 0,\n                \"ty_le_lap_day\": 0\n            },\n            {\n                \"ma_tour\": 14,\n                \"ten_tour\": \"Ninh Bình trong ngày: Tràng An và hang Múa\",\n                \"doanh_thu\": 5950000,\n                \"so_don\": 2,\n                \"so_khach\": 5,\n                \"tong_so_cho\": 160,\n                \"so_cho_da_dat\": 7,\n                \"ty_le_lap_day\": 4.4\n            },\n            {\n                \"ma_tour\": 20,\n                \"ten_tour\": \"Yên Tử 1 ngày: hành hương lên chùa Đồng\",\n                \"doanh_thu\": 327000,\n                \"so_don\": 1,\n                \"so_khach\": 1,\n                \"tong_so_cho\": 120,\n                \"so_cho_da_dat\": 3,\n                \"ty_le_lap_day\": 2.5\n            },\n            {\n                \"ma_tour\": 2,\n                \"ten_tour\": \"Quy Nhơn 3 ngày 2 đêm: Kỳ Co, Eo Gió và tháp Đôi\",\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0,\n                \"tong_so_cho\": 75,\n                \"so_cho_da_dat\": 2,\n                \"ty_le_lap_day\": 2.7\n            },\n            {\n                \"ma_tour\": 3,\n                \"ten_tour\": \"Nha Trang 4 ngày 3 đêm: vịnh Nha Trang và tắm bùn khoáng\",\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0,\n                \"tong_so_cho\": 60,\n                \"so_cho_da_dat\": 1,\n                \"ty_le_lap_day\": 1.7\n            },\n            {\n                \"ma_tour\": 6,\n                \"ten_tour\": \"Mộc Châu 2 ngày 1 đêm: đồi chè trái tim và thác Dải Yếm\",\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0,\n                \"tong_so_cho\": 90,\n                \"so_cho_da_dat\": 2,\n                \"ty_le_lap_day\": 2.2\n            },\n            {\n                \"ma_tour\": 8,\n                \"ten_tour\": \"Côn Đảo 2 ngày 1 đêm: di tích nhà tù và nghĩa trang Hàng Dương\",\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0,\n                \"tong_so_cho\": 60,\n                \"so_cho_da_dat\": 1,\n                \"ty_le_lap_day\": 1.7\n            },\n            {\n                \"ma_tour\": 13,\n                \"ten_tour\": \"Sài Gòn 1 ngày: chợ Bến Thành và ẩm thực đường phố\",\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0,\n                \"tong_so_cho\": 60,\n                \"so_cho_da_dat\": 1,\n                \"ty_le_lap_day\": 1.7\n            },\n            {\n                \"ma_tour\": 17,\n                \"ten_tour\": \"Bến Tre 1 ngày: xuồng ba lá rạch dừa và cồn Phụng\",\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0,\n                \"tong_so_cho\": 105,\n                \"so_cho_da_dat\": 2,\n                \"ty_le_lap_day\": 1.9\n            },\n            {\n                \"ma_tour\": 18,\n                \"ten_tour\": \"Châu Đốc 2 ngày 1 đêm: rừng tràm Trà Sư mùa nước nổi\",\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0,\n                \"tong_so_cho\": 50,\n                \"so_cho_da_dat\": 0,\n                \"ty_le_lap_day\": 0\n            },\n            {\n                \"ma_tour\": 19,\n                \"ten_tour\": \"Tây Ninh 1 ngày: núi Bà Đen và Tòa Thánh Cao Đài\",\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0,\n                \"tong_so_cho\": 140,\n                \"so_cho_da_dat\": 36,\n                \"ty_le_lap_day\": 25.7\n            },\n            {\n                \"ma_tour\": 21,\n                \"ten_tour\": \"Côn Đảo 2 ngày 1 đêm: di tích và biển hoang sơ\",\n                \"doanh_thu\": 0,\n                \"so_don\": 0,\n                \"so_khach\": 0,\n                \"tong_so_cho\": 30,\n                \"so_cho_da_dat\": 30,\n                \"ty_le_lap_day\": 100\n            }\n        ]\n    }\n}"
+            },
+            {
+              "name": "400 Khoảng ngày ngược",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/statistics/revenue-by-tour?from=2026-12-01&to=2026-11-01",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "statistics",
+                    "revenue-by-tour"
+                  ],
+                  "query": [
+                    {
+                      "key": "from",
+                      "value": "2026-12-01"
+                    },
+                    {
+                      "key": "to",
+                      "value": "2026-11-01"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Ngày khởi hành từ phải trước hoặc bằng ngày khởi hành đến\"\n}"
+            },
+            {
+              "name": "400 Sai định dạng ngày",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/statistics/revenue-by-tour?from=01/11/2026",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "statistics",
+                    "revenue-by-tour"
+                  ],
+                  "query": [
+                    {
+                      "key": "from",
+                      "value": "01/11/2026"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Ngày khởi hành từ phải có dạng YYYY-MM-DD\"\n}"
+            },
+            {
+              "name": "400 Ngày không có thật",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/statistics/revenue-by-tour?from=2026-02-30",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "statistics",
+                    "revenue-by-tour"
+                  ],
+                  "query": [
+                    {
+                      "key": "from",
+                      "value": "2026-02-30"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Ngày khởi hành từ không hợp lệ\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "get overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/admin/statistics/overview",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "admin",
+                "statistics",
+                "overview"
+              ]
+            },
+            "description": "Số liệu cho các ô tổng quan của trang thống kê.\n\n**Thành công:** 200 \"Số liệu tổng quan\", `data` gồm: `tong_doanh_thu` (tổng mọi phiếu thu), `tien_con_phai_thu` (tổng `tong_tien` trừ số đã thu của các đơn **đã xác nhận** chưa trả đủ; không tính đơn chờ xác nhận vì chưa chốt với khách), `so_don_chua_thanh_toan_du` (số đơn đó; xem từng đơn ở `manage/bookings / get bookings` với `status=da_xac_nhan` và `paymentStatus=chua_thanh_toan` hoặc `da_dat_coc`),`so_don` (tổng số đơn mọi trạng thái), `so_don_theo_trang_thai`, `so_khach_hang` (số tài khoản khách hàng), `so_tour`, `so_tour_dang_hien`.\n\n**Lỗi chính:** 401, 403 như mô tả của thư mục."
+          },
+          "response": [
+            {
+              "name": "200 Số liệu tổng quan",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/statistics/overview",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "statistics",
+                    "overview"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Số liệu tổng quan\",\n    \"data\": {\n        \"tong_doanh_thu\": 182011000,\n        \"tien_con_phai_thu\": 12459000,\n        \"so_don_chua_thanh_toan_du\": 5,\n        \"so_don\": 66,\n        \"so_khach_hang\": 7,\n        \"so_tour\": 21,\n        \"so_tour_dang_hien\": 21,\n        \"so_don_theo_trang_thai\": {\n            \"cho_xac_nhan\": 24,\n            \"da_xac_nhan\": 11,\n            \"da_huy\": 11,\n            \"hoan_tat\": 20\n        }\n    }\n}"
+            },
+            {
+              "name": "403 Tài khoản nhân viên",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{staffToken}}",
+                    "description": "Token của tài khoản nhân viên",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseURL}}/admin/statistics/overview",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "statistics",
+                    "overview"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn không có quyền thực hiện thao tác này\"\n}"
+            },
+            {
+              "name": "401 Chưa đăng nhập",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/statistics/overview",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "statistics",
+                    "overview"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn chưa đăng nhập\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "check health",
       "request": {
         "method": "GET",
