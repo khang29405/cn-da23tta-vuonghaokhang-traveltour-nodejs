@@ -6,7 +6,13 @@ import { getToday, formatDate, addDaysToDate } from '../utils/date.js';
 import { parsePagination, buildPagination, toPaginatedData } from '../utils/pagination.js';
 import { toKeyword, toLikePattern } from '../utils/queryFilter.js';
 import { requireInteger, requireDate } from '../utils/validation.js';
-import { BOOKING_STATUS, DEPARTURE_STATUS, PAYMENT_STATUS, PAYMENT_METHODS } from '../utils/constants.js';
+import {
+  BOOKING_STATUS,
+  DEPARTURE_STATUS,
+  PAYMENT_STATUS,
+  PAYMENT_METHODS,
+  NOT_FULLY_PAID_FILTER,
+} from '../utils/constants.js';
 
 const BOOKING_NOT_FOUND = 'Không tìm thấy đơn đặt tour';
 const { PENDING, CONFIRMED, CANCELLED, COMPLETED } = BOOKING_STATUS;
@@ -32,7 +38,9 @@ const parseManageFilters = (query) => {
     keyword: keyword ? toLikePattern(keyword) : null,
     bookingCode: keyword ? parseBookingCode(keyword) : null,
     status: Object.values(BOOKING_STATUS).includes(query.status) ? query.status : null,
-    paymentStatus: Object.values(PAYMENT_STATUS).includes(query.paymentStatus) ? query.paymentStatus : null,
+    paymentStatus: [...Object.values(PAYMENT_STATUS), NOT_FULLY_PAID_FILTER].includes(query.paymentStatus)
+      ? query.paymentStatus
+      : null,
     departureFrom: optionalDate(query.departureFrom, 'ngày khởi hành từ'),
     departureTo: optionalDate(query.departureTo, 'ngày khởi hành đến'),
     bookedFrom: optionalDate(query.bookedFrom, 'ngày đặt từ'),

@@ -31,5 +31,8 @@ export const PAYMENT_STATUS = {
   PAID: 'da_thanh_toan',
 };
 
+// Giá trị lọc (không lưu trong CSDL) của trang xử lý đơn: gộp chưa thanh toán và đã đặt cọc, tức đơn còn nợ
+export const NOT_FULLY_PAID_FILTER = 'chua_tra_du';
+
 // Khách chọn khi đặt tour; mỗi phiếu thu cũng ghi một trong các cách này
 export const PAYMENT_METHODS = ['Tiền mặt', 'Chuyển khoản'];

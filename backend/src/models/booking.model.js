@@ -1,5 +1,5 @@
 import { sql, getPool } from '../config/db.js';
-import { BOOKING_STATUS, DEPARTURE_STATUS } from '../utils/constants.js';
+import { BOOKING_STATUS, DEPARTURE_STATUS, PAYMENT_STATUS, NOT_FULLY_PAID_FILTER } from '../utils/constants.js';
 
 const createRequest = async (transaction) => new sql.Request(transaction ?? (await getPool()));
 
@@ -209,7 +209,10 @@ const buildManageConditions = (
     request.input('status', sql.VarChar(20), status);
     conditions.push('d.trang_thai_don = @status');
   }
-  if (paymentStatus) {
+  if (paymentStatus === NOT_FULLY_PAID_FILTER) {
+    request.input('paid', sql.VarChar(20), PAYMENT_STATUS.PAID);
+    conditions.push('d.trang_thai_thanh_toan <> @paid');
+  } else if (paymentStatus) {
     request.input('paymentStatus', sql.VarChar(20), paymentStatus);
     conditions.push('d.trang_thai_thanh_toan = @paymentStatus');
   }

@@ -14,6 +14,9 @@ export const PAYMENT_STATUS = {
   da_thanh_toan: { label: 'Đã thanh toán', badge: 'visible' },
 };
 
+// Giá trị lọc gộp chưa thanh toán và đã đặt cọc (backend: NOT_FULLY_PAID_FILTER), không phải trạng thái lưu trong CSDL
+export const NOT_FULLY_PAID_FILTER = 'chua_tra_du';
+
 // Icon giống cột Thanh toán ở Footer
 export const PAYMENT_METHODS = [
   { value: 'Chuyển khoản', note: 'Nhân viên gửi số tài khoản khi gọi xác nhận đơn', icon: faBuildingColumns },

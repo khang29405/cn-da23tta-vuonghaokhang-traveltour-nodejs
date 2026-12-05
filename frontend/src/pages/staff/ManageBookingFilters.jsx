@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { PAYMENT_STATUS } from '../../config/booking.js';
+import { PAYMENT_STATUS, NOT_FULLY_PAID_FILTER } from '../../config/booking.js';
 import './ManageBookingFilters.css';
 
 const SEARCH_DELAY = 400;
@@ -77,11 +77,17 @@ const ManageBookingFilters = ({ filters, hasFilter, onChange, onClear }) => {
         aria-label="Lọc theo trạng thái thanh toán"
       >
         <option value="">Mọi trạng thái thanh toán</option>
-        {Object.entries(PAYMENT_STATUS).map(([value, { label }]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
+        {/* "Còn nợ" là bộ lọc gộp, không phải trạng thái thứ tư: tách nhóm và ghi rõ gồm gì để khỏi nhầm với "Chưa thanh toán" */}
+        <optgroup label="Gộp: chưa thanh toán + đã đặt cọc">
+          <option value={NOT_FULLY_PAID_FILTER}>Còn nợ</option>
+        </optgroup>
+        <optgroup label="Từng trạng thái">
+          {Object.entries(PAYMENT_STATUS).map(([value, { label }]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </optgroup>
       </select>
 
       <select
