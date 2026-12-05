@@ -35,7 +35,7 @@ File gốc (mở bằng [draw.io](https://app.diagrams.net/)) nằm trong `docs/
 
 | Thành phần | Công nghệ |
 |---|---|
-| Frontend | React (Vite), React Router, Axios, CSS thuần, Font Awesome |
+| Frontend | React (Vite), React Router, Axios, CSS thuần, Font Awesome, Recharts (biểu đồ thống kê) |
 | Backend | Node.js, Express, RESTful API, ES Modules |
 | Cơ sở dữ liệu | SQL Server (thư viện `mssql`) |
 | Xác thực, bảo mật | JWT, bcrypt |

@@ -17,6 +17,7 @@ import MyBookingDetailPage from '../pages/customer/MyBookingDetailPage.jsx';
 import FavoritesPage from '../pages/customer/FavoritesPage.jsx';
 import ManageBookingsPage from '../pages/staff/ManageBookingsPage.jsx';
 import ReviewListPage from '../pages/admin/review/ReviewListPage.jsx';
+import StatisticsPage from '../pages/admin/statistics/StatisticsPage.jsx';
 import ManageBookingDetailPage from '../pages/staff/ManageBookingDetailPage.jsx';
 import DashboardPlaceholder from '../pages/admin/DashboardPlaceholder.jsx';
 import CategoryPage from '../pages/admin/category/CategoryPage.jsx';
@@ -27,6 +28,7 @@ import { adminMenu, staffMenu } from '../config/dashboardMenus.js';
 
 // Mục menu chưa có trong bảng này thì hiện trang tạm
 const adminPages = {
+  '': StatisticsPage,
   tour: TourListPage,
   'danh-muc': CategoryPage,
   'don-dat-tour': ManageBookingsPage,
