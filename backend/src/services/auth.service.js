@@ -39,8 +39,9 @@ const validateRegisterInput = (body) => {
   return { hoTen, email, matKhau, soDienThoai, diaChi };
 };
 
-// Đăng ký luôn tạo tài khoản khách hàng; vai trò không lấy từ dữ liệu client gửi lên
-export const register = async (body) => {
+// Dùng chung cho đăng ký (khách hàng) và quản trị thêm nhân viên; vai trò do server truyền vào,
+// không lấy từ dữ liệu client gửi lên. Trả về mã người dùng vừa tạo
+export const createAccount = async (body, vaiTro) => {
   const { hoTen, email, matKhau, soDienThoai, diaChi } = validateRegisterInput(body);
 
   if (await findUserByEmail(email)) {
@@ -50,15 +51,7 @@ export const register = async (body) => {
   const matKhauBam = await bcrypt.hash(matKhau, SALT_ROUNDS);
 
   try {
-    const userId = await createUser({
-      hoTen,
-      email,
-      matKhauBam,
-      soDienThoai,
-      diaChi,
-      vaiTro: ROLES.CUSTOMER,
-    });
-    return findUserById(userId);
+    return await createUser({ hoTen, email, matKhauBam, soDienThoai, diaChi, vaiTro });
   } catch (err) {
     if (SQL_DUPLICATE_KEY_ERRORS.includes(err.number)) {
       throw new AppError('Email đã được sử dụng', 409);
@@ -66,6 +59,8 @@ export const register = async (body) => {
     throw err;
   }
 };
+
+export const register = async (body) => findUserById(await createAccount(body, ROLES.CUSTOMER));
 
 export const login = async (body) => {
   const email = toText(body.email).toLowerCase();

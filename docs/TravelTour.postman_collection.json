@@ -12025,6 +12025,1052 @@
       ]
     },
     {
+      "name": "admin/users",
+      "description": "Quản lý tài khoản khách hàng và nhân viên.\n\n**Quyền:** chỉ quản trị viên (gửi `login` bằng `quantri@traveltour.vn`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token nhân viên, khách hàng → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\n**Khóa tài khoản:** tài khoản bị khóa không đăng nhập được (403 ở `auth / login`) và **token cũ cũng bị từ chối ngay** (403 ở mọi API cần đăng nhập) vì server đọc lại trạng thái tài khoản ở mỗi request. Mở khóa thì token cũ còn hạn dùng lại được.\n\n**Biến `userId`:** `create staff` tự lưu mã nhân viên vừa tạo vào biến này để gửi `lock user`, `unlock user`. Muốn khóa khách hàng thì lấy `ma_nguoi_dung` ở `get customers` rồi sửa biến.",
+      "item": [
+        {
+          "name": "get customers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/admin/customers?keyword=nguyen&page=1&limit=10",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "admin",
+                "customers"
+              ],
+              "query": [
+                {
+                  "key": "keyword",
+                  "value": "nguyen"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Danh sách tài khoản khách hàng, mới tạo trước, có phân trang.\n\n**Query (không bắt buộc):** `keyword` (tìm trong họ tên, không phân biệt hoa thường và dấu, email, số điện thoại; tối đa 100 ký tự), `status` (`hoat_dong` hoặc `bi_khoa`; giá trị khác thì bỏ qua), `page`, `limit` (mặc định 10, tối đa 50).\n\n**Thành công:** 200 \"Danh sách khách hàng\", `data` = `{ items, pagination }`. Mỗi tài khoản gồm `ma_nguoi_dung, ho_ten, email, so_dien_thoai, dia_chi, trang_thai_tai_khoan` (`hoat_dong` / `bi_khoa`), `ngay_tao, vai_tro`; không có mật khẩu. Riêng khách hàng có thêm `so_don` (tổng số đơn) và `so_don_dang_mo` (số đơn chờ xác nhận, đã xác nhận). Khóa khách có `so_don_dang_mo` > 0 vẫn được, nhưng khách sẽ không tự xem, hủy các đơn đó được nữa và đơn vẫn giữ chỗ, nên giao diện nên cảnh báo trước khi khóa.\n\n**Lỗi chính:** 401, 403 như mô tả của thư mục."
+          },
+          "response": [
+            {
+              "name": "200 Danh sách khách hàng",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/customers?limit=3",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "customers"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "3"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách khách hàng\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_nguoi_dung\": 14,\n                \"ho_ten\": \"(đã ẩn)\",\n                \"email\": \"(đã ẩn)\",\n                \"so_dien_thoai\": \"09xxxxxxxx\",\n                \"dia_chi\": \"(đã ẩn)\",\n                \"trang_thai_tai_khoan\": \"hoat_dong\",\n                \"ngay_tao\": \"2026-12-02T18:31:19\",\n                \"vai_tro\": \"khach_hang\",\n                \"so_don\": 3,\n                \"so_don_dang_mo\": 0\n            },\n            {\n                \"ma_nguoi_dung\": 13,\n                \"ho_ten\": \"(đã ẩn)\",\n                \"email\": \"(đã ẩn)\",\n                \"so_dien_thoai\": \"09xxxxxxxx\",\n                \"dia_chi\": \"(đã ẩn)\",\n                \"trang_thai_tai_khoan\": \"hoat_dong\",\n                \"ngay_tao\": \"2026-12-02T18:31:19\",\n                \"vai_tro\": \"khach_hang\",\n                \"so_don\": 3,\n                \"so_don_dang_mo\": 0\n            },\n            {\n                \"ma_nguoi_dung\": 12,\n                \"ho_ten\": \"(đã ẩn)\",\n                \"email\": \"(đã ẩn)\",\n                \"so_dien_thoai\": \"09xxxxxxxx\",\n                \"dia_chi\": \"(đã ẩn)\",\n                \"trang_thai_tai_khoan\": \"hoat_dong\",\n                \"ngay_tao\": \"2026-12-02T18:31:19\",\n                \"vai_tro\": \"khach_hang\",\n                \"so_don\": 3,\n                \"so_don_dang_mo\": 0\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 3,\n            \"total\": 7,\n            \"totalPages\": 3\n        }\n    }\n}"
+            },
+            {
+              "name": "200 Tìm theo tên không dấu",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/customers?keyword=nguyen&limit=3",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "customers"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": "nguyen"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "3"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách khách hàng\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_nguoi_dung\": 10,\n                \"ho_ten\": \"(đã ẩn)\",\n                \"email\": \"(đã ẩn)\",\n                \"so_dien_thoai\": \"09xxxxxxxx\",\n                \"dia_chi\": \"(đã ẩn)\",\n                \"trang_thai_tai_khoan\": \"hoat_dong\",\n                \"ngay_tao\": \"2026-12-02T18:31:19\",\n                \"vai_tro\": \"khach_hang\",\n                \"so_don\": 3,\n                \"so_don_dang_mo\": 0\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 3,\n            \"total\": 1,\n            \"totalPages\": 1\n        }\n    }\n}"
+            },
+            {
+              "name": "200 Lọc tài khoản bị khóa",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/customers?status=bi_khoa&keyword=kiemthu",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "customers"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "bi_khoa"
+                    },
+                    {
+                      "key": "keyword",
+                      "value": "kiemthu"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách khách hàng\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_nguoi_dung\": 32,\n                \"ho_ten\": \"Khách Kiểm Thử\",\n                \"email\": \"khach.kiemthu@example.com\",\n                \"so_dien_thoai\": null,\n                \"dia_chi\": null,\n                \"trang_thai_tai_khoan\": \"bi_khoa\",\n                \"ngay_tao\": \"2026-12-06T23:42:29\",\n                \"vai_tro\": \"khach_hang\",\n                \"so_don\": 0,\n                \"so_don_dang_mo\": 0\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 10,\n            \"total\": 1,\n            \"totalPages\": 1\n        }\n    }\n}"
+            },
+            {
+              "name": "200 Trang vượt quá trang cuối (lùi về trang cuối)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/customers?page=999&limit=2",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "customers"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "999"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "2"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách khách hàng\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_nguoi_dung\": 3,\n                \"ho_ten\": \"(đã ẩn)\",\n                \"email\": \"(đã ẩn)\",\n                \"so_dien_thoai\": \"09xxxxxxxx\",\n                \"dia_chi\": \"(đã ẩn)\",\n                \"trang_thai_tai_khoan\": \"hoat_dong\",\n                \"ngay_tao\": \"2026-11-26T21:32:58\",\n                \"vai_tro\": \"khach_hang\",\n                \"so_don\": 30,\n                \"so_don_dang_mo\": 21\n            }\n        ],\n        \"pagination\": {\n            \"page\": 4,\n            \"limit\": 2,\n            \"total\": 7,\n            \"totalPages\": 4\n        }\n    }\n}"
+            },
+            {
+              "name": "401 Chưa đăng nhập",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/customers",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "customers"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn chưa đăng nhập\"\n}"
+            },
+            {
+              "name": "403 Tài khoản nhân viên",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{staffToken}}",
+                    "description": "Token của tài khoản nhân viên",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseURL}}/admin/customers",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "customers"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn không có quyền thực hiện thao tác này\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "get staff",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/admin/staff?page=1&limit=10",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "admin",
+                "staff"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Danh sách tài khoản nhân viên (không gồm tài khoản quản trị), mới tạo trước, có phân trang.\n\n**Query (không bắt buộc):** `keyword` (tìm trong họ tên, không phân biệt hoa thường và dấu, email, số điện thoại; tối đa 100 ký tự), `status` (`hoat_dong` hoặc `bi_khoa`; giá trị khác thì bỏ qua), `page`, `limit` (mặc định 10, tối đa 50).\n\n**Thành công:** 200 \"Danh sách nhân viên\", `data` = `{ items, pagination }`. Mỗi tài khoản gồm `ma_nguoi_dung, ho_ten, email, so_dien_thoai, dia_chi, trang_thai_tai_khoan` (`hoat_dong` / `bi_khoa`), `ngay_tao, vai_tro`; không có mật khẩu.\n\n**Lỗi chính:** 401, 403 như mô tả của thư mục."
+          },
+          "response": [
+            {
+              "name": "200 Danh sách nhân viên",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/staff",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "staff"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách nhân viên\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_nguoi_dung\": 30,\n                \"ho_ten\": \"(đã ẩn)\",\n                \"email\": \"(đã ẩn)\",\n                \"so_dien_thoai\": \"09xxxxxxxx\",\n                \"dia_chi\": null,\n                \"trang_thai_tai_khoan\": \"hoat_dong\",\n                \"ngay_tao\": \"2026-12-06T23:30:47\",\n                \"vai_tro\": \"nhan_vien\"\n            },\n            {\n                \"ma_nguoi_dung\": 2,\n                \"ho_ten\": \"Lê Thị Ngọc Hân\",\n                \"email\": \"nhanvien@traveltour.vn\",\n                \"so_dien_thoai\": \"0901000002\",\n                \"dia_chi\": \"Phường Trà Vinh, Tỉnh Vĩnh Long\",\n                \"trang_thai_tai_khoan\": \"hoat_dong\",\n                \"ngay_tao\": \"2026-11-26T21:32:58\",\n                \"vai_tro\": \"nhan_vien\"\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 10,\n            \"total\": 2,\n            \"totalPages\": 1\n        }\n    }\n}"
+            },
+            {
+              "name": "200 Tìm nhân viên",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/staff?keyword=kiem thu",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "staff"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": "kiem thu"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách nhân viên\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_nguoi_dung\": 31,\n                \"ho_ten\": \"Nhân Viên Kiểm Thử\",\n                \"email\": \"nhanvien.kiemthu@example.com\",\n                \"so_dien_thoai\": \"0900000001\",\n                \"dia_chi\": null,\n                \"trang_thai_tai_khoan\": \"hoat_dong\",\n                \"ngay_tao\": \"2026-12-06T23:42:29\",\n                \"vai_tro\": \"nhan_vien\"\n            },\n            {\n                \"ma_nguoi_dung\": 30,\n                \"ho_ten\": \"(đã ẩn)\",\n                \"email\": \"(đã ẩn)\",\n                \"so_dien_thoai\": \"09xxxxxxxx\",\n                \"dia_chi\": null,\n                \"trang_thai_tai_khoan\": \"hoat_dong\",\n                \"ngay_tao\": \"2026-12-06T23:30:47\",\n                \"vai_tro\": \"nhan_vien\"\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 10,\n            \"total\": 2,\n            \"totalPages\": 1\n        }\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "create staff",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('userId', pm.response.json().data.ma_nguoi_dung);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Nhân Viên Kiểm Thử\",\n  \"email\": \"nhanvien.kiemthu@example.com\",\n  \"mat_khau\": \"KiemThu123\",\n  \"so_dien_thoai\": \"0900000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/admin/staff",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "admin",
+                "staff"
+              ]
+            },
+            "description": "Thêm tài khoản nhân viên. Vai trò luôn là `nhan_vien` (server tự gán), tài khoản ở trạng thái `hoat_dong`; nhân viên đăng nhập bằng email và mật khẩu ban đầu này rồi vào trang xử lý đơn.\n\n**Body:** `ho_ten` (bắt buộc, tối đa 100 ký tự), `email` (bắt buộc, đúng định dạng, không trùng; lưu chữ thường), `mat_khau` (bắt buộc, 8–72 ký tự, có cả chữ cái và chữ số), `so_dien_thoai` (không bắt buộc, 10 chữ số bắt đầu bằng 0), `dia_chi` (không bắt buộc, tối đa 255 ký tự). Kiểm tra giống `auth / register`.\n\n**Thành công:** 201 \"Đã thêm tài khoản nhân viên\", `data` là tài khoản vừa tạo. Script lưu `ma_nguoi_dung` vào biến `userId`.\n\n**Lỗi chính:**\n- 409 \"Email đã được sử dụng\" (so sánh không phân biệt hoa thường)\n- 400 \"Vui lòng nhập họ tên\", \"Email không hợp lệ\", \"Mật khẩu phải có ít nhất 8 ký tự\", \"Mật khẩu phải có cả chữ cái và chữ số\", \"Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0\"\n- 401, 403 như mô tả của thư mục"
+          },
+          "response": [
+            {
+              "name": "201 Thêm nhân viên",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/staff",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "staff"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"Nhân Viên Kiểm Thử\",\n  \"email\": \"nhanvien.kiemthu@example.com\",\n  \"mat_khau\": \"KiemThu123\",\n  \"so_dien_thoai\": \"0900000001\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã thêm tài khoản nhân viên\",\n    \"data\": {\n        \"ma_nguoi_dung\": 31,\n        \"ho_ten\": \"Nhân Viên Kiểm Thử\",\n        \"email\": \"nhanvien.kiemthu@example.com\",\n        \"so_dien_thoai\": \"0900000001\",\n        \"dia_chi\": null,\n        \"trang_thai_tai_khoan\": \"hoat_dong\",\n        \"ngay_tao\": \"2026-12-06T23:42:29\",\n        \"vai_tro\": \"nhan_vien\"\n    }\n}"
+            },
+            {
+              "name": "409 Email đã được sử dụng",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/staff",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "staff"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"Nhân Viên Kiểm Thử\",\n  \"email\": \"NhanVien.KiemThu@example.com\",\n  \"mat_khau\": \"KiemThu123\",\n  \"so_dien_thoai\": \"0900000001\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Email đã được sử dụng\"\n}"
+            },
+            {
+              "name": "400 Thiếu họ tên",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/staff",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "staff"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"  \",\n  \"email\": \"x@example.com\",\n  \"mat_khau\": \"KiemThu123\",\n  \"so_dien_thoai\": \"0900000001\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Vui lòng nhập họ tên\"\n}"
+            },
+            {
+              "name": "400 Email sai định dạng",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/staff",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "staff"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"Nhân Viên Kiểm Thử\",\n  \"email\": \"khong-phai-email\",\n  \"mat_khau\": \"KiemThu123\",\n  \"so_dien_thoai\": \"0900000001\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Email không hợp lệ\"\n}"
+            },
+            {
+              "name": "400 Mật khẩu không có chữ số",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/staff",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "staff"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"Nhân Viên Kiểm Thử\",\n  \"email\": \"y@example.com\",\n  \"mat_khau\": \"abcdefgh\",\n  \"so_dien_thoai\": \"0900000001\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Mật khẩu phải có cả chữ cái và chữ số\"\n}"
+            },
+            {
+              "name": "403 Tài khoản khách hàng",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}",
+                    "description": "Token của tài khoản khách hàng",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseURL}}/admin/staff",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "staff"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"Nhân Viên Kiểm Thử\",\n  \"email\": \"nhanvien.kiemthu@example.com\",\n  \"mat_khau\": \"KiemThu123\",\n  \"so_dien_thoai\": \"0900000001\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn không có quyền thực hiện thao tác này\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "lock user",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/admin/users/{{userId}}/lock",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{userId}}",
+                "lock"
+              ]
+            },
+            "description": "Khóa tài khoản khách hàng hoặc nhân viên. Gửi lại khi tài khoản đã bị khóa thì vẫn 200 (không đổi gì).\n\n**Thành công:** 200 \"Đã khóa tài khoản\", `data` là tài khoản với `trang_thai_tai_khoan` = `bi_khoa`. Từ lúc này tài khoản không đăng nhập được và token cũ bị từ chối (xem hai example \"Sau khi khóa\").\n\n**Lỗi chính:**\n- 400 \"Bạn không thể tự khóa tài khoản của mình\"\n- 400 \"Không thể khóa tài khoản quản trị viên\"\n- 404 \"Không tìm thấy tài khoản\", 400 \"Mã không hợp lệ\"\n- 401, 403 như mô tả của thư mục"
+          },
+          "response": [
+            {
+              "name": "200 Khóa tài khoản khách hàng",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/users/{{userId}}/lock",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users",
+                    "{{userId}}",
+                    "lock"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã khóa tài khoản\",\n    \"data\": {\n        \"ma_nguoi_dung\": 32,\n        \"ho_ten\": \"Khách Kiểm Thử\",\n        \"email\": \"khach.kiemthu@example.com\",\n        \"so_dien_thoai\": null,\n        \"dia_chi\": null,\n        \"trang_thai_tai_khoan\": \"bi_khoa\",\n        \"ngay_tao\": \"2026-12-06T23:42:29\",\n        \"vai_tro\": \"khach_hang\"\n    }\n}"
+            },
+            {
+              "name": "200 Khóa tài khoản đã bị khóa từ trước",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/users/{{userId}}/lock",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users",
+                    "{{userId}}",
+                    "lock"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã khóa tài khoản\",\n    \"data\": {\n        \"ma_nguoi_dung\": 32,\n        \"ho_ten\": \"Khách Kiểm Thử\",\n        \"email\": \"khach.kiemthu@example.com\",\n        \"so_dien_thoai\": null,\n        \"dia_chi\": null,\n        \"trang_thai_tai_khoan\": \"bi_khoa\",\n        \"ngay_tao\": \"2026-12-06T23:42:29\",\n        \"vai_tro\": \"khach_hang\"\n    }\n}"
+            },
+            {
+              "name": "Sau khi khóa: 403 khi dùng token cũ (auth / get me)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}",
+                    "description": "Token cũ của khách, lấy trước khi bị khóa",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseURL}}/auth/me",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Tài khoản của bạn đã bị khóa. Vui lòng liên hệ hotline để được hỗ trợ\"\n}"
+            },
+            {
+              "name": "Sau khi khóa: 403 khi đăng nhập (auth / login)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/login",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"khach.kiemthu@example.com\",\n  \"mat_khau\": \"KiemThu123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Tài khoản của bạn đã bị khóa. Vui lòng liên hệ hotline để được hỗ trợ\"\n}"
+            },
+            {
+              "name": "400 Tự khóa chính mình",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/users/1/lock",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users",
+                    "1",
+                    "lock"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn không thể tự khóa tài khoản của mình\"\n}"
+            },
+            {
+              "name": "400 Khóa tài khoản quản trị viên",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/users/33/lock",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users",
+                    "33",
+                    "lock"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Không thể khóa tài khoản quản trị viên\"\n}"
+            },
+            {
+              "name": "404 Không tìm thấy tài khoản",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/users/999999/lock",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users",
+                    "999999",
+                    "lock"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Không tìm thấy tài khoản\"\n}"
+            },
+            {
+              "name": "400 Mã không hợp lệ",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/users/abc/lock",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users",
+                    "abc",
+                    "lock"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Mã không hợp lệ\"\n}"
+            },
+            {
+              "name": "403 Tài khoản khách hàng",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}",
+                    "description": "Token của tài khoản khách hàng",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseURL}}/admin/users/{{userId}}/lock",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users",
+                    "{{userId}}",
+                    "lock"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn không có quyền thực hiện thao tác này\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "unlock user",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/admin/users/{{userId}}/unlock",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{userId}}",
+                "unlock"
+              ]
+            },
+            "description": "Mở khóa tài khoản. Gửi khi tài khoản đang hoạt động thì vẫn 200 (không đổi gì).\n\n**Thành công:** 200 \"Đã mở khóa tài khoản\", `data` là tài khoản với `trang_thai_tai_khoan` = `hoat_dong`. Tài khoản đăng nhập lại được, token cũ còn hạn cũng dùng lại được.\n\n**Lỗi chính:**\n- 404 \"Không tìm thấy tài khoản\", 400 \"Mã không hợp lệ\"\n- 401, 403 như mô tả của thư mục"
+          },
+          "response": [
+            {
+              "name": "200 Mở khóa tài khoản",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/users/{{userId}}/unlock",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users",
+                    "{{userId}}",
+                    "unlock"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã mở khóa tài khoản\",\n    \"data\": {\n        \"ma_nguoi_dung\": 32,\n        \"ho_ten\": \"Khách Kiểm Thử\",\n        \"email\": \"khach.kiemthu@example.com\",\n        \"so_dien_thoai\": null,\n        \"dia_chi\": null,\n        \"trang_thai_tai_khoan\": \"hoat_dong\",\n        \"ngay_tao\": \"2026-12-06T23:42:29\",\n        \"vai_tro\": \"khach_hang\"\n    }\n}"
+            },
+            {
+              "name": "Sau khi mở khóa: 200 token cũ dùng lại được (auth / get me)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}",
+                    "description": "Token cũ của khách, lấy trước khi bị khóa",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseURL}}/auth/me",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Thông tin tài khoản\",\n    \"data\": {\n        \"ma_nguoi_dung\": 32,\n        \"ho_ten\": \"Khách Kiểm Thử\",\n        \"email\": \"khach.kiemthu@example.com\",\n        \"so_dien_thoai\": null,\n        \"dia_chi\": null,\n        \"trang_thai_tai_khoan\": \"hoat_dong\",\n        \"ngay_tao\": \"2026-12-06T23:42:29.870Z\",\n        \"vai_tro\": \"khach_hang\"\n    }\n}"
+            },
+            {
+              "name": "404 Không tìm thấy tài khoản",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/users/999999/unlock",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users",
+                    "999999",
+                    "unlock"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Không tìm thấy tài khoản\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "check health",
       "request": {
         "method": "GET",
@@ -12130,6 +13176,10 @@
     },
     {
       "key": "reviewId",
+      "value": ""
+    },
+    {
+      "key": "userId",
       "value": ""
     }
   ]

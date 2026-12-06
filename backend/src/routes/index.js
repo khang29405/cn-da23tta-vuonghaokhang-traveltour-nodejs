@@ -12,6 +12,7 @@ import reviewRoutes from './review.routes.js';
 import adminReviewRoutes from './adminReview.routes.js';
 import favoriteRoutes from './favorite.routes.js';
 import adminStatisticsRoutes from './adminStatistics.routes.js';
+import adminUserRoutes from './adminUser.routes.js';
 
 // Gom tất cả route, gắn vào /api trong app.js
 const router = Router();
@@ -30,5 +31,7 @@ router.use('/admin', adminDepartureRoutes);
 router.use('/admin/tours', adminTourRoutes);
 router.use('/admin/reviews', adminReviewRoutes);
 router.use('/admin/statistics', adminStatisticsRoutes);
+// Đặt cuối vì router gắn ở /admin kiểm tra đăng nhập cho mọi request /admin đi qua nó, để sau thì đỡ đọc CSDL thêm một lần
+router.use('/admin', adminUserRoutes);
 
 export default router;
