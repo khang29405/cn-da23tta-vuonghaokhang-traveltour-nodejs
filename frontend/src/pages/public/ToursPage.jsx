@@ -228,10 +228,10 @@ const ToursPage = () => {
   const renderResults = () => {
     if (loadError) {
       return (
-        <div className="alert alert--error tours-page__error" role="alert">
+        <div className="alert alert--error alert--retry" role="alert">
           <FontAwesomeIcon icon={faCircleExclamation} />
           <span>Không tải được danh sách tour. {loadError}</span>
-          <div className="tours-page__error-actions">
+          <div className="alert__actions">
             {activeFilters.length > 0 && (
               <button type="button" className="btn btn--outline btn--sm" onClick={clearFilters}>
                 Xóa bộ lọc

@@ -177,15 +177,6 @@
   }
 }
 
-.my-bookings__error {
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.my-bookings__error .btn {
-  margin-left: auto;
-}
-
 .my-bookings__list {
   display: grid;
   gap: var(--space-4);

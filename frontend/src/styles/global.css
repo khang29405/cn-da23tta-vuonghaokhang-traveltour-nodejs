@@ -223,6 +223,26 @@ h4 {
   margin-top: 3px;
 }
 
+/* Khung lỗi có nút "Thử lại": nút dồn sang phải, màn hẹp thì xuống dòng */
+.alert--retry {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.alert--retry > span {
+  flex: 1 1 12rem;
+}
+
+.alert--retry > .btn {
+  margin-left: auto;
+}
+
+.alert__actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
 .alert--error {
   background: #fdeeee;
   border-color: #f3c4c4;

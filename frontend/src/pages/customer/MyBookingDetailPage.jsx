@@ -246,7 +246,7 @@ const MyBookingDetailPage = () => {
     return (
       <div className="container order-detail">
         <BackLink />
-        <div className="alert alert--error order-detail__error" role="alert">
+        <div className="alert alert--error alert--retry order-detail__error" role="alert">
           <FontAwesomeIcon icon={faCircleExclamation} />
           <span>Không tải được đơn đặt tour. {error}</span>
           <button type="button" className="btn btn--outline btn--sm" onClick={loadBooking}>

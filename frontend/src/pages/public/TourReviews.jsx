@@ -130,7 +130,7 @@ const TourReviews = ({ tourId, sectionId }) => {
       </div>
 
       {error && (
-        <div className="alert alert--error review-error" role="alert">
+        <div className="alert alert--error alert--retry" role="alert">
           <FontAwesomeIcon icon={faCircleExclamation} />
           <span>Không tải được đánh giá. {error}</span>
           <button type="button" className="btn btn--outline btn--sm" onClick={loadReviews}>

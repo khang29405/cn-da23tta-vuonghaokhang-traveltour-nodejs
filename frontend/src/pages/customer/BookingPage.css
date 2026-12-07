@@ -428,15 +428,6 @@
   font-size: var(--text-xl);
 }
 
-.booking-page__load-error {
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.booking-page__load-error .btn {
-  margin-left: auto;
-}
-
 .booking-page__skeleton-line {
   width: min(320px, 80%);
   height: 14px;

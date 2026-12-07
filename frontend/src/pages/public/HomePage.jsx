@@ -154,7 +154,7 @@ const HomePage = () => {
   const renderTours = () => {
     if (loadError) {
       return (
-        <div className="alert alert--error home-error" role="alert">
+        <div className="alert alert--error alert--retry home-error" role="alert">
           <FontAwesomeIcon icon={faCircleExclamation} />
           <span>Không tải được danh sách tour. {loadError}</span>
           <button type="button" className="btn btn--outline btn--sm" onClick={loadHome}>

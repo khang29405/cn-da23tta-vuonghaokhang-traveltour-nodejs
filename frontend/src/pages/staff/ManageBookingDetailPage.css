@@ -296,15 +296,6 @@
   color: var(--color-text-muted);
 }
 
-.manage-detail__error {
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.manage-detail__error .btn {
-  margin-left: auto;
-}
-
 .manage-pay {
   display: grid;
   gap: var(--space-4);

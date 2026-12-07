@@ -255,7 +255,7 @@ const BookingPage = () => {
   if (loadError) {
     return (
       <div className="container booking-page">
-        <div className="alert alert--error booking-page__load-error" role="alert">
+        <div className="alert alert--error alert--retry" role="alert">
           <FontAwesomeIcon icon={faCircleExclamation} />
           <span>Không tải được thông tin tour. {loadError}</span>
           <button type="button" className="btn btn--outline btn--sm" onClick={loadTour}>

@@ -9,11 +9,6 @@
   line-height: 1.25;
 }
 
-.profile-page__error {
-  align-items: center;
-  flex-wrap: wrap;
-}
-
 .profile-page__layout {
   display: grid;
   gap: var(--space-4);

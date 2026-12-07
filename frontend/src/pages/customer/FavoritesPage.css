@@ -278,11 +278,6 @@
   color: var(--color-text-muted);
 }
 
-.favorites-page__error {
-  flex-wrap: wrap;
-  align-items: center;
-}
-
 @media (min-width: 768px) {
   .favorite-item {
     grid-template-columns: 260px minmax(0, 1fr) auto;

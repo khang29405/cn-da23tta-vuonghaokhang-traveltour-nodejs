@@ -58,7 +58,7 @@ const FavoritesPage = () => {
   const renderContent = () => {
     if (loadError) {
       return (
-        <div className="alert alert--error favorites-page__error" role="alert">
+        <div className="alert alert--error alert--retry" role="alert">
           <FontAwesomeIcon icon={faCircleExclamation} />
           <span>Không tải được danh sách tour yêu thích. {loadError}</span>
           <button type="button" className="btn btn--outline btn--sm" onClick={loadFavorites}>

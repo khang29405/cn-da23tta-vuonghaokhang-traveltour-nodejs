@@ -332,7 +332,7 @@ const MyBookingsPage = () => {
         )}
 
         {error && (
-          <div className="alert alert--error my-bookings__error" role="alert">
+          <div className="alert alert--error alert--retry" role="alert">
             <FontAwesomeIcon icon={faCircleExclamation} />
             <span>Không tải được danh sách đơn. {error}</span>
             <button type="button" className="btn btn--outline btn--sm" onClick={loadBookings}>

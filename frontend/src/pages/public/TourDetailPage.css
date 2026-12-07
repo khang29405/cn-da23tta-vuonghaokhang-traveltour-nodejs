@@ -792,15 +792,6 @@ button.day-plan__head:hover .day-plan__title {
   padding-inline: var(--space-5);
 }
 
-.tour-detail__error {
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.tour-detail__error .btn {
-  margin-left: auto;
-}
-
 .tour-detail__not-found {
   max-width: 560px;
   padding-block: var(--space-12);

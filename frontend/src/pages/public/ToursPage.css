@@ -308,17 +308,6 @@
   margin-top: var(--space-2);
 }
 
-.tours-page__error {
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.tours-page__error-actions {
-  display: flex;
-  gap: var(--space-2);
-  margin-left: auto;
-}
-
 @media (min-width: 560px) {
   .tours-page__grid {
     grid-template-columns: repeat(2, 1fr);

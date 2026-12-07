@@ -156,15 +156,6 @@
   color: var(--color-text-muted);
 }
 
-.review-error {
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.review-error .btn {
-  margin-left: auto;
-}
-
 .review-summary__skeleton {
   height: 132px;
   border-radius: var(--radius);

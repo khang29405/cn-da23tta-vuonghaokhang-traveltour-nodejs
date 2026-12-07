@@ -7,6 +7,7 @@ import {
   faCircleCheck,
   faCircleExclamation,
   faImages,
+  faRotateRight,
 } from '@fortawesome/free-solid-svg-icons';
 import FormField from '../../../components/FormField/FormField.jsx';
 import ItineraryEditor from './ItineraryEditor.jsx';
@@ -302,13 +303,14 @@ const TourForm = ({ tourId }) => {
       <>
         {backLink}
         <h1 className="dashboard-page__title">{pageTitle}</h1>
-        <div className="alert alert--error tour-form__load-error" role="alert">
+        <div className="alert alert--error alert--retry tour-form__load-error" role="alert">
           <FontAwesomeIcon icon={faCircleExclamation} />
           <span>{loadError}</span>
+          <button type="button" className="btn btn--outline btn--sm" onClick={() => setReloadCount((count) => count + 1)}>
+            <FontAwesomeIcon icon={faRotateRight} />
+            Thử lại
+          </button>
         </div>
-        <button type="button" className="btn btn--outline btn--sm" onClick={() => setReloadCount((count) => count + 1)}>
-          Thử lại
-        </button>
       </>
     );
   }
