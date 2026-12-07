@@ -91,6 +91,9 @@ export const getMyBookings = async (customerId, query) => {
   return { ...toPaginatedData(bookings, pagination), filter: { status }, counts };
 };
 
+export const getMyNextBooking = async (customerId) =>
+  (await bookingModel.findNextBookingByCustomer(customerId)) ?? null;
+
 // Đơn của người khác trả 404 như đơn không tồn tại để không lộ mã đơn nào đang có
 export const getMyBookingDetail = async (customerId, id) => {
   const booking = await bookingModel.findCustomerBookingById(id, customerId);

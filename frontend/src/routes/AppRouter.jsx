@@ -15,6 +15,7 @@ import BookingSuccessPage from '../pages/customer/BookingSuccessPage.jsx';
 import MyBookingsPage from '../pages/customer/MyBookingsPage.jsx';
 import MyBookingDetailPage from '../pages/customer/MyBookingDetailPage.jsx';
 import FavoritesPage from '../pages/customer/FavoritesPage.jsx';
+import ProfilePage from '../pages/customer/ProfilePage.jsx';
 import ManageBookingsPage from '../pages/staff/ManageBookingsPage.jsx';
 import ReviewListPage from '../pages/admin/review/ReviewListPage.jsx';
 import StatisticsPage from '../pages/admin/statistics/StatisticsPage.jsx';
@@ -25,7 +26,7 @@ import DashboardPlaceholder from '../pages/admin/DashboardPlaceholder.jsx';
 import CategoryPage from '../pages/admin/category/CategoryPage.jsx';
 import TourListPage from '../pages/admin/tour/TourListPage.jsx';
 import TourFormPage from '../pages/admin/tour/TourFormPage.jsx';
-import { ROLES, ADMIN_PATH, STAFF_PATH } from '../config/roles.js';
+import { ROLES, ADMIN_PATH, STAFF_PATH, PROFILE_PATH } from '../config/roles.js';
 import { adminMenu, staffMenu } from '../config/dashboardMenus.js';
 
 // Mục menu chưa có trong bảng này thì hiện trang tạm
@@ -72,6 +73,13 @@ const AppRouter = () => (
         <Route path="don-cua-toi" element={<MyBookingsPage />} />
         <Route path="don-cua-toi/:bookingId" element={<MyBookingDetailPage />} />
         <Route path="tour-yeu-thich" element={<FavoritesPage />} />
+      </Route>
+    </Route>
+
+    {/* Hồ sơ dành cho mọi vai trò đã đăng nhập nên không giới hạn roles */}
+    <Route element={<ProtectedRoute />}>
+      <Route element={<Layout />}>
+        <Route path={PROFILE_PATH} element={<ProfilePage />} />
       </Route>
     </Route>
 

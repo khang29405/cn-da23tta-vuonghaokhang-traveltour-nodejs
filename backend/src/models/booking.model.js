@@ -120,6 +120,22 @@ export const countBookingsByStatus = async (customerId) => {
   return result.recordset;
 };
 
+// Chuyến đi gần nhất chưa tới ngày (kể cả hôm nay) của các đơn còn hiệu lực; không có thì trả undefined
+export const findNextBookingByCustomer = async (customerId) => {
+  const request = await createRequest();
+  const result = await request
+    .input('khachId', sql.Int, customerId)
+    .input('pending', sql.VarChar(20), BOOKING_STATUS.PENDING)
+    .input('confirmed', sql.VarChar(20), BOOKING_STATUS.CONFIRMED).query(`
+      ${BOOKING_SELECT}
+      ${BOOKING_FROM}
+      WHERE d.ma_khach_hang = @khachId AND d.trang_thai_don IN (@pending, @confirmed)
+        AND l.ngay_khoi_hanh >= CAST(GETDATE() AS DATE)
+      ORDER BY l.ngay_khoi_hanh, d.ma_don
+      OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY`);
+  return result.recordset[0];
+};
+
 export const findBookingsByCustomer = async (customerId, status, { offset, limit }) => {
   const request = await customerRequest(customerId, status);
   const result = await request
