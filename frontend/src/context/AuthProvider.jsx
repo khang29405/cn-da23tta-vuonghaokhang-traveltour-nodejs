@@ -19,6 +19,13 @@ export const AuthProvider = ({ children }) => {
     return nguoiDung;
   }, []);
 
+  // Sửa hồ sơ xong thì thay người dùng đang lưu, để tên trên navbar và form đặt tour (điền sẵn) dùng ngay thông tin mới
+  const updateUser = useCallback((nextUser) => {
+    const token = getToken();
+    if (token) saveAuth(token, nextUser);
+    setUser(nextUser);
+  }, []);
+
   useEffect(() => {
     setUnauthorizedHandler(() => setUser(null));
     return () => setUnauthorizedHandler(null);
@@ -41,7 +48,7 @@ export const AuthProvider = ({ children }) => {
       });
   }, [logout]);
 
-  const value = useMemo(() => ({ user, login, logout }), [user, login, logout]);
+  const value = useMemo(() => ({ user, login, logout, updateUser }), [user, login, logout, updateUser]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

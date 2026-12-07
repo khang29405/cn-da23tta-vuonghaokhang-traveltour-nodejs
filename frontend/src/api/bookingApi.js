@@ -7,6 +7,8 @@ const getData = async (request) => {
 
 export const createBooking = (payload) => getData(axiosClient.post('/bookings', payload));
 export const getMyBookings = (params = {}) => getData(axiosClient.get('/bookings/me', { params }));
+// Chuyến sắp đi gần nhất của khách (null nếu không có), dùng ở trang hồ sơ
+export const getMyNextBooking = () => getData(axiosClient.get('/bookings/me/next'));
 export const getMyBooking = (id) => getData(axiosClient.get(`/bookings/${id}`));
 export const cancelMyBooking = (id) => getData(axiosClient.put(`/bookings/${id}/cancel`));
 

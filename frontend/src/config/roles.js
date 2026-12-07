@@ -13,6 +13,8 @@ export const ROLE_LABELS = {
 
 export const ADMIN_PATH = '/admin';
 export const STAFF_PATH = '/nhan-vien';
+// Trang hồ sơ dùng chung cho mọi vai trò
+export const PROFILE_PATH = '/ho-so';
 
 const HOME_PATHS = {
   [ROLES.CUSTOMER]: '/',
