@@ -13,8 +13,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Ảnh tour tải lên được phục vụ tại /uploads/<ten-file>
-app.use('/uploads', express.static(UPLOAD_DIR));
+// Ảnh tour tải lên được phục vụ tại /uploads/<ten-file>. Tên file là UUID, không bao giờ ghi đè,
+// nên cho trình duyệt giữ ảnh 7 ngày để danh sách tour không phải tải lại ảnh mỗi lần mở
+app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d' }));
 
 app.use('/api', routes);
 
