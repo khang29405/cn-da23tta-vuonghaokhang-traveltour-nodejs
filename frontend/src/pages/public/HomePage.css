@@ -1,39 +1,7 @@
-.search-panel {
-  position: relative;
+/* Khung tìm kiếm trang chủ đè lên mép dưới banner */
+.search-panel--hero {
   z-index: 1;
   margin-top: calc(-1 * var(--hero-overlap));
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-panel);
-}
-
-.search-panel__fields {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
-}
-
-.search-panel__control {
-  position: relative;
-}
-
-.search-panel__icon {
-  position: absolute;
-  top: 50%;
-  left: var(--space-3);
-  transform: translateY(-50%);
-  color: var(--color-text-muted);
-  pointer-events: none;
-}
-
-.search-panel__control .input {
-  padding-left: 2.25rem;
-}
-
-/* Ô nhập, ô chọn, ô ngày và nút cao bằng nhau để các nhãn thẳng hàng */
-.search-panel__field .input,
-.search-panel__submit {
-  height: 44px;
 }
 
 .highlights {
@@ -195,22 +163,8 @@
 }
 
 .compact-search__control {
-  position: relative;
   flex: 1;
   max-width: 520px;
-}
-
-.compact-search__icon {
-  position: absolute;
-  top: 50%;
-  left: var(--space-3);
-  transform: translateY(-50%);
-  color: var(--color-text-muted);
-  pointer-events: none;
-}
-
-.compact-search__control .input {
-  padding-left: 2.25rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -220,16 +174,6 @@
 }
 
 @media (min-width: 768px) {
-  .search-panel__fields {
-    grid-template-columns: 1fr 1fr auto;
-    align-items: end;
-    padding: var(--space-5);
-  }
-
-  .search-panel__field--wide {
-    grid-column: 1 / -1;
-  }
-
   .highlights {
     grid-template-columns: repeat(4, 1fr);
     padding: var(--space-5) 0;
@@ -238,10 +182,6 @@
 }
 
 @media (min-width: 1024px) {
-  .search-panel__fields {
-    grid-template-columns: 2fr 1.3fr 1.1fr auto;
-  }
-
   /* Máy tính không vuốt được: nếu nhiều loại tour quá một hàng thì xuống dòng thay vì cuộn ngang ẩn */
   .type-tabs {
     flex-wrap: wrap;
@@ -250,9 +190,5 @@
 
   .type-tabs__tab {
     padding-inline: var(--space-2);
-  }
-
-  .search-panel__field--wide {
-    grid-column: auto;
   }
 }

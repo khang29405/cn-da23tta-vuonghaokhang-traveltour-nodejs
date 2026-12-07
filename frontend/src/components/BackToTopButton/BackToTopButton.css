@@ -1,0 +1,68 @@
+/* Ẩn bằng visibility để lúc chưa hiện cũng không Tab tới được */
+.back-to-top {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 16;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+  font-size: 1rem;
+  color: var(--color-text);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s,
+    bottom 0.2s ease,
+    border-color var(--transition),
+    color var(--transition);
+}
+
+.back-to-top--visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.back-to-top:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.back-to-top:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Chi tiết tour trên điện thoại, máy tính bảng có thanh Đặt tour dính đáy (cao 64px): nút nằm trên thanh */
+@media (max-width: 1023.98px) {
+  body.has-book-bar .back-to-top {
+    bottom: calc(64px + var(--space-3));
+  }
+}
+
+/* Điện thoại: thông báo tour yêu thích chiếm cả đáy màn hình nên tạm nâng nút lên trên thông báo */
+@media (max-width: 639.98px) {
+  body:has(.favorite-toast) .back-to-top {
+    bottom: calc(var(--space-3) + 72px + var(--space-2));
+  }
+
+  body.has-book-bar:has(.favorite-toast) .back-to-top {
+    bottom: calc(84px + 72px + var(--space-2));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top {
+    transition: none;
+  }
+}

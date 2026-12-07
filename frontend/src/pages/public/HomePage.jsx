@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -6,9 +6,6 @@ import {
   faCalendarCheck,
   faCircleXmark,
   faHeadset,
-  faLocationDot,
-  faPlaneDeparture,
-  faCalendarDays,
   faMagnifyingGlass,
   faChevronRight,
   faCircleExclamation,
@@ -17,13 +14,16 @@ import {
 import HeroSlider from '../../components/HeroSlider/HeroSlider.jsx';
 import TourRail from '../../components/TourRail/TourRail.jsx';
 import UpcomingDepartures, { UpcomingDeparturesSkeleton } from './UpcomingDepartures.jsx';
+import DestinationSearchField from '../../components/SearchFields/DestinationSearchField.jsx';
+import TourSearchPanel from '../../components/SearchFields/TourSearchPanel.jsx';
+import FeaturedDestinations from './FeaturedDestinations.jsx';
 import heroSlides from '../../config/heroSlides.js';
 import { getTourTypeStyle, tourTypeCssVars } from '../../config/tourTypeStyles.js';
 import { getHomeTours } from '../../api/publicTourApi.js';
-import { getDeparturePoints } from '../../api/categoryApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
 import { useReveal } from '../../hooks/useReveal.js';
-import { toDateInputValue } from '../../utils/format.js';
+import { normalizeSearchText } from '../../utils/text.js';
+import BackToTopButton from '../../components/BackToTopButton/BackToTopButton.jsx';
 import './HomePage.css';
 
 const highlights = [
@@ -35,11 +35,25 @@ const highlights = [
 
 // Chiều cao navbar dính trên cùng; thanh tìm kiếm thu gọn hiện ngay dưới nó
 const NAVBAR_HEIGHT = 60;
+const SCROLL_GAP = 12;
 
-// Tham số query trùng với bộ lọc của trang /tour
-const buildSearchQuery = ({ keyword, departurePoint, departureFrom }) => {
+// Đưa ô vừa bấm lên sát dưới navbar để bảng gợi ý / lịch mở ra bên dưới nằm gọn trong màn hình,
+// khách không phải tự cuộn. Ô đã ở đúng chỗ (hoặc trang không cuộn thêm được) thì để yên
+const scrollFieldToTop = (element) => {
+  const field = element?.closest('.search-panel__field') ?? element;
+  if (!field) return;
+  const top = window.scrollY + field.getBoundingClientRect().top - NAVBAR_HEIGHT - SCROLL_GAP;
+  if (Math.abs(top - window.scrollY) < 4) return;
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+};
+
+// Tham số query trùng với bộ lọc của trang /tour. Chọn điểm đến từ gợi ý thì lọc theo mã điểm đến
+// (ra mọi tour tới đó), còn tự gõ thì tìm theo tên tour
+const buildSearchQuery = ({ keyword, destination, departurePoint, departureFrom }) => {
   const params = new URLSearchParams();
-  if (keyword.trim()) params.set('keyword', keyword.trim());
+  if (destination) params.set('destination', destination);
+  else if (keyword.trim()) params.set('keyword', keyword.trim());
   if (departurePoint) params.set('departurePoint', departurePoint);
   if (departureFrom) params.set('departureFrom', departureFrom);
   const query = params.toString();
@@ -93,8 +107,7 @@ const TourTypeTabs = ({ groups, activeId, onSelect }) => (
 
 const HomePage = () => {
   const navigate = useNavigate();
-  const [search, setSearch] = useState({ keyword: '', departurePoint: '', departureFrom: '' });
-  const [departurePoints, setDeparturePoints] = useState([]);
+  const [search, setSearch] = useState({ keyword: '', destination: '', departurePoint: '', departureFrom: '' });
   const [home, setHome] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -120,13 +133,6 @@ const HomePage = () => {
     loadHome();
   }, [loadHome]);
 
-  // Tải lỗi thì ô chọn chỉ còn "Tất cả điểm khởi hành", vẫn tìm được theo từ khóa
-  useEffect(() => {
-    getDeparturePoints()
-      .then(setDeparturePoints)
-      .catch(() => {});
-  }, []);
-
   // Khung tìm kiếm đã cuộn lên khuất dưới navbar thì hiện thanh tìm kiếm thu gọn
   useEffect(() => {
     const panel = searchPanelRef.current;
@@ -139,12 +145,26 @@ const HomePage = () => {
     return () => observer.disconnect();
   }, []);
 
-  const changeSearch = ({ target: { name, value } }) => setSearch((current) => ({ ...current, [name]: value }));
+  const changeSearch = (changes) => setSearch((current) => ({ ...current, ...changes }));
+
+  // Thanh thu gọn không có ô ngày nên chọn điểm đến là tìm luôn, giữ điểm khởi hành và ngày đã chọn ở khung lớn
+  const searchDestination = (destination) =>
+    navigate(buildSearchQuery({ ...search, keyword: destination.ten_diem_den, destination: destination.ma_diem_den }));
 
   const handleSearch = (event) => {
-    event.preventDefault();
+    event?.preventDefault();
     navigate(buildSearchQuery(search));
   };
+
+  // Tải lỗi thì ô tìm kiếm vẫn dùng được: không gợi ý điểm đến, ô khởi hành chỉ còn "Tất cả"
+  const destinations = useMemo(() => {
+    if (!home) return loadError ? [] : null;
+    return home.diem_den.map((destination) => ({
+      ...destination,
+      searchText: normalizeSearchText(`${destination.ten_diem_den} ${destination.tinh_thanh}`),
+    }));
+  }, [home, loadError]);
+  const departurePoints = home?.diem_khoi_hanh ?? [];
 
   const typeGroups = home?.theo_loai_tour ?? [];
   const activeGroup = typeGroups.find((group) => group.ma_loai_tour === activeTypeId) ?? typeGroups[0];
@@ -192,6 +212,12 @@ const HomePage = () => {
           </HomeSection>
         )}
 
+        {destinations.length > 0 && (
+          <HomeSection title="Điểm đến nổi bật" subtitle="Những nơi được khách đặt tour nhiều nhất" moreLink="/tour">
+            <FeaturedDestinations destinations={destinations} />
+          </HomeSection>
+        )}
+
         {activeGroup && (
           <HomeSection title="Khám phá theo loại tour" moreLink={`/tour?tourType=${activeGroup.ma_loai_tour}`}>
             <TourTypeTabs groups={typeGroups} activeId={activeGroup.ma_loai_tour} onSelect={setActiveTypeId} />
@@ -222,18 +248,18 @@ const HomePage = () => {
         aria-hidden={!showCompactSearch}
       >
         <form className="container compact-search__form" onSubmit={handleSearch}>
-          <div className="compact-search__control">
-            <FontAwesomeIcon icon={faMagnifyingGlass} className="compact-search__icon" />
-            <input
-              name="keyword"
-              className="input"
-              placeholder="Bạn muốn đi đâu?"
-              aria-label="Bạn muốn đi đâu?"
-              value={search.keyword}
-              onChange={changeSearch}
-              tabIndex={showCompactSearch ? 0 : -1}
-            />
-          </div>
+          <DestinationSearchField
+            className="compact-search__control"
+            icon={faMagnifyingGlass}
+            placeholder="Bạn muốn đi đâu?"
+            ariaLabel="Bạn muốn đi đâu?"
+            value={search.keyword}
+            destinations={destinations}
+            onChange={(keyword) => changeSearch({ keyword, destination: '' })}
+            onSelectDestination={searchDestination}
+            onSearch={handleSearch}
+            tabIndex={showCompactSearch ? 0 : -1}
+          />
           <button type="submit" className="btn btn--accent" tabIndex={showCompactSearch ? 0 : -1}>
             Tìm tour
           </button>
@@ -241,72 +267,16 @@ const HomePage = () => {
       </div>
 
       <div className="container">
-        <form className="search-panel" onSubmit={handleSearch} ref={searchPanelRef}>
-          <div className="search-panel__fields">
-            <div className="search-panel__field search-panel__field--wide">
-              <label htmlFor="search-keyword" className="form-label">
-                Bạn muốn đi đâu?
-              </label>
-              <div className="search-panel__control">
-                <FontAwesomeIcon icon={faLocationDot} className="search-panel__icon" />
-                <input
-                  id="search-keyword"
-                  name="keyword"
-                  className="input"
-                  placeholder="Phú Quốc, Đà Lạt, Sa Pa..."
-                  value={search.keyword}
-                  onChange={changeSearch}
-                />
-              </div>
-            </div>
-
-            <div className="search-panel__field">
-              <label htmlFor="search-departure" className="form-label">
-                Khởi hành từ
-              </label>
-              <div className="search-panel__control">
-                <FontAwesomeIcon icon={faPlaneDeparture} className="search-panel__icon" />
-                <select
-                  id="search-departure"
-                  name="departurePoint"
-                  className="input"
-                  value={search.departurePoint}
-                  onChange={changeSearch}
-                >
-                  <option value="">Tất cả điểm khởi hành</option>
-                  {departurePoints.map((point) => (
-                    <option key={point.ma_diem_khoi_hanh} value={point.ma_diem_khoi_hanh}>
-                      {point.ten_diem_khoi_hanh}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="search-panel__field">
-              <label htmlFor="search-date" className="form-label">
-                Ngày khởi hành
-              </label>
-              <div className="search-panel__control">
-                <FontAwesomeIcon icon={faCalendarDays} className="search-panel__icon" />
-                <input
-                  id="search-date"
-                  name="departureFrom"
-                  type="date"
-                  className="input"
-                  min={toDateInputValue(new Date())}
-                  value={search.departureFrom}
-                  onChange={changeSearch}
-                />
-              </div>
-            </div>
-
-            <button type="submit" className="btn btn--accent search-panel__submit">
-              <FontAwesomeIcon icon={faMagnifyingGlass} />
-              Tìm tour
-            </button>
-          </div>
-        </form>
+        <TourSearchPanel
+          className="search-panel--hero"
+          formRef={searchPanelRef}
+          value={search}
+          destinations={destinations}
+          departurePoints={departurePoints}
+          onChange={changeSearch}
+          onSubmit={handleSearch}
+          onActivate={scrollFieldToTop}
+        />
 
         <ul className="highlights">
           {highlights.map(({ title, text, icon }) => (
@@ -322,6 +292,7 @@ const HomePage = () => {
 
         {renderTours()}
       </div>
+      <BackToTopButton />
     </>
   );
 };

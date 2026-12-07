@@ -2,16 +2,10 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronDown, faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { formatTourCode } from '../../../utils/format.js';
+import { normalizeSearchText } from '../../../utils/text.js';
 import './TourPicker.css';
 
-// Bỏ dấu và chữ hoa để gõ "da lat" vẫn ra "Đà Lạt"
-const normalize = (text) =>
-  text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/đ/gi, 'd')
-    .toLowerCase()
-    .trim();
+const normalize = (text) => normalizeSearchText(text).trim();
 
 // Khớp theo tên tour hoặc mã: "T0009", "t9", "9" đều ra tour mã 9
 const matches = (tour, query) => {

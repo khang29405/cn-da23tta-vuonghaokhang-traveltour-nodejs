@@ -15,7 +15,7 @@ export const formatDate = (value) => dateFormatter.format(new Date(value));
 
 // Ngày không kèm giờ (YYYY-MM-DD) phải tách từng phần: new Date('2027-01-15') hiểu là 0 giờ UTC,
 // ở múi giờ âm sẽ lùi sang ngày hôm trước
-const parseDateOnly = (dateString) => {
+export const parseDateOnly = (dateString) => {
   const [year, month, day] = dateString.split('-').map(Number);
   return new Date(year, month - 1, day);
 };
