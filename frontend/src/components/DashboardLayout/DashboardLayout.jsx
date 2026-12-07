@@ -1,9 +1,10 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowUpRightFromSquare, faCircleUser, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
+import { faArrowUpRightFromSquare, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import Logo from '../Logo/Logo.jsx';
+import UserAvatar from '../UserAvatar/UserAvatar.jsx';
 import { useAuth } from '../../context/authContext.js';
-import { ROLE_LABELS } from '../../config/roles.js';
+import { ROLE_LABELS, PROFILE_PATH } from '../../config/roles.js';
 import './DashboardLayout.css';
 
 const linkClassName = ({ isActive }) => `dashboard__link${isActive ? ' dashboard__link--active' : ''}`;
@@ -24,13 +25,13 @@ const DashboardLayout = ({ title, basePath, menu }) => {
             <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
             <span className="dashboard__hide-mobile">Xem trang web</span>
           </Link>
-          <span className="dashboard__user">
-            <FontAwesomeIcon icon={faCircleUser} className="dashboard__user-icon" />
+          <Link to={PROFILE_PATH} className="dashboard__user" title="Hồ sơ cá nhân" aria-label={`Hồ sơ cá nhân của ${user.ho_ten}`}>
+            <UserAvatar user={user} />
             <span className="dashboard__hide-mobile">
               {user.ho_ten}
               <small className="dashboard__user-role">{ROLE_LABELS[user.vai_tro]}</small>
             </span>
-          </span>
+          </Link>
           {/* Không tự chuyển trang: ProtectedRoute thấy đã đăng xuất sẽ đưa về trang đăng nhập */}
           <button type="button" className="btn btn--outline btn--sm" onClick={logout} aria-label="Đăng xuất">
             <FontAwesomeIcon icon={faRightFromBracket} />

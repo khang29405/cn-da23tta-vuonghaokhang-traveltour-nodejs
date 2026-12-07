@@ -39,12 +39,6 @@
   gap: var(--space-3);
 }
 
-.account-side__avatar {
-  flex-shrink: 0;
-  font-size: 2.5rem;
-  color: var(--color-primary);
-}
-
 .account-side__who {
   min-width: 0;
 }

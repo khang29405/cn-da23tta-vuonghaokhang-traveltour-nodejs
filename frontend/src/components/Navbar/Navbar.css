@@ -114,11 +114,6 @@
   background: var(--color-bg);
 }
 
-.account-menu__avatar {
-  font-size: 1.375rem;
-  color: var(--color-primary);
-}
-
 .account-menu__avatar-wrap {
   position: relative;
   display: inline-flex;

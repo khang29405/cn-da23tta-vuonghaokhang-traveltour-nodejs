@@ -2,20 +2,21 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faCircleUser,
   faChevronDown,
   faGaugeHigh,
   faClipboardList,
   faHeart,
+  faIdCard,
   faReceipt,
   faRightFromBracket,
 } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../context/authContext.js';
-import { ROLES, ROLE_LABELS, ADMIN_PATH, STAFF_PATH } from '../../config/roles.js';
+import UserAvatar from '../UserAvatar/UserAvatar.jsx';
+import { ROLES, ROLE_LABELS, ADMIN_PATH, STAFF_PATH, PROFILE_PATH } from '../../config/roles.js';
 import { MY_BOOKINGS_PATH, FAVORITES_PATH } from '../../config/booking.js';
 import { usePendingReviews } from '../../hooks/usePendingReviews.js';
 
-// Mục riêng theo vai trò; mục hồ sơ của khách hàng thêm ở Bước 36
+// Mục riêng theo vai trò; mục Hồ sơ dùng chung nên đặt riêng ở dưới, vai trò nào cũng có
 const roleLinks = {
   [ROLES.CUSTOMER]: [
     { to: MY_BOOKINGS_PATH, label: 'Đơn của tôi', icon: faReceipt },
@@ -69,7 +70,7 @@ const AccountMenu = ({ user }) => {
         aria-label={`Tài khoản: ${user.ho_ten}${reviewCount ? `, ${reviewCount} chuyến đi chờ đánh giá` : ''}`}
       >
         <span className="account-menu__avatar-wrap">
-          <FontAwesomeIcon icon={faCircleUser} className="account-menu__avatar" />
+          <UserAvatar user={user} />
           {reviewCount > 0 && (
             <span className="account-menu__dot" aria-hidden="true">
               {reviewCount}
@@ -97,6 +98,11 @@ const AccountMenu = ({ user }) => {
               )}
             </Link>
           ))}
+
+          <Link to={PROFILE_PATH} className="account-menu__item" onClick={() => setIsOpen(false)}>
+            <FontAwesomeIcon icon={faIdCard} />
+            Hồ sơ cá nhân
+          </Link>
 
           <button type="button" className="account-menu__item account-menu__item--logout" onClick={handleLogout}>
             <FontAwesomeIcon icon={faRightFromBracket} />

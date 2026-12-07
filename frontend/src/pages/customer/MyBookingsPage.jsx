@@ -4,7 +4,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCalendarDays,
   faChevronRight,
-  faCircleUser,
   faCircleCheck,
   faCircleExclamation,
   faPen,
@@ -15,6 +14,7 @@ import {
   faUserGroup,
 } from '@fortawesome/free-solid-svg-icons';
 import TourImage from '../../components/TourImage/TourImage.jsx';
+import UserAvatar from '../../components/UserAvatar/UserAvatar.jsx';
 import Pagination from '../../components/Pagination/Pagination.jsx';
 import StatusBadge from '../../components/StatusBadge/StatusBadge.jsx';
 import StarRating from '../../components/StarRating/StarRating.jsx';
@@ -271,7 +271,7 @@ const MyBookingsPage = () => {
       <div className="my-bookings__side">
         <aside className="account-side" aria-label="Tài khoản">
           <div className="account-side__user">
-            <FontAwesomeIcon icon={faCircleUser} className="account-side__avatar" />
+            <UserAvatar user={user} size="md" />
             <div className="account-side__who">
               <p className="account-side__name">{user.ho_ten}</p>
               <p className="account-side__email">{user.email}</p>

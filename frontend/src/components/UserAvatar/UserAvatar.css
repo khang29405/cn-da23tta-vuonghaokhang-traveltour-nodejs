@@ -1,0 +1,28 @@
+.user-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  user-select: none;
+}
+
+.user-avatar--sm {
+  width: 28px;
+  height: 28px;
+  font-size: 0.8125rem;
+}
+
+.user-avatar--lg {
+  width: 64px;
+  height: 64px;
+  font-size: 1.625rem;
+}
+
+.user-avatar--md {
+  width: 40px;
+  height: 40px;
+  font-size: 1.125rem;
+}
