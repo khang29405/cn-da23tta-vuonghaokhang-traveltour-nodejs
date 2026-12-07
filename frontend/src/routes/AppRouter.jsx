@@ -18,6 +18,8 @@ import FavoritesPage from '../pages/customer/FavoritesPage.jsx';
 import ManageBookingsPage from '../pages/staff/ManageBookingsPage.jsx';
 import ReviewListPage from '../pages/admin/review/ReviewListPage.jsx';
 import StatisticsPage from '../pages/admin/statistics/StatisticsPage.jsx';
+import CustomerListPage from '../pages/admin/user/CustomerListPage.jsx';
+import StaffListPage from '../pages/admin/user/StaffListPage.jsx';
 import ManageBookingDetailPage from '../pages/staff/ManageBookingDetailPage.jsx';
 import DashboardPlaceholder from '../pages/admin/DashboardPlaceholder.jsx';
 import CategoryPage from '../pages/admin/category/CategoryPage.jsx';
@@ -33,6 +35,8 @@ const adminPages = {
   'danh-muc': CategoryPage,
   'don-dat-tour': ManageBookingsPage,
   'danh-gia': ReviewListPage,
+  'khach-hang': CustomerListPage,
+  'nhan-vien': StaffListPage,
 };
 
 const staffPages = {

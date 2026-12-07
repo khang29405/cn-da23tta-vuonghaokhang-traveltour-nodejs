@@ -11,6 +11,7 @@ const ConfirmDialog = ({
   isProcessing = false,
   onConfirm,
   onCancel,
+  children,
 }) => (
   <Modal
     open={open}
@@ -35,6 +36,8 @@ const ConfirmDialog = ({
     }
   >
     <p className="confirm-dialog__message">{message}</p>
+    {/* Nội dung thêm dưới lời nhắc, ví dụ khung cảnh báo khi khóa khách còn đơn đang giữ chỗ */}
+    {children}
   </Modal>
 );
 
