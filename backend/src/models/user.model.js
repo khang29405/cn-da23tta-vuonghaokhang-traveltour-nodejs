@@ -52,6 +52,41 @@ export const createUser = async ({ hoTen, email, matKhauBam, soDienThoai, diaChi
   return result.recordset[0].ma_nguoi_dung;
 };
 
+/* ---------- Hồ sơ cá nhân ---------- */
+
+// Chỉ ba cột này được sửa; email và vai trò không có trong câu UPDATE nên client gửi lên cũng không đổi được
+export const updateProfile = async (userId, { hoTen, soDienThoai, diaChi }) => {
+  const pool = await getPool();
+  await pool
+    .request()
+    .input('maNguoiDung', sql.Int, userId)
+    .input('hoTen', sql.NVarChar(100), hoTen)
+    .input('soDienThoai', sql.VarChar(15), soDienThoai)
+    .input('diaChi', sql.NVarChar(255), diaChi)
+    .query(`
+      UPDATE NGUOI_DUNG
+      SET ho_ten = @hoTen, so_dien_thoai = @soDienThoai, dia_chi = @diaChi
+      WHERE ma_nguoi_dung = @maNguoiDung`);
+};
+
+export const findPasswordHashById = async (userId) => {
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input('maNguoiDung', sql.Int, userId)
+    .query('SELECT mat_khau FROM NGUOI_DUNG WHERE ma_nguoi_dung = @maNguoiDung');
+  return result.recordset[0]?.mat_khau ?? null;
+};
+
+export const updatePassword = async (userId, matKhauBam) => {
+  const pool = await getPool();
+  await pool
+    .request()
+    .input('maNguoiDung', sql.Int, userId)
+    .input('matKhau', sql.VarChar(255), matKhauBam)
+    .query('UPDATE NGUOI_DUNG SET mat_khau = @matKhau WHERE ma_nguoi_dung = @maNguoiDung');
+};
+
 /* ---------- Quản trị: khách hàng, nhân viên ---------- */
 
 // ngay_tao đổi sang chuỗi giờ Việt Nam như các danh sách quản trị khác, tránh bị hiểu là giờ UTC rồi lệch 7 tiếng

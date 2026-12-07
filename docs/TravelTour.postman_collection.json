@@ -7809,6 +7809,732 @@
       ]
     },
     {
+      "name": "profile",
+      "description": "Hồ sơ cá nhân của người đang đăng nhập.\n\n**Quyền:** mọi vai trò đã đăng nhập (khách hàng, nhân viên, quản trị viên). Mã người dùng lấy từ token nên mỗi người chỉ xem, sửa được hồ sơ của mình. Thiếu token → 401 \"Bạn chưa đăng nhập\".\n\nGửi `auth / login` trước để có `{{token}}`. Các example dùng một tài khoản khách thử (đã xóa sau khi chụp).",
+      "item": [
+        {
+          "name": "get profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/profile",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "profile"
+              ]
+            },
+            "description": "Xem hồ sơ.\n\n**Thành công:** 200 \"Thông tin hồ sơ\", `data` là tài khoản của chính người gửi: `ma_nguoi_dung, ho_ten, email, so_dien_thoai, dia_chi, trang_thai_tai_khoan, ngay_tao, vai_tro` (không có mật khẩu).\n\n**Lỗi chính:** 401 \"Bạn chưa đăng nhập\"."
+          },
+          "response": [
+            {
+              "name": "200 Hồ sơ khách hàng",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/profile",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "profile"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Thông tin hồ sơ\",\n    \"data\": {\n        \"ma_nguoi_dung\": 38,\n        \"ho_ten\": \"Khách Hồ Sơ\",\n        \"email\": \"khach.hoso@example.com\",\n        \"so_dien_thoai\": \"0900000002\",\n        \"dia_chi\": null,\n        \"trang_thai_tai_khoan\": \"hoat_dong\",\n        \"ngay_tao\": \"2026-12-07T08:31:25.964Z\",\n        \"vai_tro\": \"khach_hang\"\n    }\n}"
+            },
+            {
+              "name": "200 Hồ sơ nhân viên",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{staffToken}}",
+                    "description": "Token của tài khoản nhân viên",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseURL}}/profile",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "profile"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Thông tin hồ sơ\",\n    \"data\": {\n        \"ma_nguoi_dung\": 2,\n        \"ho_ten\": \"Lê Thị Ngọc Hân\",\n        \"email\": \"nhanvien@traveltour.vn\",\n        \"so_dien_thoai\": \"0901000002\",\n        \"dia_chi\": \"Phường Trà Vinh, Tỉnh Vĩnh Long\",\n        \"trang_thai_tai_khoan\": \"hoat_dong\",\n        \"ngay_tao\": \"2026-11-26T21:32:58.756Z\",\n        \"vai_tro\": \"nhan_vien\"\n    }\n}"
+            },
+            {
+              "name": "401 Chưa đăng nhập",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/profile",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "profile"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn chưa đăng nhập\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "update profile",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Khách Hồ Sơ Đã Sửa\",\n  \"so_dien_thoai\": \"0911222333\",\n  \"dia_chi\": \"126 Nguyễn Thiện Thành, Trà Vinh\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/profile",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "profile"
+              ]
+            },
+            "description": "Sửa họ tên, số điện thoại, địa chỉ.\n\n**Body:** `ho_ten` (tối đa 100 ký tự, không được rỗng), `so_dien_thoai` (10 chữ số bắt đầu bằng 0), `dia_chi` (tối đa 255 ký tự). Trường **không gửi thì giữ nguyên**, gửi chuỗi rỗng thì xóa (riêng `ho_ten` không xóa được). `email`, `vai_tro` gửi lên **bị bỏ qua**: email dùng để đăng nhập nên không đổi được, vai trò chỉ quản trị viên cấp.\n\n**Thành công:** 200 \"Đã cập nhật hồ sơ\", `data` là tài khoản của chính người gửi: `ma_nguoi_dung, ho_ten, email, so_dien_thoai, dia_chi, trang_thai_tai_khoan, ngay_tao, vai_tro` (không có mật khẩu).\n\n**Lỗi chính:**\n- 400 \"Vui lòng nhập họ tên\", \"Họ tên tối đa 100 ký tự\"\n- 400 \"Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0\"\n- 400 \"Địa chỉ tối đa 255 ký tự\"\n- 401 \"Bạn chưa đăng nhập\""
+          },
+          "response": [
+            {
+              "name": "200 Sửa họ tên, số điện thoại, địa chỉ",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"Khách Hồ Sơ Đã Sửa\",\n  \"so_dien_thoai\": \"0911222333\",\n  \"dia_chi\": \"126 Nguyễn Thiện Thành, Trà Vinh\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/profile",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "profile"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã cập nhật hồ sơ\",\n    \"data\": {\n        \"ma_nguoi_dung\": 38,\n        \"ho_ten\": \"Khách Hồ Sơ Đã Sửa\",\n        \"email\": \"khach.hoso@example.com\",\n        \"so_dien_thoai\": \"0911222333\",\n        \"dia_chi\": \"126 Nguyễn Thiện Thành, Trà Vinh\",\n        \"trang_thai_tai_khoan\": \"hoat_dong\",\n        \"ngay_tao\": \"2026-12-07T08:31:25.964Z\",\n        \"vai_tro\": \"khach_hang\"\n    }\n}"
+            },
+            {
+              "name": "200 Gửi kèm email, vai_tro (bị bỏ qua)",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"Khách Hồ Sơ Đã Sửa\",\n  \"email\": \"doi.email@example.com\",\n  \"vai_tro\": \"quan_tri\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/profile",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "profile"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã cập nhật hồ sơ\",\n    \"data\": {\n        \"ma_nguoi_dung\": 38,\n        \"ho_ten\": \"Khách Hồ Sơ Đã Sửa\",\n        \"email\": \"khach.hoso@example.com\",\n        \"so_dien_thoai\": \"0911222333\",\n        \"dia_chi\": \"126 Nguyễn Thiện Thành, Trà Vinh\",\n        \"trang_thai_tai_khoan\": \"hoat_dong\",\n        \"ngay_tao\": \"2026-12-07T08:31:25.964Z\",\n        \"vai_tro\": \"khach_hang\"\n    }\n}"
+            },
+            {
+              "name": "200 Chỉ gửi ho_ten (các trường khác giữ nguyên)",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"Khách Hồ Sơ\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/profile",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "profile"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã cập nhật hồ sơ\",\n    \"data\": {\n        \"ma_nguoi_dung\": 38,\n        \"ho_ten\": \"Khách Hồ Sơ\",\n        \"email\": \"khach.hoso@example.com\",\n        \"so_dien_thoai\": \"0911222333\",\n        \"dia_chi\": \"126 Nguyễn Thiện Thành, Trà Vinh\",\n        \"trang_thai_tai_khoan\": \"hoat_dong\",\n        \"ngay_tao\": \"2026-12-07T08:31:25.964Z\",\n        \"vai_tro\": \"khach_hang\"\n    }\n}"
+            },
+            {
+              "name": "200 Gửi chuỗi rỗng để xóa số điện thoại, địa chỉ",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"so_dien_thoai\": \"\",\n  \"dia_chi\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/profile",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "profile"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã cập nhật hồ sơ\",\n    \"data\": {\n        \"ma_nguoi_dung\": 38,\n        \"ho_ten\": \"Khách Hồ Sơ\",\n        \"email\": \"khach.hoso@example.com\",\n        \"so_dien_thoai\": null,\n        \"dia_chi\": null,\n        \"trang_thai_tai_khoan\": \"hoat_dong\",\n        \"ngay_tao\": \"2026-12-07T08:31:25.964Z\",\n        \"vai_tro\": \"khach_hang\"\n    }\n}"
+            },
+            {
+              "name": "400 Họ tên rỗng",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"   \"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/profile",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "profile"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Vui lòng nhập họ tên\"\n}"
+            },
+            {
+              "name": "400 Số điện thoại sai",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"so_dien_thoai\": \"12345\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/profile",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "profile"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0\"\n}"
+            },
+            {
+              "name": "400 Địa chỉ quá dài",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"dia_chi\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/profile",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "profile"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Địa chỉ tối đa 255 ký tự\"\n}"
+            },
+            {
+              "name": "401 Chưa đăng nhập",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"A\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/profile",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "profile"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn chưa đăng nhập\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "change password",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mat_khau_cu\": \"KiemThu123\",\n  \"mat_khau_moi\": \"MoiDoi456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/profile/password",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "profile",
+                "password"
+              ]
+            },
+            "description": "Đổi mật khẩu, phải nhập đúng mật khẩu hiện tại. Đổi xong, lần đăng nhập sau phải dùng mật khẩu mới (mật khẩu cũ → 401 ở `auth / login`).\n\n**Body:** `mat_khau_cu` (bắt buộc), `mat_khau_moi` (bắt buộc, 8–72 ký tự, có cả chữ cái và chữ số, khác mật khẩu hiện tại). Ô \"nhập lại mật khẩu\" chỉ kiểm tra ở giao diện, không gửi lên.\n\n**Thành công:** 200 \"Đã đổi mật khẩu\", `data` = `null`.\n\n**Lỗi chính:**\n- 400 \"Mật khẩu hiện tại không đúng\" (trả 400, không phải 401, để giao diện không tự đăng xuất người dùng)\n- 400 \"Vui lòng nhập mật khẩu hiện tại\"\n- 400 \"Mật khẩu mới phải có ít nhất 8 ký tự\", \"Mật khẩu mới phải có cả chữ cái và chữ số\"\n- 400 \"Mật khẩu mới phải khác mật khẩu hiện tại\"\n- 401 \"Bạn chưa đăng nhập\""
+          },
+          "response": [
+            {
+              "name": "200 Đổi mật khẩu",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mat_khau_cu\": \"KiemThu123\",\n  \"mat_khau_moi\": \"MoiDoi456\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/profile/password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "profile",
+                    "password"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã đổi mật khẩu\",\n    \"data\": null\n}"
+            },
+            {
+              "name": "Sau khi đổi: 401 đăng nhập bằng mật khẩu cũ (auth / login)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"khach.hoso@example.com\",\n  \"mat_khau\": \"KiemThu123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/auth/login",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Email hoặc mật khẩu không đúng\"\n}"
+            },
+            {
+              "name": "400 Sai mật khẩu hiện tại",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mat_khau_cu\": \"SaiMatKhau1\",\n  \"mat_khau_moi\": \"MoiDoi456\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/profile/password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "profile",
+                    "password"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Mật khẩu hiện tại không đúng\"\n}"
+            },
+            {
+              "name": "400 Thiếu mật khẩu hiện tại",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mat_khau_moi\": \"MoiDoi456\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/profile/password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "profile",
+                    "password"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Vui lòng nhập mật khẩu hiện tại\"\n}"
+            },
+            {
+              "name": "400 Mật khẩu mới quá ngắn",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mat_khau_cu\": \"KiemThu123\",\n  \"mat_khau_moi\": \"abc\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/profile/password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "profile",
+                    "password"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Mật khẩu mới phải có ít nhất 8 ký tự\"\n}"
+            },
+            {
+              "name": "400 Mật khẩu mới không có chữ số",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mat_khau_cu\": \"KiemThu123\",\n  \"mat_khau_moi\": \"khongcoso\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/profile/password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "profile",
+                    "password"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Mật khẩu mới phải có cả chữ cái và chữ số\"\n}"
+            },
+            {
+              "name": "400 Mật khẩu mới trùng mật khẩu hiện tại",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mat_khau_cu\": \"KiemThu123\",\n  \"mat_khau_moi\": \"KiemThu123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/profile/password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "profile",
+                    "password"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Mật khẩu mới phải khác mật khẩu hiện tại\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "admin/tours",
       "item": [
         {
