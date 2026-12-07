@@ -7,6 +7,9 @@ import { findUserByEmail, findUserById, createUser } from '../models/user.model.
 
 // Giống giá trị trong scripts/hash-password.js
 const SALT_ROUNDS = 10;
+
+// Dùng chung cho tạo tài khoản và đổi mật khẩu (hồ sơ cá nhân)
+export const hashPassword = (password) => bcrypt.hash(password, SALT_ROUNDS);
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Số điện thoại Việt Nam: 10 chữ số, bắt đầu bằng 0
 const PHONE_PATTERN = /^0\d{9}$/;
@@ -48,7 +51,7 @@ export const createAccount = async (body, vaiTro) => {
     throw new AppError('Email đã được sử dụng', 409);
   }
 
-  const matKhauBam = await bcrypt.hash(matKhau, SALT_ROUNDS);
+  const matKhauBam = await hashPassword(matKhau);
 
   try {
     return await createUser({ hoTen, email, matKhauBam, soDienThoai, diaChi, vaiTro });

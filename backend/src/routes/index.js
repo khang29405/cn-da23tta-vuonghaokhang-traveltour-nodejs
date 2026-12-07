@@ -13,6 +13,7 @@ import adminReviewRoutes from './adminReview.routes.js';
 import favoriteRoutes from './favorite.routes.js';
 import adminStatisticsRoutes from './adminStatistics.routes.js';
 import adminUserRoutes from './adminUser.routes.js';
+import profileRoutes from './profile.routes.js';
 
 // Gom tất cả route, gắn vào /api trong app.js
 const router = Router();
@@ -25,6 +26,7 @@ router.use('/categories', categoryRoutes);
 router.use('/tours', tourRoutes);
 router.use('/bookings', bookingRoutes);
 router.use('/favorites', favoriteRoutes);
+router.use('/profile', profileRoutes);
 router.use('/manage/bookings', manageBookingRoutes);
 router.use('/admin', adminCategoryRoutes);
 router.use('/admin', adminDepartureRoutes);
