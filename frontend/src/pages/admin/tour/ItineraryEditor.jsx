@@ -2,7 +2,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCircleExclamation, faPlus, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import FormField from '../../../components/FormField/FormField.jsx';
 
-export const dayFieldError = (errors, day, field) => errors[`${day.key}.${field}`];
+const dayFieldError = (errors, day, field) => errors[`${day.key}.${field}`];
 
 const ItineraryEditor = ({ days, maxDays, errors, listError, onChangeDay, onAddDay, onRemoveDay }) => {
   const canAdd = maxDays > 0 && days.length < maxDays;

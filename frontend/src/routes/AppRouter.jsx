@@ -22,14 +22,13 @@ import StatisticsPage from '../pages/admin/statistics/StatisticsPage.jsx';
 import CustomerListPage from '../pages/admin/user/CustomerListPage.jsx';
 import StaffListPage from '../pages/admin/user/StaffListPage.jsx';
 import ManageBookingDetailPage from '../pages/staff/ManageBookingDetailPage.jsx';
-import DashboardPlaceholder from '../pages/admin/DashboardPlaceholder.jsx';
 import CategoryPage from '../pages/admin/category/CategoryPage.jsx';
 import TourListPage from '../pages/admin/tour/TourListPage.jsx';
 import TourFormPage from '../pages/admin/tour/TourFormPage.jsx';
 import { ROLES, ADMIN_PATH, STAFF_PATH, PROFILE_PATH } from '../config/roles.js';
 import { adminMenu, staffMenu } from '../config/dashboardMenus.js';
 
-// Mục menu chưa có trong bảng này thì hiện trang tạm
+// Thêm mục vào dashboardMenus.js thì phải khai báo trang của mục đó ở đây
 const adminPages = {
   '': StatisticsPage,
   tour: TourListPage,
@@ -44,11 +43,10 @@ const staffPages = {
   'don-dat-tour': ManageBookingsPage,
 };
 
-const renderMenuRoutes = (menu, pages = {}) =>
-  menu.map(({ path, label }) => {
+const renderMenuRoutes = (menu, pages) =>
+  menu.map(({ path }) => {
     const Page = pages[path];
-    const element = Page ? <Page /> : <DashboardPlaceholder title={label} />;
-    return path ? <Route key={path} path={path} element={element} /> : <Route key="index" index element={element} />;
+    return path ? <Route key={path} path={path} element={<Page />} /> : <Route key="index" index element={<Page />} />;
   });
 
 const AppRouter = () => (
