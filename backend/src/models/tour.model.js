@@ -1,6 +1,7 @@
 import { sql, getPool } from '../config/db.js';
 import { BOOKABLE_DEPARTURE, bindBookableInputs } from './departure.model.js';
 import { TOUR_RATING_APPLY } from './review.model.js';
+import { BOOKING_STATUS } from '../utils/constants.js';
 
 // Bảng TOUR, LICH_TRINH (và đọc ANH_TOUR, LICH_KHOI_HANH khi cần).
 // Hàm ghi nhận `transaction` từ service để nhiều câu lệnh cùng thành công hoặc cùng hủy;
@@ -228,6 +229,48 @@ export const findTourCardsByType = async (today, limitPerType) => {
     ) x
     WHERE x.thu_tu <= @limit
     ORDER BY x.ma_loai_tour, x.thu_tu`);
+  return result.recordset;
+};
+
+// Điểm đến có tour đang hiện, kèm số tour, giá thấp nhất và số lượt đặt (đơn chưa hủy) của các tour đó.
+// Nhiều lượt đặt đứng trước; ảnh lấy từ tour được đặt nhiều nhất tới đó mà có ảnh
+export const findDestinationSummaries = async () => {
+  const request = await createRequest();
+  const result = await request.input('cancelled', sql.VarChar(20), BOOKING_STATUS.CANCELLED).query(`
+    WITH tour_dat AS (
+      SELECT t.ma_tour, t.ma_diem_den, t.gia, dat.so_luot_dat
+      FROM TOUR t
+      OUTER APPLY (
+        SELECT COUNT(*) AS so_luot_dat
+        FROM DON_DAT_TOUR d
+        JOIN LICH_KHOI_HANH l ON l.ma_lich_khoi_hanh = d.ma_lich_khoi_hanh
+        WHERE l.ma_tour = t.ma_tour AND d.trang_thai_don <> @cancelled
+      ) dat
+      WHERE t.trang_thai_hien_thi = 1
+    )
+    SELECT dd.ma_diem_den, dd.ten_diem_den, dd.tinh_thanh,
+      COUNT(*) AS so_tour, MIN(td.gia) AS gia_thap_nhat, SUM(td.so_luot_dat) AS so_luot_dat,
+      (SELECT TOP 1 a.duong_dan_anh
+       FROM tour_dat x JOIN ANH_TOUR a ON a.ma_tour = x.ma_tour
+       WHERE x.ma_diem_den = dd.ma_diem_den
+       ORDER BY x.so_luot_dat DESC, x.ma_tour, a.la_anh_dai_dien DESC, a.thu_tu_hien_thi, a.ma_anh) AS anh_dai_dien
+    FROM tour_dat td
+    JOIN DIEM_DEN dd ON dd.ma_diem_den = td.ma_diem_den
+    GROUP BY dd.ma_diem_den, dd.ten_diem_den, dd.tinh_thanh
+    ORDER BY so_luot_dat DESC, so_tour DESC, dd.ten_diem_den`);
+  return result.recordset;
+};
+
+// Điểm khởi hành có tour đang hiện kèm số tour, nhiều tour đứng trước; điểm chưa có tour thì bỏ vì chọn vào sẽ ra trang rỗng
+export const findDeparturePointSummaries = async () => {
+  const request = await createRequest();
+  const result = await request.query(`
+    SELECT dkh.ma_diem_khoi_hanh, dkh.ten_diem_khoi_hanh, COUNT(*) AS so_tour
+    FROM TOUR t
+    JOIN DIEM_KHOI_HANH dkh ON dkh.ma_diem_khoi_hanh = t.ma_diem_khoi_hanh
+    WHERE t.trang_thai_hien_thi = 1
+    GROUP BY dkh.ma_diem_khoi_hanh, dkh.ten_diem_khoi_hanh
+    ORDER BY so_tour DESC, dkh.ten_diem_khoi_hanh`);
   return result.recordset;
 };
 

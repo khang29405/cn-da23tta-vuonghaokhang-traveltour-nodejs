@@ -38,19 +38,24 @@ const groupByTourType = (rows) => {
   return groups;
 };
 
-// Dữ liệu các dải tour ở trang chủ trong một lần gọi, mỗi nhóm tối đa 8 tour
+// Dữ liệu trang chủ trong một lần gọi: các dải tour (mỗi nhóm tối đa 8 tour) và số liệu cho khu điểm đến, ô tìm kiếm.
+// Số liệu đếm trong SQL nên vẫn đúng khi số tour vượt quá một trang danh sách
 export const getHomeTours = async (user) => {
   const today = getToday();
-  const [sapKhoiHanh, tourMoi, theoLoai, favoriteIds] = await Promise.all([
+  const [sapKhoiHanh, tourMoi, theoLoai, diemDen, diemKhoiHanh, favoriteIds] = await Promise.all([
     tourModel.findUpcomingTourCards(today, HOME_GROUP_LIMIT),
     tourModel.findNewestTourCards(today, HOME_GROUP_LIMIT),
     tourModel.findTourCardsByType(today, HOME_GROUP_LIMIT),
+    tourModel.findDestinationSummaries(),
+    tourModel.findDeparturePointSummaries(),
     loadFavoriteIds(user),
   ]);
   return {
     sap_khoi_hanh: markFavorites(sapKhoiHanh, favoriteIds),
     tour_moi: markFavorites(tourMoi, favoriteIds),
     theo_loai_tour: groupByTourType(markFavorites(theoLoai, favoriteIds)),
+    diem_den: diemDen,
+    diem_khoi_hanh: diemKhoiHanh,
   };
 };
 
