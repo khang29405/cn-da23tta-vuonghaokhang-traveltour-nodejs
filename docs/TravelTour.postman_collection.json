@@ -4419,6 +4419,153 @@
           ]
         },
         {
+          "name": "get my next booking",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/bookings/me/next",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "bookings",
+                "me",
+                "next"
+              ]
+            },
+            "description": "Chuyến đi sắp tới gần nhất của khách đang đăng nhập (dùng cho khung \"Chuyến đi sắp tới\" ở trang hồ sơ).\n\nLấy một đơn `cho_xac_nhan` hoặc `da_xac_nhan` có `ngay_khoi_hanh` từ hôm nay trở đi, ngày khởi hành sớm nhất đứng trước. Đơn đã hủy, đã hoàn tất hoặc đã qua ngày đi không tính.\n\n**Thành công:** 200 \"Chuyến đi sắp tới gần nhất\", `data` là một đơn cùng các trường như mỗi đơn của `get my bookings` (không có `ma_danh_gia`, `so_sao_danh_gia`). Không có chuyến nào sắp tới thì `data` = `null`.\n\n**Lỗi chính:** 401, 403 như mô tả của thư mục."
+          },
+          "response": [
+            {
+              "name": "200 Có chuyến sắp tới",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/bookings/me/next",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "me",
+                    "next"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Chuyến đi sắp tới gần nhất\",\n    \"data\": {\n        \"ma_don\": 4,\n        \"ngay_dat\": \"2026-11-26T22:11:31\",\n        \"so_luong_khach\": 1,\n        \"don_gia\": 5490000,\n        \"tong_tien\": 5490000,\n        \"trang_thai_don\": \"cho_xac_nhan\",\n        \"ma_lich_khoi_hanh\": 8,\n        \"ngay_khoi_hanh\": \"2026-12-07\",\n        \"ma_tour\": 3,\n        \"ten_tour\": \"Nha Trang 4 ngày 3 đêm: vịnh Nha Trang và tắm bùn khoáng\",\n        \"so_ngay\": 4,\n        \"so_dem\": 3,\n        \"anh_dai_dien\": \"/uploads/tour-demo-nha-trang-1.jpg\",\n        \"trang_thai_thanh_toan\": \"chua_thanh_toan\"\n    }\n}"
+            },
+            {
+              "name": "200 Chưa có chuyến nào sắp tới (data = null)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/bookings/me/next",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "me",
+                    "next"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Chuyến đi sắp tới gần nhất\",\n    \"data\": null\n}"
+            },
+            {
+              "name": "401 Chưa đăng nhập",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/bookings/me/next",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "me",
+                    "next"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn chưa đăng nhập\"\n}"
+            },
+            {
+              "name": "403 Nhân viên gọi",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{staffToken}}",
+                    "description": "Token của tài khoản nhân viên",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseURL}}/bookings/me/next",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "me",
+                    "next"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn không có quyền thực hiện thao tác này\"\n}"
+            }
+          ]
+        },
+        {
           "name": "get a booking",
           "request": {
             "method": "GET",
