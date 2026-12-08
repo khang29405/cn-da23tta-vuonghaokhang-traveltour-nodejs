@@ -16,6 +16,7 @@ import bookingPolicy from '../../config/bookingPolicy.js';
 import siteInfo from '../../config/siteInfo.js';
 import { MY_BOOKINGS_PATH } from '../../config/booking.js';
 import { formatPrice } from '../../utils/format.js';
+import BackToTopButton from '../../components/BackToTopButton/BackToTopButton.jsx';
 import './PolicyPage.css';
 
 const { depositPercent, depositDays, fullPaymentDaysBefore, lateBookingPaymentDays, refundWorkingDays, cancellationFees } =
@@ -230,6 +231,7 @@ const PolicyPage = () => (
         </section>
       </div>
     </div>
+    <BackToTopButton />
   </div>
 );
 

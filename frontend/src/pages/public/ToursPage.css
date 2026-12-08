@@ -2,54 +2,11 @@
   padding-block: var(--space-3) var(--space-4);
 }
 
-.tours-page__header {
-  display: grid;
-  gap: var(--space-2);
+/* Cùng khung tìm kiếm với trang chủ, nhưng nằm trên nền trang nên dùng viền thay cho bóng đổ */
+.tours-page .tours-page__search {
   margin-block: var(--space-2) var(--space-4);
-}
-
-.tours-page__title {
-  font-size: var(--text-lg);
-}
-
-/* Một ô tìm kiếm liền khối: icon, ô nhập, nút Tìm tour nằm bên trong cùng một khung */
-.tours-search {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 40px;
-  padding: 0 3px 0 var(--space-3);
-  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  transition: border-color var(--transition), box-shadow var(--transition);
-}
-
-.tours-search:focus-within {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-soft);
-}
-
-.tours-search__icon {
-  flex-shrink: 0;
-  color: var(--color-text-muted);
-}
-
-.tours-search__input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  border: 0;
-  background: none;
-  outline: none;
-}
-
-.tours-search__submit {
-  flex-shrink: 0;
-  min-height: 32px;
-  height: 32px;
-  padding-inline: var(--space-4);
-  font-size: var(--text-sm);
+  box-shadow: none;
 }
 
 .tours-page__layout {
@@ -156,22 +113,47 @@
   min-width: 0;
 }
 
-/* Điện thoại: 2 cột (Bộ lọc, Mức giá / Phương tiện, Sắp xếp); từ 560px trở lên: một hàng, sắp xếp sát phải */
+.tours-results__head {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+/* Tiêu đề và số tour chung một dòng, hết chỗ thì số tour xuống dòng */
+.tours-results__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  min-width: 0;
+}
+
+.tours-results__title {
+  font-size: var(--text-lg);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.tours-results__summary {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Điện thoại: 2 cột (Bộ lọc, Sắp xếp); từ 560px trở lên: một hàng bên phải tiêu đề */
 .tours-toolbar {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
-  margin-bottom: var(--space-2);
 }
 
-.tours-toolbar__control {
+.tours-page__control {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
   width: 100%;
   min-width: 0;
-  height: 32px;
+  height: 36px;
   padding: 0 var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
@@ -182,33 +164,43 @@
   transition: border-color var(--transition), background var(--transition);
 }
 
-.tours-toolbar__control:hover,
-.tours-toolbar__control:focus-visible {
+.tours-page__control:hover,
+.tours-page__control:focus-visible,
+.tours-page__control[aria-expanded='true'] {
   border-color: var(--color-primary);
   outline: none;
 }
 
-.tours-toolbar__control--active {
-  border-color: var(--color-primary);
-  background: var(--color-primary-soft);
-  font-weight: 600;
-  color: var(--color-primary-dark);
-}
-
-.tours-toolbar__sort {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+.tours-sort {
   min-width: 0;
 }
 
-.tours-toolbar__sort-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+.tours-sort .tours-page__control {
+  padding-inline: var(--space-2);
+}
+
+/* Điện thoại chỉ đủ chỗ cho tên cách sắp xếp; icon và chữ "Sắp xếp:" hiện từ 560px */
+.tours-sort__icon,
+.tours-sort__prefix {
+  display: none;
+  color: var(--color-text-muted);
+}
+
+.tours-sort__icon {
+  margin-right: var(--space-2);
+}
+
+.tours-sort strong {
+  font-weight: 600;
+}
+
+/* Nút sắp xếp nằm sát phải nên bảng mở về phía trái, rộng theo chữ dài nhất */
+.tours-sort .select-field__panel {
+  left: auto;
+  right: 0;
+  min-width: 100%;
+  width: max-content;
+  font-size: var(--text-sm);
 }
 
 .active-filters {
@@ -315,43 +307,35 @@
 }
 
 @media (min-width: 560px) {
-  .tours-toolbar {
+  .tours-results__head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
   }
 
-  .tours-toolbar__control {
-    width: auto;
+  .tours-results__heading {
+    flex: 1 1 16rem;
   }
 
-  .tours-toolbar__sort {
-    margin-left: auto;
-  }
-
-  .tours-toolbar__sort-label {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip: auto;
-    font-size: var(--text-sm);
-    color: var(--color-text-muted);
-  }
-}
-
-/* Tiêu đề bên trái, ô tìm kiếm giãn hết phần còn lại */
-@media (min-width: 768px) {
-  .tours-page__header {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--space-8);
+  .tours-toolbar {
+    display: flex;
     align-items: center;
   }
+
+  .tours-page__control,
+  .tours-sort .tours-page__control {
+    width: auto;
+    padding-inline: var(--space-3);
+  }
+
+  .tours-sort__icon,
+  .tours-sort__prefix {
+    display: inline;
+  }
 }
 
-/* Phần đầu trang dùng cùng cột với phần dưới để ô tìm kiếm thẳng mép với cột kết quả */
 @media (min-width: 1024px) {
-  .tours-page__header,
   .tours-page__layout {
     grid-template-columns: 232px minmax(0, 1fr);
     gap: var(--space-5);

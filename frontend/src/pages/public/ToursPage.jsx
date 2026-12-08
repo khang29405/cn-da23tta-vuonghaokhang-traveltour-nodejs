@@ -1,23 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCircleExclamation,
   faRotateRight,
   faChevronRight,
-  faMagnifyingGlass,
   faSliders,
   faXmark,
   faMapLocationDot,
+  faArrowDownWideShort,
 } from '@fortawesome/free-solid-svg-icons';
 import TourCard, { TourCardSkeleton } from '../../components/TourCard/TourCard.jsx';
 import Pagination from '../../components/Pagination/Pagination.jsx';
 import TourSearchFilters from './TourSearchFilters.jsx';
-import { PRICE_RANGES } from './priceRanges.js';
+import TourSearchPanel from '../../components/SearchFields/TourSearchPanel.jsx';
+import SelectMenu from '../../components/SearchFields/SelectMenu.jsx';
+import { getPriceLabel } from './priceRanges.js';
 import { getTours } from '../../api/publicTourApi.js';
 import { getTourTypes, getDestinations, getDeparturePoints, getTransports } from '../../api/categoryApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
-import { formatDateOnly, formatNumber } from '../../utils/format.js';
+import { normalizeSearchText } from '../../utils/text.js';
+import { formatDateOnly, formatWeekdayShort } from '../../utils/format.js';
+import BackToTopButton from '../../components/BackToTopButton/BackToTopButton.jsx';
 import './ToursPage.css';
 
 const PAGE_SIZE = 12;
@@ -33,6 +37,9 @@ const FILTER_KEYS = [
   'maxPrice',
   'departureFrom',
 ];
+
+// Bộ lọc ở cột lọc; các khóa còn lại (từ khóa, điểm đến, điểm khởi hành, ngày) thuộc khung tìm kiếm
+const SIDEBAR_KEYS = ['tourType', 'transport', 'minPrice', 'maxPrice'];
 
 const SORT_OPTIONS = [
   { value: '', label: 'Khởi hành gần nhất' },
@@ -58,46 +65,19 @@ const toApiParams = (search) => {
   return params;
 };
 
-const formatMillion =(value) => `${formatNumber(Number(value) / 1_000_000)} triệu`;
-
-// Giá trị của ô chọn giá: "minPrice-maxPrice", đầu nào để trống thì không giới hạn đầu đó
-const toPriceValue = ({ minPrice, maxPrice }) => (minPrice || maxPrice ? `${minPrice}-${maxPrice}` : '');
-
-const getPriceLabel = ({ minPrice, maxPrice }) => {
-  const preset = PRICE_RANGES.find((range) => range.minPrice === minPrice && range.maxPrice === maxPrice);
-  if (preset) return preset.label;
-  if (minPrice && maxPrice) return `${formatMillion(minPrice)} – ${formatMillion(maxPrice)}`;
-  return minPrice ? `Từ ${formatMillion(minPrice)}` : `Đến ${formatMillion(maxPrice)}`;
-};
+const isDateValue = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 const findName = (list, idKey, nameKey, value) =>
   list?.find((item) => String(item[idKey]) === value)?.[nameKey] ?? `Mã ${value}`;
 
-// Nhãn các bộ lọc đang chọn; mỗi nhãn kèm các khóa URL cần xóa khi bấm bỏ
+// Nhãn các bộ lọc đang chọn ở cột lọc; mỗi nhãn kèm các khóa URL cần xóa khi bấm bỏ.
+// Điều kiện của khung tìm kiếm không có nhãn vì đã hiện ngay trong các ô của khung
 const buildActiveFilters = (filters, categories) => {
   const active = [];
-  if (filters.keyword) active.push({ keys: ['keyword'], label: `“${filters.keyword}”` });
   if (filters.tourType) {
     active.push({
       keys: ['tourType'],
       label: findName(categories?.tourTypes, 'ma_loai_tour', 'ten_loai_tour', filters.tourType),
-    });
-  }
-  if (filters.departureFrom) {
-    // Ngày sai định dạng thì formatDateOnly ra "Invalid Date"; vẫn hiện nguyên chữ để người dùng bấm bỏ
-    const date = /^\d{4}-\d{2}-\d{2}$/.test(filters.departureFrom)
-      ? formatDateOnly(filters.departureFrom)
-      : filters.departureFrom;
-    active.push({ keys: ['departureFrom'], label: `Đi từ ${date}` });
-  }
-  if (filters.departurePoint) {
-    const name = findName(categories?.departurePoints, 'ma_diem_khoi_hanh', 'ten_diem_khoi_hanh', filters.departurePoint);
-    active.push({ keys: ['departurePoint'], label: `Khởi hành từ ${name}` });
-  }
-  if (filters.destination) {
-    active.push({
-      keys: ['destination'],
-      label: findName(categories?.destinations, 'ma_diem_den', 'ten_diem_den', filters.destination),
     });
   }
   if (filters.minPrice || filters.maxPrice) {
@@ -112,6 +92,40 @@ const buildActiveFilters = (filters, categories) => {
   return active;
 };
 
+// Tiêu đề kết quả nói lại đúng điều kiện của khung tìm kiếm, để biết danh sách bên dưới đang là tour gì
+const buildHeading = (filters, categories) => {
+  if (filters.destination) {
+    const name = categories?.destinations.find((item) => String(item.ma_diem_den) === filters.destination)?.ten_diem_den;
+    return name ? `Tour đi ${name}` : 'Tour du lịch';
+  }
+  return filters.keyword ? `Tour khớp “${filters.keyword}”` : 'Tất cả tour';
+};
+
+// Tải lỗi thì bỏ phần số tour (đã có khung báo lỗi bên dưới), chỉ giữ điều kiện đang tìm
+const buildSummary = (filters, categories, data, loadError) => {
+  const parts = [];
+  if (data) parts.push(`Tìm thấy ${data.pagination.total} tour`);
+  else if (!loadError) parts.push('Đang tìm tour…');
+  if (filters.departurePoint && categories) {
+    parts.push(
+      `khởi hành từ ${findName(categories.departurePoints, 'ma_diem_khoi_hanh', 'ten_diem_khoi_hanh', filters.departurePoint)}`,
+    );
+  }
+  if (isDateValue(filters.departureFrom)) {
+    parts.push(`đi từ ${formatWeekdayShort(filters.departureFrom)}, ${formatDateOnly(filters.departureFrom)}`);
+  }
+  const summary = parts.join(' · ');
+  return summary.charAt(0).toUpperCase() + summary.slice(1);
+};
+
+const renderSortValue = (option) => (
+  <>
+    <FontAwesomeIcon icon={faArrowDownWideShort} className="tours-sort__icon" />
+    <span className="tours-sort__prefix">Sắp xếp: </span>
+    <strong>{option.label}</strong>
+  </>
+);
+
 const ToursPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const sort = searchParams.get('sort') ?? '';
@@ -119,8 +133,9 @@ const ToursPage = () => {
   // Là chuỗi nên danh sách chỉ tải lại khi URL thật sự đổi
   const search = searchParams.toString();
 
-  const [keywordInput, setKeywordInput] = useState(filters.keyword);
-  const [syncedKeyword, setSyncedKeyword] = useState(filters.keyword);
+  // Chữ trong ô "Bạn muốn đi đâu?" và điểm đến đi kèm; chữ tự gõ chỉ áp dụng khi bấm Tìm tour
+  const [textSearch, setTextSearch] = useState({ keyword: '', destination: '' });
+  const [syncedText, setSyncedText] = useState(null);
   const [categories, setCategories] = useState(null);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [data, setData] = useState(null);
@@ -129,13 +144,16 @@ const ToursPage = () => {
   const latestRequest = useRef(0);
 
   const activeFilters = buildActiveFilters(filters, categories);
-  // Nút "Bộ lọc" (màn hình nhỏ) chỉ đếm các bộ lọc nằm trong cột bộ lọc
-  const sidebarFilterCount = ['tourType', 'departurePoint', 'destination', 'departureFrom'].filter((key) => filters[key]).length;
+  const hasConditions = FILTER_KEYS.some((key) => filters[key]);
 
-  // Từ khóa trên URL đổi (bấm bỏ nhãn, Xóa bộ lọc, nút Back, link ở footer) thì ô tìm kiếm hiện theo URL
-  if (syncedKeyword !== filters.keyword) {
-    setSyncedKeyword(filters.keyword);
-    setKeywordInput(filters.keyword);
+  // URL đổi (Xóa bộ lọc, nút Back, link ở footer) thì ô tìm hiện theo URL: lọc theo điểm đến thì hiện tên nơi đó
+  const textKey = `${filters.keyword}|${filters.destination}|${categories ? 'loaded' : ''}`;
+  if (syncedText !== textKey) {
+    setSyncedText(textKey);
+    const destinationName = filters.destination
+      ? categories?.destinations.find((item) => String(item.ma_diem_den) === filters.destination)?.ten_diem_den
+      : null;
+    setTextSearch({ keyword: destinationName ?? filters.keyword, destination: filters.destination });
   }
 
   useEffect(() => {
@@ -153,6 +171,15 @@ const ToursPage = () => {
       )
       .catch(() => setCategories({ tourTypes: [], destinations: [], departurePoints: [], transports: [] }));
   }, []);
+
+  const searchDestinations = useMemo(
+    () =>
+      categories?.destinations.map((destination) => ({
+        ...destination,
+        searchText: normalizeSearchText(`${destination.ten_diem_den} ${destination.tinh_thanh}`),
+      })) ?? null,
+    [categories],
+  );
 
   const goToPage = useCallback(
     (nextPage, options) =>
@@ -178,16 +205,9 @@ const ToursPage = () => {
     [setSearchParams],
   );
 
-  // Khoảng giá trên URL không trùng mốc nào (ví dụ link chia sẻ) thì thêm một lựa chọn ghi đúng khoảng đó
-  const priceValue = toPriceValue(filters);
-  const isCustomPrice = priceValue !== '' && !PRICE_RANGES.some((range) => toPriceValue(range) === priceValue);
-
-  const changePrice = (value) => {
-    const [minPrice = '', maxPrice = ''] = value.split('-');
-    changeParams({ minPrice, maxPrice });
-  };
-
-  const clearFilters = () => changeParams(Object.fromEntries(FILTER_KEYS.map((key) => [key, ''])));
+  const clearKeys = (keys) => changeParams(Object.fromEntries(keys.map((key) => [key, ''])));
+  const clearFilters = () => clearKeys(SIDEBAR_KEYS);
+  const clearAll = () => clearKeys(FILTER_KEYS);
 
   const loadTours = useCallback(async () => {
     // Đổi bộ lọc, chuyển trang liên tục: chỉ nhận kết quả của lần gọi mới nhất
@@ -212,10 +232,22 @@ const ToursPage = () => {
     loadTours();
   }, [loadTours]);
 
-  const handleSearch = (event) => {
-    event.preventDefault();
-    changeParams({ keyword: keywordInput.trim() });
+  // Chọn điểm khởi hành, ngày hay điểm đến trong gợi ý thì lọc luôn vì kết quả nằm ngay bên dưới;
+  // chữ tự gõ chờ bấm Tìm tour. Chọn điểm đến thì lọc theo mã điểm đến (ra mọi tour tới đó) thay cho tìm theo tên
+  const changeSearch = (changes) => {
+    if ('keyword' in changes) setTextSearch({ keyword: changes.keyword, destination: changes.destination ?? '' });
+    const applied = {};
+    if ('departurePoint' in changes) applied.departurePoint = changes.departurePoint;
+    if ('departureFrom' in changes) applied.departureFrom = changes.departureFrom;
+    if (changes.destination) Object.assign(applied, { destination: changes.destination, keyword: '' });
+    if (Object.keys(applied).length > 0) changeParams(applied);
   };
+
+  const submitSearch = () =>
+    changeParams({
+      destination: textSearch.destination,
+      keyword: textSearch.destination ? '' : textSearch.keyword.trim(),
+    });
 
   const changePage = (nextPage) => {
     goToPage(nextPage);
@@ -232,8 +264,8 @@ const ToursPage = () => {
           <FontAwesomeIcon icon={faCircleExclamation} />
           <span>Không tải được danh sách tour. {loadError}</span>
           <div className="alert__actions">
-            {activeFilters.length > 0 && (
-              <button type="button" className="btn btn--outline btn--sm" onClick={clearFilters}>
+            {hasConditions && (
+              <button type="button" className="btn btn--outline btn--sm" onClick={clearAll}>
                 Xóa bộ lọc
               </button>
             )}
@@ -259,11 +291,11 @@ const ToursPage = () => {
     }
 
     if (tours.length === 0) {
-      return activeFilters.length > 0 ? (
+      return hasConditions ? (
         <div className="tours-page__empty">
           <FontAwesomeIcon icon={faMapLocationDot} className="tours-page__empty-icon" />
           <p className="tours-page__empty-title">Không tìm thấy tour phù hợp</p>
-          <button type="button" className="btn btn--outline btn--sm" onClick={clearFilters}>
+          <button type="button" className="btn btn--outline btn--sm" onClick={clearAll}>
             <FontAwesomeIcon icon={faXmark} />
             Xóa bộ lọc
           </button>
@@ -308,24 +340,16 @@ const ToursPage = () => {
         <span aria-current="page">Tour du lịch</span>
       </nav>
 
-      <header className="tours-page__header">
-        <h1 className="tours-page__title">Tour du lịch trong nước</h1>
-        <form className="tours-search" role="search" onSubmit={handleSearch}>
-          <FontAwesomeIcon icon={faMagnifyingGlass} className="tours-search__icon" />
-          <input
-            type="search"
-            className="tours-search__input"
-            value={keywordInput}
-            onChange={(event) => setKeywordInput(event.target.value)}
-            placeholder="Phú Quốc, Đà Lạt, Sa Pa..."
-            aria-label="Tìm theo tên tour"
-            maxLength={100}
-          />
-          <button type="submit" className="btn btn--accent tours-search__submit">
-            Tìm tour
-          </button>
-        </form>
-      </header>
+      <TourSearchPanel
+        compact
+        className="tours-page__search"
+        value={{ ...textSearch, departurePoint: filters.departurePoint, departureFrom: filters.departureFrom }}
+        destinations={searchDestinations}
+        departurePoints={categories?.departurePoints ?? []}
+        onChange={changeSearch}
+        onSubmit={submitSearch}
+        openDateAfterDestination={false}
+      />
 
       <div className="tours-page__layout">
         <aside
@@ -361,59 +385,36 @@ const ToursPage = () => {
         </aside>
 
         <section className="tours-page__results" aria-label="Kết quả tìm kiếm">
-          {/* Lọc nhanh bên trái, sắp xếp bên phải; nút Bộ lọc chỉ hiện khi cột bộ lọc bị ẩn (màn hình nhỏ) */}
-          <div className="tours-toolbar">
-            <button
-              type="button"
-              className="tours-toolbar__control tours-toolbar__filter-toggle"
-              aria-expanded={isFilterOpen}
-              aria-controls="tour-filters"
-              onClick={() => setIsFilterOpen((open) => !open)}
-            >
-              <FontAwesomeIcon icon={faSliders} />
-              Bộ lọc{sidebarFilterCount > 0 && ` (${sidebarFilterCount})`}
-            </button>
-            <select
-              className={`tours-toolbar__control${priceValue ? ' tours-toolbar__control--active' : ''}`}
-              value={priceValue}
-              onChange={(event) => changePrice(event.target.value)}
-              aria-label="Mức giá"
-            >
-              <option value="">Mọi mức giá</option>
-              {PRICE_RANGES.map((range) => (
-                <option key={range.label} value={toPriceValue(range)}>
-                  {range.label}
-                </option>
-              ))}
-              {isCustomPrice && <option value={priceValue}>{getPriceLabel(filters)}</option>}
-            </select>
-            <select
-              className={`tours-toolbar__control${filters.transport ? ' tours-toolbar__control--active' : ''}`}
-              value={filters.transport}
-              onChange={(event) => changeParams({ transport: event.target.value })}
-              aria-label="Phương tiện"
-            >
-              <option value="">Mọi phương tiện</option>
-              {categories?.transports.map((transport) => (
-                <option key={transport.ma_phuong_tien} value={transport.ma_phuong_tien}>
-                  {transport.ten_phuong_tien}
-                </option>
-              ))}
-            </select>
-            <label className="tours-toolbar__sort">
-              <span className="tours-toolbar__sort-label">Sắp xếp:</span>
-              <select
-                className="tours-toolbar__control"
-                value={sort}
-                onChange={(event) => changeParams({ sort: event.target.value })}
+          <div className="tours-results__head">
+            <div className="tours-results__heading">
+              <h1 className="tours-results__title">{buildHeading(filters, categories)}</h1>
+              <p className="tours-results__summary" aria-live="polite">
+                {buildSummary(filters, categories, data, loadError)}
+              </p>
+            </div>
+            {/* Nút Bộ lọc chỉ hiện khi cột lọc bị ẩn (màn hình nhỏ); sắp xếp nằm bên phải */}
+            <div className="tours-toolbar">
+              <button
+                type="button"
+                className="tours-page__control tours-toolbar__filter-toggle"
+                aria-expanded={isFilterOpen}
+                aria-controls="tour-filters"
+                onClick={() => setIsFilterOpen((open) => !open)}
               >
-                {SORT_OPTIONS.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <FontAwesomeIcon icon={faSliders} />
+                Bộ lọc{activeFilters.length > 0 && ` (${activeFilters.length})`}
+              </button>
+              <SelectMenu
+                id="tour-sort"
+                value={sort}
+                options={SORT_OPTIONS}
+                onChange={(value) => changeParams({ sort: value })}
+                listLabel="Sắp xếp"
+                renderValue={renderSortValue}
+                className="tours-sort"
+                triggerClassName="tours-page__control"
+              />
+            </div>
           </div>
           {activeFilters.length > 0 && (
             <ul className="active-filters" aria-label="Bộ lọc đang chọn">
@@ -436,6 +437,7 @@ const ToursPage = () => {
           {renderResults()}
         </section>
       </div>
+      <BackToTopButton />
     </div>
   );
 };

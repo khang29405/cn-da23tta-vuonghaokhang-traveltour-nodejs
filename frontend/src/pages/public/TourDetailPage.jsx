@@ -26,6 +26,7 @@ import ContactLinks from '../../components/ContactLinks/ContactLinks.jsx';
 import { ROLES } from '../../config/roles.js';
 import { useAuth } from '../../context/authContext.js';
 import { formatDuration, formatPrice, formatRating, formatTourCode } from '../../utils/format.js';
+import BackToTopButton from '../../components/BackToTopButton/BackToTopButton.jsx';
 import './TourDetailPage.css';
 
 const SECTIONS = [
@@ -318,6 +319,7 @@ const TourDetailPage = () => {
       <RelatedTours tourId={tour.ma_tour} tourTypeId={tour.ma_loai_tour} tourTypeName={tour.ten_loai_tour} />
 
       {hasBookBar && <MobileBookingBar tour={tour} selected={selected} visible={showBookBar} />}
+      <BackToTopButton />
     </div>
   );
 };

@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalendarDays } from '@fortawesome/free-solid-svg-icons';
 import { getTourTypeStyle, tourTypeCssVars } from '../../config/tourTypeStyles.js';
-import { toDateInputValue } from '../../utils/format.js';
+import { PRICE_RANGES, getPriceLabel, toPriceValue } from './priceRanges.js';
 import './TourSearchFilters.css';
 
 const FilterGroup = ({ title, children }) => (
@@ -20,35 +18,48 @@ const ListSkeleton = ({ rows }) => (
   </div>
 );
 
-// Mỗi nhóm chọn một giá trị; bấm lại mục đang chọn thì bỏ chọn (không cần dòng "Tất cả")
+// Nhóm chọn một trong nhiều; dòng đầu (value '') là bỏ lọc
+const RadioOptions = ({ name, options, value, onChange }) => (
+  <div className="radio-options">
+    {options.map((option) => (
+      <label key={option.value || 'all'} className="radio-option">
+        <input
+          type="radio"
+          name={name}
+          value={option.value}
+          checked={option.value === value}
+          onChange={() => onChange(option.value)}
+        />
+        <span>{option.label}</span>
+      </label>
+    ))}
+  </div>
+);
+
+// Cột lọc chỉ chứa các bộ lọc thu hẹp kết quả; đi đâu, đi từ đâu, ngày nào nằm ở khung tìm kiếm trên đầu trang
+// (giống trang chủ). Loại tour: bấm lại mục đang chọn thì bỏ chọn; giá và phương tiện có dòng "Mọi..." để bỏ lọc
 const TourSearchFilters = ({ filters, categories, onChange }) => {
-  const [today] = useState(() => toDateInputValue(new Date()));
   const isLoading = !categories;
-  const { tourTypes = [], destinations = [], departurePoints = [] } = categories ?? {};
+  const { tourTypes = [], transports = [] } = categories ?? {};
 
   const toggle = (key, value) => onChange({ [key]: filters[key] === value ? '' : value });
 
+  // Khoảng giá trên URL không trùng mốc nào (ví dụ link chia sẻ) thì thêm một dòng ghi đúng khoảng đó
+  const priceValue = toPriceValue(filters);
+  const isCustomPrice = priceValue !== '' && !PRICE_RANGES.some((range) => toPriceValue(range) === priceValue);
+  const priceOptions = [
+    { value: '', label: 'Mọi mức giá' },
+    ...PRICE_RANGES.map((range) => ({ value: toPriceValue(range), label: range.label })),
+    ...(isCustomPrice ? [{ value: priceValue, label: getPriceLabel(filters) }] : []),
+  ];
+
+  const changePrice = (value) => {
+    const [minPrice = '', maxPrice = ''] = value.split('-');
+    onChange({ minPrice, maxPrice });
+  };
+
   return (
     <div className="tour-search-filters">
-      {/* Ngày đi thường là điều kiện khách quyết định đầu tiên nên đặt đầu cột và làm nổi bật */}
-      <div className="filter-date" role="group" aria-labelledby="filter-date-title">
-        <label id="filter-date-title" htmlFor="filter-date" className="filter-date__title">
-          <span className="filter-date__icon">
-            <FontAwesomeIcon icon={faCalendarDays} />
-          </span>
-          Ngày khởi hành
-        </label>
-        <input
-          id="filter-date"
-          type="date"
-          name="departureFrom"
-          className={`input filter-group__input${filters.departureFrom ? ' filter-date__input--active' : ''}`}
-          min={today}
-          value={filters.departureFrom}
-          onChange={(event) => onChange({ departureFrom: event.target.value })}
-        />
-      </div>
-
       <FilterGroup title="Loại tour">
         {isLoading ? (
           <ListSkeleton rows={8} />
@@ -77,48 +88,26 @@ const TourSearchFilters = ({ filters, categories, onChange }) => {
         )}
       </FilterGroup>
 
-      <FilterGroup title="Khởi hành từ">
-        {isLoading ? (
-          <ListSkeleton rows={4} />
-        ) : (
-          <div className="type-options">
-            {departurePoints.map((point) => {
-              const value = String(point.ma_diem_khoi_hanh);
-              const selected = filters.departurePoint === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  className={`type-option type-option--point${selected ? ' type-option--selected' : ''}`}
-                  aria-pressed={selected}
-                  onClick={() => toggle('departurePoint', value)}
-                >
-                  <span className="type-option__name">{point.ten_diem_khoi_hanh}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+      <FilterGroup title="Mức giá">
+        <RadioOptions name="price" options={priceOptions} value={priceValue} onChange={changePrice} />
       </FilterGroup>
 
-      <FilterGroup title="Điểm đến">
+      <FilterGroup title="Phương tiện">
         {isLoading ? (
-          <span className="skeleton filter-group__input-skeleton" />
+          <ListSkeleton rows={3} />
         ) : (
-          <select
-            name="destination"
-            className="input filter-group__input"
-            value={filters.destination}
-            onChange={(event) => onChange({ destination: event.target.value })}
-            aria-label="Điểm đến"
-          >
-            <option value="">Tất cả điểm đến</option>
-            {destinations.map((destination) => (
-              <option key={destination.ma_diem_den} value={destination.ma_diem_den}>
-                {destination.ten_diem_den}
-              </option>
-            ))}
-          </select>
+          <RadioOptions
+            name="transport"
+            options={[
+              { value: '', label: 'Mọi phương tiện' },
+              ...transports.map((transport) => ({
+                value: String(transport.ma_phuong_tien),
+                label: transport.ten_phuong_tien,
+              })),
+            ]}
+            value={filters.transport}
+            onChange={(transport) => onChange({ transport })}
+          />
         )}
       </FilterGroup>
     </div>
