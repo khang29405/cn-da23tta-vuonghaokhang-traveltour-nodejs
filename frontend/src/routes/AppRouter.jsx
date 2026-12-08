@@ -11,6 +11,7 @@ import RegisterPage from '../pages/public/RegisterPage.jsx';
 import NotFoundPage from '../pages/public/NotFoundPage.jsx';
 import PolicyPage from '../pages/public/PolicyPage.jsx';
 import DestinationsPage from '../pages/public/DestinationsPage.jsx';
+import ContactPage from '../pages/public/ContactPage.jsx';
 import BookingPage from '../pages/customer/BookingPage.jsx';
 import BookingSuccessPage from '../pages/customer/BookingSuccessPage.jsx';
 import MyBookingsPage from '../pages/customer/MyBookingsPage.jsx';
@@ -18,6 +19,7 @@ import MyBookingDetailPage from '../pages/customer/MyBookingDetailPage.jsx';
 import FavoritesPage from '../pages/customer/FavoritesPage.jsx';
 import ProfilePage from '../pages/customer/ProfilePage.jsx';
 import ManageBookingsPage from '../pages/staff/ManageBookingsPage.jsx';
+import ContactRequestsPage from '../pages/staff/ContactRequestsPage.jsx';
 import ReviewListPage from '../pages/admin/review/ReviewListPage.jsx';
 import StatisticsPage from '../pages/admin/statistics/StatisticsPage.jsx';
 import CustomerListPage from '../pages/admin/user/CustomerListPage.jsx';
@@ -36,12 +38,14 @@ const adminPages = {
   'danh-muc': CategoryPage,
   'don-dat-tour': ManageBookingsPage,
   'danh-gia': ReviewListPage,
+  'yeu-cau-tu-van': ContactRequestsPage,
   'khach-hang': CustomerListPage,
   'nhan-vien': StaffListPage,
 };
 
 const staffPages = {
   'don-dat-tour': ManageBookingsPage,
+  'yeu-cau-tu-van': ContactRequestsPage,
 };
 
 const renderMenuRoutes = (menu, pages) =>
@@ -57,6 +61,7 @@ const AppRouter = () => (
       <Route path="tour" element={<ToursPage />} />
       <Route path="tour/:tourId" element={<TourDetailPage />} />
       <Route path="diem-den" element={<DestinationsPage />} />
+      <Route path="lien-he" element={<ContactPage />} />
       <Route path="chinh-sach" element={<PolicyPage />} />
       <Route element={<GuestRoute />}>
         <Route path="dang-nhap" element={<LoginPage />} />

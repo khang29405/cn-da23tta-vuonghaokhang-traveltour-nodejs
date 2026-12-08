@@ -368,6 +368,16 @@
   color: var(--color-text-muted);
 }
 
+.booking-box__ask {
+  display: block;
+  margin-top: var(--space-1);
+  font-weight: 600;
+}
+
+.booking-box__ask:hover {
+  text-decoration: underline;
+}
+
 /* Thanh mục dính ngay dưới navbar (60px) trong lúc cuộn phần nội dung */
 .section-tabs {
   position: sticky;

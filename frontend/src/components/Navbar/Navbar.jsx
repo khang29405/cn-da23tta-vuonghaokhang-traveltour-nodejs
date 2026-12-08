@@ -13,6 +13,7 @@ import { useTourDestinations } from './useTourDestinations.js';
 import { useAuth } from '../../context/authContext.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { ROLES } from '../../config/roles.js';
+import { CONTACT_PATH } from '../../config/contactRequest.js';
 import './Navbar.css';
 
 const linkClassName = ({ isActive }) => `navbar__link${isActive ? ' navbar__link--active' : ''}`;
@@ -65,7 +66,7 @@ const Navbar = () => {
             <p className="nav-destinations__heading">Điểm đến được đặt nhiều</p>
             <DestinationList items={destinations.items} error={destinations.error} onRetry={destinations.retry} />
           </NavDropdown>
-          <NavDropdown label="Liên hệ" panelClassName="nav-dropdown__panel--contact">
+          <NavDropdown label="Liên hệ" panelClassName="nav-dropdown__panel--contact" isActive={pathname === CONTACT_PATH}>
             <ContactDetails />
           </NavDropdown>
         </nav>

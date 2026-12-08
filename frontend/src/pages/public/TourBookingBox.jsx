@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCircleCheck } from '@fortawesome/free-solid-svg-icons';
 import { bookingPath } from '../../config/booking.js';
+import { contactPath } from '../../config/contactRequest.js';
 import { FEW_SEATS } from '../../components/TourCard/TourCard.jsx';
 import ContactLinks from '../../components/ContactLinks/ContactLinks.jsx';
 import { addDays, formatDateOnly, formatPrice, formatWeekday } from '../../utils/format.js';
@@ -91,6 +92,9 @@ const TourBookingBox = ({ ref, tour, selected, onSelect, canBook, onShowAllDates
 
       <p className="booking-box__help">
         Cần tư vấn? <ContactLinks />
+        <Link to={contactPath(tour.ma_tour)} className="booking-box__ask">
+          Hoặc gửi câu hỏi về tour này
+        </Link>
       </p>
     </aside>
   );

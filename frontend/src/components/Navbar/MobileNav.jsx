@@ -74,7 +74,7 @@ const MobileNav = ({ onClose }) => {
           {renderToggle('contact', 'Liên hệ')}
           {expanded === 'contact' && (
             <div className="mobile-nav__sub">
-              <ContactDetails />
+              <ContactDetails onNavigate={onClose} />
             </div>
           )}
         </nav>
