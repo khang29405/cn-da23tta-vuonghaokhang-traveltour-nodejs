@@ -13,11 +13,29 @@
   height: 60px;
 }
 
+/* Dưới 1024px hàng menu ẩn, thay bằng nút ☰ mở menu trượt */
 .navbar__menu {
-  display: flex;
+  display: none;
   align-self: stretch;
   gap: var(--space-1);
-  margin-left: auto;
+}
+
+.navbar__menu-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: calc(-1 * var(--space-2));
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  font-size: 1.25rem;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.navbar__menu-button:hover {
+  background: var(--color-bg);
 }
 
 .navbar__link {
@@ -41,13 +59,9 @@
   border-bottom-color: var(--color-primary);
 }
 
-/* Màn hình hẹp không đủ chỗ: logo đã dẫn về trang chủ */
-.navbar__link--home {
-  display: none;
-}
-
 .navbar__actions {
   display: flex;
+  margin-left: auto;
   align-items: center;
   gap: var(--space-2);
 }
@@ -236,23 +250,6 @@
     gap: var(--space-10);
   }
 
-  .navbar__menu {
-    margin-left: 0;
-  }
-
-  .navbar__link {
-    padding-inline: var(--space-3);
-    font-size: var(--text-base);
-  }
-
-  .navbar__link--home {
-    display: flex;
-  }
-
-  .navbar__actions {
-    margin-left: auto;
-  }
-
   .navbar__login {
     padding-inline: var(--space-3);
   }
@@ -268,5 +265,371 @@
 
   .navbar__favorite-text {
     display: inline;
+  }
+}
+
+.nav-dropdown {
+  position: relative;
+  display: flex;
+}
+
+.nav-dropdown__toggle {
+  gap: 6px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.nav-dropdown__toggle--open {
+  color: var(--color-primary);
+}
+
+.nav-dropdown__caret {
+  font-size: 0.625rem;
+  transition: transform var(--transition);
+}
+
+.nav-dropdown__toggle--open .nav-dropdown__caret {
+  transform: rotate(180deg);
+}
+
+.nav-dropdown__panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 25;
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+  animation: nav-panel-in 0.15s ease-out;
+}
+
+@keyframes nav-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.nav-dropdown__panel.nav-destinations {
+  width: 540px;
+}
+
+.nav-dropdown__panel--contact {
+  width: 320px;
+}
+
+.nav-destinations__heading {
+  padding: 0 var(--space-2) var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.nav-destinations__grid {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+}
+
+.nav-dropdown__panel .nav-destinations__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.nav-destinations__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  color: var(--color-text);
+}
+
+a.nav-destinations__item:hover,
+a.nav-destinations__item:focus-visible {
+  background: var(--color-bg);
+}
+
+a.nav-destinations__item:hover .nav-destinations__name {
+  color: var(--color-primary);
+}
+
+.nav-destinations__thumb {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.nav-destinations__thumb .tour-image {
+  height: 100%;
+}
+
+.nav-destinations__text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nav-destinations__name {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nav-destinations__meta {
+  overflow: hidden;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-text-muted);
+}
+
+.nav-destinations__line {
+  height: 10px;
+  border-radius: var(--radius-sm);
+}
+
+.nav-destinations__line--short {
+  width: 60%;
+}
+
+.nav-destinations__all {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-2) var(--space-1);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.nav-destinations__all:hover {
+  text-decoration: underline;
+}
+
+.nav-destinations__state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.nav-contact__hotline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+}
+
+.nav-contact__hotline > svg {
+  display: grid;
+  width: 18px;
+  font-size: 1.125rem;
+}
+
+.nav-contact__hotline > span {
+  display: grid;
+}
+
+.nav-contact__label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.nav-contact__hotline strong {
+  font-size: var(--text-lg);
+  line-height: 1.3;
+}
+
+.nav-contact__list {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.nav-contact__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.nav-contact__list svg {
+  flex-shrink: 0;
+  width: 1em;
+  margin-top: 3px;
+}
+
+.nav-contact__list a {
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+}
+
+.nav-contact__actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+}
+
+/* Menu trượt cho điện thoại, máy tính bảng */
+.mobile-nav {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.mobile-nav__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(19, 38, 59, 0.45);
+  animation: mobile-nav-fade 0.2s ease;
+}
+
+.mobile-nav__panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(340px, 88vw);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+  animation: mobile-nav-slide 0.25s ease;
+}
+
+@keyframes mobile-nav-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes mobile-nav-slide {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+.mobile-nav__header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  padding: 0 var(--space-2) 0 var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mobile-nav__title {
+  font-weight: 700;
+}
+
+.mobile-nav__close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  font-size: 1.25rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.mobile-nav__close:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.mobile-nav__links {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2);
+}
+
+.mobile-nav__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  font-family: inherit;
+  font-size: var(--text-base);
+  font-weight: 600;
+  text-align: left;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.mobile-nav__link:hover {
+  background: var(--color-bg);
+}
+
+.mobile-nav__link--active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.mobile-nav__caret {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  transition: transform var(--transition);
+}
+
+.mobile-nav__link--expanded .mobile-nav__caret {
+  transform: rotate(180deg);
+}
+
+.mobile-nav__sub {
+  padding: var(--space-1) var(--space-2) var(--space-3);
+}
+
+@media (min-width: 1024px) {
+  .navbar__menu {
+    display: flex;
+  }
+
+  .navbar__menu-button {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-dropdown__panel,
+  .mobile-nav__backdrop,
+  .mobile-nav__panel {
+    animation: none;
+  }
+
+  .nav-dropdown__caret,
+  .mobile-nav__caret {
+    transition: none;
   }
 }

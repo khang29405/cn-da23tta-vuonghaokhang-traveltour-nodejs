@@ -9,11 +9,13 @@ import {
   faIdCard,
   faReceipt,
   faRightFromBracket,
+  faFileContract,
 } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../context/authContext.js';
 import UserAvatar from '../UserAvatar/UserAvatar.jsx';
 import { ROLES, ROLE_LABELS, ADMIN_PATH, STAFF_PATH, PROFILE_PATH } from '../../config/roles.js';
 import { MY_BOOKINGS_PATH, FAVORITES_PATH } from '../../config/booking.js';
+import { POLICY_PATH } from '../../config/bookingPolicy.js';
 import { usePendingReviews } from '../../hooks/usePendingReviews.js';
 
 // Mục riêng theo vai trò; mục Hồ sơ dùng chung nên đặt riêng ở dưới, vai trò nào cũng có
@@ -102,6 +104,12 @@ const AccountMenu = ({ user }) => {
           <Link to={PROFILE_PATH} className="account-menu__item" onClick={() => setIsOpen(false)}>
             <FontAwesomeIcon icon={faIdCard} />
             Hồ sơ cá nhân
+          </Link>
+
+          {/* Khách chưa đăng nhập xem chính sách qua link ở footer */}
+          <Link to={POLICY_PATH} className="account-menu__item" onClick={() => setIsOpen(false)}>
+            <FontAwesomeIcon icon={faFileContract} />
+            Chính sách đặt và hủy tour
           </Link>
 
           <button type="button" className="account-menu__item account-menu__item--logout" onClick={handleLogout}>
