@@ -10,6 +10,7 @@ import LoginPage from '../pages/public/LoginPage.jsx';
 import RegisterPage from '../pages/public/RegisterPage.jsx';
 import NotFoundPage from '../pages/public/NotFoundPage.jsx';
 import PolicyPage from '../pages/public/PolicyPage.jsx';
+import DestinationsPage from '../pages/public/DestinationsPage.jsx';
 import BookingPage from '../pages/customer/BookingPage.jsx';
 import BookingSuccessPage from '../pages/customer/BookingSuccessPage.jsx';
 import MyBookingsPage from '../pages/customer/MyBookingsPage.jsx';
@@ -55,6 +56,7 @@ const AppRouter = () => (
       <Route index element={<HomePage />} />
       <Route path="tour" element={<ToursPage />} />
       <Route path="tour/:tourId" element={<TourDetailPage />} />
+      <Route path="diem-den" element={<DestinationsPage />} />
       <Route path="chinh-sach" element={<PolicyPage />} />
       <Route element={<GuestRoute />}>
         <Route path="dang-nhap" element={<LoginPage />} />

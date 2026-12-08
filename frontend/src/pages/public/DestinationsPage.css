@@ -1,0 +1,284 @@
+.destinations-page {
+  padding-block: var(--space-3) var(--space-8);
+}
+
+.destinations-page__head {
+  display: grid;
+  gap: var(--space-3);
+  margin-block: var(--space-3) var(--space-4);
+}
+
+.destinations-page__title {
+  font-size: var(--text-xl);
+  line-height: 1.3;
+}
+
+.destinations-page__summary {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.destinations-page__tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+}
+
+.destinations-search .input {
+  height: 40px;
+  padding-right: 2.25rem;
+}
+
+.destinations-sort__trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: border-color var(--transition);
+}
+
+.destinations-sort__trigger:hover,
+.destinations-sort__trigger:focus-visible,
+.destinations-sort__trigger[aria-expanded='true'] {
+  border-color: var(--color-primary);
+  outline: none;
+}
+
+.destinations-sort strong {
+  font-weight: 600;
+}
+
+/* Điện thoại chỉ đủ chỗ cho tên cách sắp xếp; icon hiện từ 560px */
+.destinations-sort__icon {
+  display: none;
+  margin-right: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+/* Nút sắp xếp nằm sát phải nên bảng mở về phía trái */
+.destinations-sort .select-field__panel {
+  left: auto;
+  right: 0;
+  min-width: 100%;
+  width: max-content;
+  font-size: var(--text-sm);
+}
+
+.destinations-page__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  list-style: none;
+}
+
+.destination-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
+}
+
+a.destination-card:hover {
+  border-color: #c5cfdb;
+  box-shadow: 0 4px 14px rgba(19, 38, 59, 0.08);
+}
+
+a.destination-card:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.destination-card__media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+.destination-card__media .tour-image {
+  height: 100%;
+}
+
+.destination-card .destination-card__img {
+  transition:
+    opacity 0.3s ease,
+    transform 0.5s ease;
+}
+
+a.destination-card:hover .destination-card__img {
+  transform: scale(1.06);
+}
+
+/* Cùng kiểu nhãn với ô "Điểm đến nổi bật" ở trang chủ */
+.destination-card__booked {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px var(--space-2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.destination-card__booked svg {
+  color: var(--color-accent);
+}
+
+.destination-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.destination-card__name {
+  font-size: var(--text-lg);
+  line-height: 1.3;
+}
+
+a.destination-card:hover .destination-card__name {
+  color: var(--color-primary);
+}
+
+.destination-card__province {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.destination-card__province svg {
+  font-size: 0.75rem;
+}
+
+.destination-card__desc {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  /* Chân thẻ dùng margin-top: auto để các thẻ cùng hàng thẳng đáy; khoảng này là khoảng cách tối thiểu với mô tả */
+  margin-bottom: var(--space-2);
+}
+
+.destination-card__footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--color-border);
+  font-size: var(--text-sm);
+}
+
+.destination-card__tours {
+  color: var(--color-text-muted);
+}
+
+.destination-card__price strong {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.destination-card__line {
+  height: 12px;
+  border-radius: var(--radius-sm);
+}
+
+.destination-card__line--short {
+  width: 55%;
+}
+
+.destinations-page__empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-10) var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.destinations-page__empty-icon {
+  font-size: 2rem;
+  color: #b4bfcc;
+}
+
+.destinations-page__empty-title {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+@media (min-width: 560px) {
+  .destinations-page__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .destinations-sort__icon {
+    display: inline;
+  }
+}
+
+@media (min-width: 768px) {
+  .destinations-page__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .destinations-page__tools {
+    flex: 0 1 30rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .destinations-page__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .destinations-page__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .destination-card,
+  .destination-card .destination-card__img {
+    transition: none;
+  }
+
+  a.destination-card:hover .destination-card__img {
+    transform: none;
+  }
+}

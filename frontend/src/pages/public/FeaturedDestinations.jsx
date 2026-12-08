@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRight, faUserGroup } from '@fortawesome/free-solid-svg-icons';
 import TourImage from '../../components/TourImage/TourImage.jsx';
 import { toAssetUrl } from '../../utils/assetUrl.js';
 import { formatPrice } from '../../utils/format.js';
@@ -16,6 +16,12 @@ const FeaturedDestinations = ({ destinations }) => (
       <li key={destination.ma_diem_den} className={`destination-tile${index === 0 ? ' destination-tile--large' : ''}`}>
         <Link to={`/tour?destination=${destination.ma_diem_den}`} className="destination-tile__link">
           <TourImage src={toAssetUrl(destination.anh_dai_dien)} alt="" imageClassName="destination-tile__img" lazy />
+          {destination.so_khach_dat > 0 && (
+            <span className="destination-tile__booked">
+              <FontAwesomeIcon icon={faUserGroup} />
+              {destination.so_khach_dat} khách đã đặt
+            </span>
+          )}
           <span className="destination-tile__caption">
             <span className="destination-tile__name">{destination.ten_diem_den}</span>
             <span className="destination-tile__meta">

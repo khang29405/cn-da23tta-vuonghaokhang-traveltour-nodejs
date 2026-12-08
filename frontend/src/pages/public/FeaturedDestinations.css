@@ -77,6 +77,26 @@
   }
 }
 
+/* Số khách (không tính trùng) đã đặt tour tới nơi này, đơn đã hủy không tính */
+.destination-tile__booked {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px var(--space-2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.destination-tile__booked svg {
+  color: var(--color-accent);
+}
+
 .destination-tile__go {
   position: absolute;
   top: var(--space-3);
@@ -117,6 +137,12 @@
     bottom: var(--space-4);
     right: auto;
     padding: var(--space-3) var(--space-4);
+  }
+
+  .destination-tile--large .destination-tile__booked {
+    top: var(--space-4);
+    left: var(--space-4);
+    font-size: var(--text-sm);
   }
 
   .destination-tile--large .destination-tile__name {
