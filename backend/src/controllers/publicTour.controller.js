@@ -7,6 +7,9 @@ import { parseId } from '../utils/validation.js';
 export const getHomeTours = async (req, res) =>
   sendSuccess(res, await publicTourService.getHomeTours(req.user), 'Dữ liệu trang chủ');
 
+export const getTourDestinations = async (req, res) =>
+  sendSuccess(res, await publicTourService.getTourDestinations(), 'Danh sách điểm đến có tour');
+
 export const getTours = async (req, res) =>
   sendSuccess(res, await publicTourService.getTours(req.query, req.user), 'Danh sách tour');
 

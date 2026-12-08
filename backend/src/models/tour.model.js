@@ -248,15 +248,21 @@ export const findDestinationSummaries = async () => {
       ) dat
       WHERE t.trang_thai_hien_thi = 1
     )
-    SELECT dd.ma_diem_den, dd.ten_diem_den, dd.tinh_thanh,
+    SELECT dd.ma_diem_den, dd.ten_diem_den, dd.tinh_thanh, dd.mo_ta_ngan,
       COUNT(*) AS so_tour, MIN(td.gia) AS gia_thap_nhat, SUM(td.so_luot_dat) AS so_luot_dat,
+      -- Một khách đặt nhiều đơn (hoặc nhiều tour) cùng điểm đến vẫn chỉ tính một người
+      (SELECT COUNT(DISTINCT d.ma_khach_hang)
+       FROM DON_DAT_TOUR d
+       JOIN LICH_KHOI_HANH l ON l.ma_lich_khoi_hanh = d.ma_lich_khoi_hanh
+       JOIN tour_dat x ON x.ma_tour = l.ma_tour
+       WHERE x.ma_diem_den = dd.ma_diem_den AND d.trang_thai_don <> @cancelled) AS so_khach_dat,
       (SELECT TOP 1 a.duong_dan_anh
        FROM tour_dat x JOIN ANH_TOUR a ON a.ma_tour = x.ma_tour
        WHERE x.ma_diem_den = dd.ma_diem_den
        ORDER BY x.so_luot_dat DESC, x.ma_tour, a.la_anh_dai_dien DESC, a.thu_tu_hien_thi, a.ma_anh) AS anh_dai_dien
     FROM tour_dat td
     JOIN DIEM_DEN dd ON dd.ma_diem_den = td.ma_diem_den
-    GROUP BY dd.ma_diem_den, dd.ten_diem_den, dd.tinh_thanh
+    GROUP BY dd.ma_diem_den, dd.ten_diem_den, dd.tinh_thanh, dd.mo_ta_ngan
     ORDER BY so_luot_dat DESC, so_tour DESC, dd.ten_diem_den`);
   return result.recordset;
 };

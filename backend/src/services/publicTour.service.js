@@ -59,6 +59,9 @@ export const getHomeTours = async (user) => {
   };
 };
 
+// Trang /diem-den và menu "Điểm đến" trên navbar: chỉ điểm đến đang có tour, đã xếp theo lượt đặt
+export const getTourDestinations = () => tourModel.findDestinationSummaries();
+
 // Đọc bộ lọc của khách. Giống bộ lọc ở trang quản trị: giá trị sai thì bỏ qua bộ lọc đó, không báo lỗi;
 // riêng departureFrom sai định dạng hoặc không có thật thì trả 400 để giao diện báo ô ngày nhập sai.
 // minPrice > maxPrice không báo lỗi, chỉ là không có tour nào khớp.
