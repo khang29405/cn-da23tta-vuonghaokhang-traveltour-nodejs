@@ -1,10 +1,11 @@
 # Cơ sở dữ liệu TourDuLich
 
-SQL Server, gồm 14 bảng theo mô hình ERD trong `docs/`.
+SQL Server, gồm 15 bảng theo mô hình ERD trong `docs/`, trong đó `YEU_CAU_TU_VAN` (yêu cầu tư vấn ở trang Liên hệ) là chức năng thêm ngoài kế hoạch ban đầu.
 
 | File | Nội dung |
 |---|---|
-| `schema.sql` | Tạo cơ sở dữ liệu `TourDuLich` (nếu chưa có) và 14 bảng với khóa chính, khóa ngoại, `CHECK`, `UNIQUE` |
+| `schema.sql` | Tạo cơ sở dữ liệu `TourDuLich` (nếu chưa có) và 15 bảng với khóa chính, khóa ngoại, `CHECK`, `UNIQUE` |
+| `add-contact-requests.sql` | Chỉ thêm bảng `YEU_CAU_TU_VAN` vào CSDL đã tạo từ bản cũ (14 bảng), không đụng tới dữ liệu đang có; bảng đã có thì bỏ qua |
 | `seed.sql` | Dữ liệu mẫu: 3 vai trò, 3 tài khoản mẫu, điểm đến, điểm khởi hành, phương tiện, loại tour, 8 tour (lịch trình, lịch khởi hành tính từ ngày chạy seed; không có ảnh) |
 
 ## Cách chạy (SSMS)

@@ -6495,6 +6495,734 @@
       ]
     },
     {
+      "name": "contact-requests",
+      "description": "Yêu cầu tư vấn khách gửi ở trang Liên hệ (chức năng thêm ngoài kế hoạch, bảng `YEU_CAU_TU_VAN`). Gửi xong thì nhân viên xử lý ở thư mục `manage/contact-requests`.",
+      "item": [
+        {
+          "name": "create a contact request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('contactRequestId', pm.response.json().data.ma_yeu_cau);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Trần Thị Thử\",\n  \"so_dien_thoai\": \"0900000001\",\n  \"email\": \"\",\n  \"noi_dung\": \"Gia đình 4 người (2 trẻ nhỏ) muốn đi Đà Lạt cuối tháng 12, cần tư vấn tour và lịch trình phù hợp.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/contact-requests",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "contact-requests"
+              ]
+            },
+            "description": "Khách gửi yêu cầu tư vấn ở trang Liên hệ (`/lien-he`) hoặc từ link \"Hoặc gửi câu hỏi về tour này\" ở trang chi tiết tour. Script lưu mã yêu cầu vào biến `contactRequestId`.\n\n**Quyền:** không cần đăng nhập. Gửi kèm token khách hàng thì yêu cầu được gắn với tài khoản (`ma_khach_hang`) để nhân viên biết là khách có tài khoản; token nhân viên/quản trị, token sai hoặc hết hạn thì xem như khách vãng lai.\n\n**Body (JSON):**\n- `ho_ten` (bắt buộc, tối đa 100 ký tự)\n- `so_dien_thoai` (bắt buộc, 10 chữ số, bắt đầu bằng 0)\n- `email` (không bắt buộc, tối đa 100 ký tự; gửi chuỗi rỗng hoặc bỏ trống thì lưu `null`)\n- `noi_dung` (bắt buộc, tối đa 1000 ký tự)\n- `ma_tour` (không bắt buộc): tour khách hỏi; tour phải đang hiện\n\n**Thành công:** 201 \"Đã gửi yêu cầu tư vấn, nhân viên sẽ gọi lại cho bạn trong giờ làm việc\", `data` gồm `ma_yeu_cau`, `ho_ten`, `so_dien_thoai`, `email`, `noi_dung`, `ngay_gui`, `ma_tour`, `ten_tour`. Không trả trạng thái, ghi chú xử lý (thông tin nội bộ). Yêu cầu mới có `trang_thai` = `moi`.\n\n**Lỗi chính:**\n- 400 \"Vui lòng nhập họ tên\" / \"Họ tên tối đa 100 ký tự\"\n- 400 \"Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0\"\n- 400 \"Email không hợp lệ\"\n- 400 \"Vui lòng nhập nội dung cần tư vấn\" / \"Nội dung cần tư vấn tối đa 1000 ký tự\"\n- 400 \"Tour không hợp lệ\" (`ma_tour` không phải số nguyên dương)\n- 404 \"Không tìm thấy tour\" (tour không có hoặc đang ẩn, giống trang chi tiết tour)\n\nBảng `YEU_CAU_TU_VAN` là chức năng thêm ngoài kế hoạch. Example chụp trên CSDL thật bằng dữ liệu thử, đã xóa sau khi chụp."
+          },
+          "response": [
+            {
+              "name": "201 Khách vãng lai gửi câu hỏi chung",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{baseURL}}/contact-requests",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "contact-requests"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"Trần Thị Thử\",\n  \"so_dien_thoai\": \"0900000001\",\n  \"email\": \"\",\n  \"noi_dung\": \"Gia đình 4 người (2 trẻ nhỏ) muốn đi Đà Lạt cuối tháng 12, cần tư vấn tour và lịch trình phù hợp.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã gửi yêu cầu tư vấn, nhân viên sẽ gọi lại cho bạn trong giờ làm việc\",\n    \"data\": {\n        \"ma_yeu_cau\": 1,\n        \"ho_ten\": \"Trần Thị Thử\",\n        \"so_dien_thoai\": \"0900000001\",\n        \"email\": null,\n        \"noi_dung\": \"Gia đình 4 người (2 trẻ nhỏ) muốn đi Đà Lạt cuối tháng 12, cần tư vấn tour và lịch trình phù hợp.\",\n        \"ngay_gui\": \"2026-12-08T10:06:32\",\n        \"ma_tour\": null,\n        \"ten_tour\": null\n    }\n}"
+            },
+            {
+              "name": "201 Khách đăng nhập hỏi về một tour",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/contact-requests",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "contact-requests"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"Phạm Gia Bảo\",\n  \"so_dien_thoai\": \"0901000003\",\n  \"email\": \"khachhang@gmail.com\",\n  \"noi_dung\": \"Tour Hội An ngày 20/12 còn đủ 3 chỗ không? Có đón ở khách sạn trong phố cổ không?\",\n  \"ma_tour\": 12\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã gửi yêu cầu tư vấn, nhân viên sẽ gọi lại cho bạn trong giờ làm việc\",\n    \"data\": {\n        \"ma_yeu_cau\": 2,\n        \"ho_ten\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai\": \"0901000003\",\n        \"email\": \"khachhang@gmail.com\",\n        \"noi_dung\": \"Tour Hội An ngày 20/12 còn đủ 3 chỗ không? Có đón ở khách sạn trong phố cổ không?\",\n        \"ngay_gui\": \"2026-12-08T10:06:32\",\n        \"ma_tour\": 12,\n        \"ten_tour\": \"Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng\"\n    }\n}"
+            },
+            {
+              "name": "400 Thiếu họ tên",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{baseURL}}/contact-requests",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "contact-requests"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"\",\n  \"so_dien_thoai\": \"0900000001\",\n  \"email\": \"\",\n  \"noi_dung\": \"Gia đình 4 người (2 trẻ nhỏ) muốn đi Đà Lạt cuối tháng 12, cần tư vấn tour và lịch trình phù hợp.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Vui lòng nhập họ tên\"\n}"
+            },
+            {
+              "name": "400 Số điện thoại sai",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{baseURL}}/contact-requests",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "contact-requests"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"Trần Thị Thử\",\n  \"so_dien_thoai\": \"09123\",\n  \"email\": \"\",\n  \"noi_dung\": \"Gia đình 4 người (2 trẻ nhỏ) muốn đi Đà Lạt cuối tháng 12, cần tư vấn tour và lịch trình phù hợp.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0\"\n}"
+            },
+            {
+              "name": "400 Email sai",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{baseURL}}/contact-requests",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "contact-requests"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"Trần Thị Thử\",\n  \"so_dien_thoai\": \"0900000001\",\n  \"email\": \"thu@\",\n  \"noi_dung\": \"Gia đình 4 người (2 trẻ nhỏ) muốn đi Đà Lạt cuối tháng 12, cần tư vấn tour và lịch trình phù hợp.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Email không hợp lệ\"\n}"
+            },
+            {
+              "name": "400 Thiếu nội dung",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{baseURL}}/contact-requests",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "contact-requests"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"Trần Thị Thử\",\n  \"so_dien_thoai\": \"0900000001\",\n  \"email\": \"\",\n  \"noi_dung\": \"   \"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Vui lòng nhập nội dung cần tư vấn\"\n}"
+            },
+            {
+              "name": "404 Tour không tồn tại hoặc đang ẩn",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{baseURL}}/contact-requests",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "contact-requests"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"Trần Thị Thử\",\n  \"so_dien_thoai\": \"0900000001\",\n  \"email\": \"\",\n  \"noi_dung\": \"Gia đình 4 người (2 trẻ nhỏ) muốn đi Đà Lạt cuối tháng 12, cần tư vấn tour và lịch trình phù hợp.\",\n  \"ma_tour\": 99999\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Không tìm thấy tour\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "manage/contact-requests",
+      "description": "Nhân viên, quản trị viên xem và cập nhật yêu cầu tư vấn.\n\n**Quyền:** nhân viên hoặc quản trị viên. Gửi request `login` bằng `nhanvien@traveltour.vn` (hoặc `quantri@traveltour.vn`) trước để lưu `token`. Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của khách hàng → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\n**Cách thử trọn vòng:** gửi `create a contact request` (lưu `contactRequestId`) → đăng nhập nhân viên → `get contact requests` → `update a contact request`.",
+      "item": [
+        {
+          "name": "get contact requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/manage/contact-requests?page=1&limit=10&status=&keyword=",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "manage",
+                "contact-requests"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "status",
+                  "value": ""
+                },
+                {
+                  "key": "keyword",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Danh sách yêu cầu tư vấn cho trang \"Yêu cầu tư vấn\" ở khu nhân viên và khu quản trị, mới gửi đứng trước.\n\n**Tham số query (đều không bắt buộc):**\n- `status`: `moi`, `dang_xu_ly`, `da_xu_ly`; giá trị khác thì bỏ qua\n- `keyword`: tìm trong họ tên, số điện thoại, email, nội dung và tên tour (không phân biệt hoa thường, có dấu hay không)\n- `page`, `limit`: phân trang như các danh sách khác (mặc định 1 và 10, tối đa 50)\n\n**Thành công:** 200 \"Danh sách yêu cầu tư vấn\", `data` gồm `items`, `pagination`, `filter` (bộ lọc đã áp dụng) và `counts` (số yêu cầu theo từng trạng thái và `all`, tính trên mọi yêu cầu, không theo bộ lọc, để các tab luôn hiện đủ số).\n\nMỗi dòng gồm thông tin khách gửi, `ngay_gui`, `trang_thai`, `ghi_chu_xu_ly`, `ngay_cap_nhat`, tour được hỏi (`ma_tour`, `ten_tour`, `null` khi hỏi chung), `ma_khach_hang` (`null` với khách vãng lai) và nhân viên cập nhật gần nhất (`ma_nhan_vien`, `ten_nhan_vien`).\n\nLỗi 401, 403 như mô tả của thư mục."
+          },
+          "response": [
+            {
+              "name": "200 Tất cả yêu cầu",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/contact-requests?page=1&limit=10&status=&keyword=",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "contact-requests"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    },
+                    {
+                      "key": "status",
+                      "value": ""
+                    },
+                    {
+                      "key": "keyword",
+                      "value": ""
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách yêu cầu tư vấn\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_yeu_cau\": 2,\n                \"ho_ten\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai\": \"0901000003\",\n                \"email\": \"khachhang@gmail.com\",\n                \"noi_dung\": \"Tour Hội An ngày 20/12 còn đủ 3 chỗ không? Có đón ở khách sạn trong phố cổ không?\",\n                \"ngay_gui\": \"2026-12-08T10:06:32\",\n                \"trang_thai\": \"moi\",\n                \"ghi_chu_xu_ly\": null,\n                \"ngay_cap_nhat\": null,\n                \"ma_tour\": 12,\n                \"ten_tour\": \"Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng\",\n                \"ma_khach_hang\": 3,\n                \"ma_nhan_vien\": null,\n                \"ten_nhan_vien\": null\n            },\n            {\n                \"ma_yeu_cau\": 1,\n                \"ho_ten\": \"Trần Thị Thử\",\n                \"so_dien_thoai\": \"0900000001\",\n                \"email\": null,\n                \"noi_dung\": \"Gia đình 4 người (2 trẻ nhỏ) muốn đi Đà Lạt cuối tháng 12, cần tư vấn tour và lịch trình phù hợp.\",\n                \"ngay_gui\": \"2026-12-08T10:06:32\",\n                \"trang_thai\": \"dang_xu_ly\",\n                \"ghi_chu_xu_ly\": \"Đã gọi, khách hẹn chiều mai gọi lại để chốt ngày đi\",\n                \"ngay_cap_nhat\": \"2026-12-08T10:06:32\",\n                \"ma_tour\": null,\n                \"ten_tour\": null,\n                \"ma_khach_hang\": null,\n                \"ma_nhan_vien\": 2,\n                \"ten_nhan_vien\": \"Mỹ Phụng\"\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 10,\n            \"total\": 2,\n            \"totalPages\": 1\n        },\n        \"filter\": {\n            \"keyword\": null,\n            \"status\": null\n        },\n        \"counts\": {\n            \"moi\": 1,\n            \"dang_xu_ly\": 1,\n            \"da_xu_ly\": 0,\n            \"all\": 2\n        }\n    }\n}"
+            },
+            {
+              "name": "200 Lọc trạng thái mới, từ khóa tên tour",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/contact-requests?page=1&limit=10&status=moi&keyword=hoi an",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "contact-requests"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    },
+                    {
+                      "key": "status",
+                      "value": "moi"
+                    },
+                    {
+                      "key": "keyword",
+                      "value": "hoi an"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách yêu cầu tư vấn\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_yeu_cau\": 2,\n                \"ho_ten\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai\": \"0901000003\",\n                \"email\": \"khachhang@gmail.com\",\n                \"noi_dung\": \"Tour Hội An ngày 20/12 còn đủ 3 chỗ không? Có đón ở khách sạn trong phố cổ không?\",\n                \"ngay_gui\": \"2026-12-08T10:06:32\",\n                \"trang_thai\": \"moi\",\n                \"ghi_chu_xu_ly\": null,\n                \"ngay_cap_nhat\": null,\n                \"ma_tour\": 12,\n                \"ten_tour\": \"Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng\",\n                \"ma_khach_hang\": 3,\n                \"ma_nhan_vien\": null,\n                \"ten_nhan_vien\": null\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 10,\n            \"total\": 1,\n            \"totalPages\": 1\n        },\n        \"filter\": {\n            \"keyword\": \"hoi an\",\n            \"status\": \"moi\"\n        },\n        \"counts\": {\n            \"moi\": 1,\n            \"dang_xu_ly\": 1,\n            \"da_xu_ly\": 0,\n            \"all\": 2\n        }\n    }\n}"
+            },
+            {
+              "name": "401 Thiếu token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{baseURL}}/manage/contact-requests?page=1&limit=10&status=&keyword=",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "contact-requests"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    },
+                    {
+                      "key": "status",
+                      "value": ""
+                    },
+                    {
+                      "key": "keyword",
+                      "value": ""
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn chưa đăng nhập\"\n}"
+            },
+            {
+              "name": "403 Token khách hàng",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/contact-requests?page=1&limit=10&status=&keyword=",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "contact-requests"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    },
+                    {
+                      "key": "status",
+                      "value": ""
+                    },
+                    {
+                      "key": "keyword",
+                      "value": ""
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn không có quyền thực hiện thao tác này\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "update a contact request",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trang_thai\": \"dang_xu_ly\",\n  \"ghi_chu_xu_ly\": \"Đã gọi, khách hẹn chiều mai gọi lại để chốt ngày đi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/manage/contact-requests/{{contactRequestId}}",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "manage",
+                "contact-requests",
+                "{{contactRequestId}}"
+              ]
+            },
+            "description": "Nhân viên cập nhật trạng thái và ghi chú sau khi gọi lại cho khách. Đổi qua lại giữa các trạng thái đều được (gọi lần hai, khách đổi ý...). Mỗi lần lưu ghi lại người cập nhật (`ma_nhan_vien`) và thời điểm (`ngay_cap_nhat`).\n\n**Body (JSON):**\n- `trang_thai` (bắt buộc): `moi`, `dang_xu_ly` hoặc `da_xu_ly`\n- `ghi_chu_xu_ly` (không bắt buộc, tối đa 500 ký tự): ghi chú nội bộ, khách không thấy. Gửi rỗng hoặc bỏ trống thì xóa ghi chú cũ.\n\n**Thành công:** 200 \"Đã cập nhật yêu cầu tư vấn\", `data` là yêu cầu sau khi cập nhật (cùng dạng một dòng của `get contact requests`).\n\n**Lỗi chính:**\n- 400 \"Trạng thái yêu cầu không hợp lệ\"\n- 400 \"Ghi chú xử lý tối đa 500 ký tự\"\n- 404 \"Không tìm thấy yêu cầu tư vấn\", 400 \"Mã không hợp lệ\"\n- 401, 403 như mô tả của thư mục"
+          },
+          "response": [
+            {
+              "name": "200 Chuyển sang đang xử lý, ghi chú",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/contact-requests/{{contactRequestId}}",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "contact-requests",
+                    "{{contactRequestId}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"trang_thai\": \"dang_xu_ly\",\n  \"ghi_chu_xu_ly\": \"Đã gọi, khách hẹn chiều mai gọi lại để chốt ngày đi\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã cập nhật yêu cầu tư vấn\",\n    \"data\": {\n        \"ma_yeu_cau\": 1,\n        \"ho_ten\": \"Trần Thị Thử\",\n        \"so_dien_thoai\": \"0900000001\",\n        \"email\": null,\n        \"noi_dung\": \"Gia đình 4 người (2 trẻ nhỏ) muốn đi Đà Lạt cuối tháng 12, cần tư vấn tour và lịch trình phù hợp.\",\n        \"ngay_gui\": \"2026-12-08T10:06:32\",\n        \"trang_thai\": \"dang_xu_ly\",\n        \"ghi_chu_xu_ly\": \"Đã gọi, khách hẹn chiều mai gọi lại để chốt ngày đi\",\n        \"ngay_cap_nhat\": \"2026-12-08T10:06:32\",\n        \"ma_tour\": null,\n        \"ten_tour\": null,\n        \"ma_khach_hang\": null,\n        \"ma_nhan_vien\": 2,\n        \"ten_nhan_vien\": \"Mỹ Phụng\"\n    }\n}"
+            },
+            {
+              "name": "400 Trạng thái không hợp lệ",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/contact-requests/{{contactRequestId}}",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "contact-requests",
+                    "{{contactRequestId}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"trang_thai\": \"xong\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Trạng thái yêu cầu không hợp lệ\"\n}"
+            },
+            {
+              "name": "404 Không tìm thấy yêu cầu",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/contact-requests/99999",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "contact-requests",
+                    "99999"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"trang_thai\": \"da_xu_ly\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Không tìm thấy yêu cầu tư vấn\"\n}"
+            },
+            {
+              "name": "403 Token khách hàng",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/contact-requests/{{contactRequestId}}",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "contact-requests",
+                    "{{contactRequestId}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"trang_thai\": \"da_xu_ly\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn không có quyền thực hiện thao tác này\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "reviews",
       "description": "Đánh giá tour của khách hàng. Đánh giá gắn với **đơn đặt tour**: chỉ đơn `hoan_tat` của chính khách mới đánh giá được, mỗi đơn tối đa một đánh giá. Tour của đánh giá suy ra từ đơn (đơn → lịch khởi hành → tour).\n\n**Quyền:** `get a tour's reviews` công khai; các request còn lại dành cho khách hàng (token của `khachhang@gmail.com`; thiếu token → 401 \"Bạn chưa đăng nhập\", token nhân viên/quản trị → 403 \"Bạn không có quyền thực hiện thao tác này\").\n\n**Dữ liệu mẫu (`seed.sql`):** các chuyến đã đi có đơn hoàn tất kèm đánh giá của 5 khách mẫu (`...@example.com`, mật khẩu `Matkhau@123`), một đánh giá quảng cáo đã bị ẩn. Tài khoản `khachhang@gmail.com` có đơn Phú Quốc đã đánh giá và đơn Ninh Bình **hoàn tất nhưng chưa đánh giá** để thử `create a review` (lấy mã đơn bằng `get my bookings`, gán vào `bookingId`).\n\n**Điểm trung bình** chỉ tính đánh giá đang hiện, làm tròn 1 chữ số (4.7); cũng có trong thẻ tour và chi tiết tour (`diem_trung_binh`, `so_luot_danh_gia`).",
       "item": [
@@ -14107,6 +14835,10 @@
     },
     {
       "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "contactRequestId",
       "value": ""
     }
   ]

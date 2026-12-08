@@ -25,7 +25,7 @@ Thanh toán chỉ được ghi nhận trạng thái (chưa thanh toán, đã đ�
 
 ### Mô hình ERD
 
-Cơ sở dữ liệu gồm 14 bảng: 11 bảng cốt lõi và 3 bảng mở rộng (loại tour, đánh giá, yêu thích).
+Cơ sở dữ liệu gồm 15 bảng: 11 bảng cốt lõi, 3 bảng mở rộng (loại tour, đánh giá, yêu thích) và bảng `YEU_CAU_TU_VAN` (yêu cầu tư vấn gửi ở trang Liên hệ).
 
 ![Mô hình ERD](docs/ERD_WebsiteDatTour.png)
 
@@ -88,13 +88,13 @@ cd cn-da23tta-vuonghaokhang-traveltour-nodejs
 
 Mở SSMS, kết nối tới SQL Server, rồi chạy lần lượt hai file trong `backend/database/`:
 
-1. `schema.sql`: tạo cơ sở dữ liệu `TourDuLich` và 14 bảng.
+1. `schema.sql`: tạo cơ sở dữ liệu `TourDuLich` và 15 bảng.
 2. `seed.sql`: thêm dữ liệu mẫu: vai trò, danh mục, 8 tour kèm lịch trình và lịch khởi hành (tính từ ngày chạy file nên luôn ở tương lai), vài chuyến đã đi có đơn hoàn tất và đánh giá. Có sẵn 3 tài khoản dùng chung mật khẩu `Matkhau@123`:
    - `quantri@traveltour.vn`: quản trị viên
    - `nhanvien@traveltour.vn`: nhân viên
    - `khachhang@gmail.com`: khách hàng, có một đơn hoàn tất chưa đánh giá để thử chức năng đánh giá
 
-Chạy lại `schema.sql` sẽ xóa toàn bộ dữ liệu cũ để tạo lại từ đầu.
+Chạy lại `schema.sql` sẽ xóa toàn bộ dữ liệu cũ để tạo lại từ đầu. CSDL tạo từ bản cũ (14 bảng) chỉ cần chạy `add-contact-requests.sql` để thêm bảng yêu cầu tư vấn, dữ liệu đang có giữ nguyên.
 
 Backend đăng nhập bằng tài khoản SQL Server, nên cần bật chế độ **SQL Server and Windows Authentication** và có một tài khoản đăng nhập (ví dụ `sa`). Hướng dẫn chi tiết: [backend/database/README.md](backend/database/README.md).
 

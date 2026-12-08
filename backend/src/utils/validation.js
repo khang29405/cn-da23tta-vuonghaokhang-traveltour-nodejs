@@ -74,6 +74,16 @@ export const requirePhone = (value, label) => {
   return phone;
 };
 
+// Cùng mẫu với email đăng ký (auth.service.js); để trống thì trả null
+export const optionalEmail = (value, label) => {
+  const email = toText(value).toLowerCase();
+  if (!email) return null;
+  if (email.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new AppError(`${capitalize(label)} không hợp lệ`, 400);
+  }
+  return email;
+};
+
 export const MIN_PASSWORD_LENGTH = 8;
 // bcrypt chỉ băm 72 byte đầu, phần sau bị bỏ qua nên phải chặn độ dài.
 // Đếm theo byte UTF-8: chữ có dấu chiếm 2–3 byte nên mật khẩu có dấu được ít ký tự hơn.

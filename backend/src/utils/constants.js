@@ -31,6 +31,12 @@ export const PAYMENT_STATUS = {
   PAID: 'da_thanh_toan',
 };
 
+export const CONTACT_REQUEST_STATUS = {
+  NEW: 'moi',
+  IN_PROGRESS: 'dang_xu_ly',
+  DONE: 'da_xu_ly',
+};
+
 // Giá trị lọc (không lưu trong CSDL) của trang xử lý đơn: gộp chưa thanh toán và đã đặt cọc, tức đơn còn nợ
 export const NOT_FULLY_PAID_FILTER = 'chua_tra_du';
 

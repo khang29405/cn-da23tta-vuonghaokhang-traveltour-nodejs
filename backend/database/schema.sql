@@ -8,7 +8,7 @@ GO
 
 -- Xóa bảng con trước, bảng cha sau (ngược thứ tự khóa ngoại)
 DROP TABLE IF EXISTS
-  YEU_THICH, DANH_GIA, THANH_TOAN, DON_DAT_TOUR, LICH_KHOI_HANH,
+  YEU_CAU_TU_VAN, YEU_THICH, DANH_GIA, THANH_TOAN, DON_DAT_TOUR, LICH_KHOI_HANH,
   ANH_TOUR, LICH_TRINH, TOUR, LOAI_TOUR, PHUONG_TIEN,
   DIEM_KHOI_HANH, DIEM_DEN, NGUOI_DUNG, VAI_TRO;
 GO
@@ -166,6 +166,29 @@ CREATE TABLE YEU_THICH (
   ma_tour       INT NOT NULL CONSTRAINT FK_YEU_THICH_TOUR REFERENCES TOUR (ma_tour),
   CONSTRAINT UQ_YEU_THICH_nguoi_tour UNIQUE (ma_nguoi_dung, ma_tour)
 );
+
+/* ========== Chức năng thêm ngoài kế hoạch: yêu cầu tư vấn ========== */
+
+-- Khách gửi ở trang Liên hệ (không cần đăng nhập), nhân viên gọi lại rồi cập nhật trạng thái
+CREATE TABLE YEU_CAU_TU_VAN (
+  ma_yeu_cau    INT IDENTITY(1, 1) CONSTRAINT PK_YEU_CAU_TU_VAN PRIMARY KEY,
+  ho_ten        NVARCHAR(100)  NOT NULL,
+  so_dien_thoai VARCHAR(15)    NOT NULL,
+  email         VARCHAR(100)   NULL,
+  noi_dung      NVARCHAR(1000) NOT NULL,
+  ngay_gui      DATETIME2 NOT NULL CONSTRAINT DF_YEU_CAU_TU_VAN_ngay_gui DEFAULT SYSDATETIME(),
+  trang_thai    VARCHAR(20) NOT NULL
+    CONSTRAINT DF_YEU_CAU_TU_VAN_trang_thai DEFAULT 'moi'
+    CONSTRAINT CK_YEU_CAU_TU_VAN_trang_thai CHECK (trang_thai IN ('moi', 'dang_xu_ly', 'da_xu_ly')),
+  ghi_chu_xu_ly NVARCHAR(500)  NULL, -- ghi chú nội bộ của nhân viên, khách không thấy
+  ngay_cap_nhat DATETIME2 NULL,
+  -- Tour khách hỏi khi gửi từ trang chi tiết tour; NULL khi hỏi chung
+  ma_tour       INT NULL CONSTRAINT FK_YEU_CAU_TU_VAN_TOUR REFERENCES TOUR (ma_tour),
+  -- Tài khoản khách nếu gửi lúc đang đăng nhập; NULL với khách vãng lai
+  ma_khach_hang INT NULL CONSTRAINT FK_YEU_CAU_TU_VAN_KHACH REFERENCES NGUOI_DUNG (ma_nguoi_dung),
+  -- Nhân viên cập nhật gần nhất
+  ma_nhan_vien  INT NULL CONSTRAINT FK_YEU_CAU_TU_VAN_NHAN_VIEN REFERENCES NGUOI_DUNG (ma_nguoi_dung)
+);
 GO
 
-PRINT N'Đã tạo xong 14 bảng. Tiếp theo: chạy seed.sql.';
+PRINT N'Đã tạo xong 15 bảng. Tiếp theo: chạy seed.sql.';
