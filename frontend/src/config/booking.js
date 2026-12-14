@@ -19,7 +19,7 @@ export const NOT_FULLY_PAID_FILTER = 'chua_tra_du';
 
 // Icon giống cột Thanh toán ở Footer
 export const PAYMENT_METHODS = [
-  { value: 'Chuyển khoản', note: 'Nhân viên gửi số tài khoản khi gọi xác nhận đơn', icon: faBuildingColumns },
+  { value: 'Chuyển khoản', note: 'Số tài khoản và mã QR hiện trong chi tiết đơn khi đơn được xác nhận', icon: faBuildingColumns },
   { value: 'Tiền mặt', note: 'Thanh toán tại văn phòng công ty', icon: faMoneyBillWave },
 ];
 

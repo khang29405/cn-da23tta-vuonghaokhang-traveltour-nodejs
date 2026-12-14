@@ -17,6 +17,7 @@ import {
   faPhone,
   faReceipt,
   faRotateRight,
+  faTriangleExclamation,
   faUserGroup,
   faPen,
   faTrashCan,
@@ -25,6 +26,7 @@ import {
 import TourImage from '../../components/TourImage/TourImage.jsx';
 import StatusBadge from '../../components/StatusBadge/StatusBadge.jsx';
 import BookingProgress from './BookingProgress.jsx';
+import BankTransferPanel from './BankTransferPanel.jsx';
 import CancelBookingDialog, { CancelRequestDialog } from './CancelBookingDialog.jsx';
 import { CancellationSettlement } from '../../components/CancellationEstimate/CancellationEstimate.jsx';
 import StarRating from '../../components/StarRating/StarRating.jsx';
@@ -46,7 +48,7 @@ import {
   formatWeekday,
   toDateInputValue,
 } from '../../utils/format.js';
-import { getMinimumDeposit, getPaymentDeadline, isLateBooking } from '../../utils/bookingPolicy.js';
+import { canPayDeposit, getMinimumDeposit, getPaymentDeadline } from '../../utils/bookingPolicy.js';
 import bookingPolicy from '../../config/bookingPolicy.js';
 import PolicyLink from '../../components/PolicyLink/PolicyLink.jsx';
 import './MyBookingDetailPage.css';
@@ -54,9 +56,11 @@ import './MyBookingDetailPage.css';
 // Dòng ngắn dưới thanh tiến trình, nói khách đang chờ việc gì
 const NEXT_STEP_TEXT = {
   cho_xac_nhan: 'Nhân viên sẽ gọi số liên hệ để xác nhận đơn và hướng dẫn thanh toán.',
-  da_xac_nhan: 'Đơn đã được xác nhận. Vui lòng thanh toán theo hướng dẫn của nhân viên trước ngày khởi hành.',
+  da_xac_nhan: 'Đơn đã được xác nhận. Vui lòng chuyển khoản theo thông tin bên dưới hoặc trả tại văn phòng trước hạn.',
   hoan_tat: 'Chuyến đi đã hoàn tất. Cảm ơn bạn đã đồng hành cùng chúng tôi!',
 };
+const FULLY_PAID_TEXT = 'Đơn đã được xác nhận và đã thanh toán đủ. Hẹn gặp bạn tại điểm hẹn vào ngày khởi hành.';
+const DEPARTURE_CANCELLED_TEXT = 'Lịch khởi hành đã bị hủy, đơn đang chờ nhân viên xử lý.';
 
 // Chỉ dùng các mốc có thời gian thật trong CSDL (đặt đơn, từng phiếu thu, hủy), mới nhất trước
 const buildTimeline = (booking) => {
@@ -269,8 +273,10 @@ const MyBookingDetailPage = () => {
   const paidPercent = Math.min(100, Math.round((paid / booking.tong_tien) * 100));
   const tourPath = `/tour/${booking.ma_tour}`;
   const bookingCode = formatBookingCode(booking.ma_don, booking.ngay_dat);
+  // Quản trị hủy lịch thì đơn không tự hủy theo (nhân viên hủy từng đơn), giữa lúc đó không được mời khách trả tiền
+  const departureCancelled = booking.trang_thai_lich === 'da_huy' && (canCancel || needsStaffToCancel);
   // Nhắc theo chính sách chỉ khi đơn đã xác nhận (đã được hướng dẫn thanh toán) mà chưa trả đủ
-  const showPaymentGuide = needsStaffToCancel && paid < booking.tong_tien;
+  const showPaymentGuide = needsStaffToCancel && paid < booking.tong_tien && !departureCancelled;
 
   return (
     <div className="container order-detail">
@@ -284,6 +290,19 @@ const MyBookingDetailPage = () => {
         <div className={`alert alert--${notice.type} order-detail__notice`} role={notice.type === 'error' ? 'alert' : 'status'}>
           <FontAwesomeIcon icon={notice.type === 'error' ? faCircleExclamation : faCircleCheck} />
           <span>{notice.text}</span>
+        </div>
+      )}
+
+      {departureCancelled && (
+        <div className="alert alert--warning order-detail__notice" role="status">
+          <FontAwesomeIcon icon={faTriangleExclamation} />
+          <span>
+            Lịch khởi hành ngày {formatDateOnly(booking.ngay_khoi_hanh)} đã bị hủy.{' '}
+            {canCancel
+              ? 'Đơn sẽ không được xác nhận, bạn có thể tự hủy đơn miễn phí hoặc chờ nhân viên liên hệ.'
+              : `Nhân viên sẽ liên hệ để hủy đơn${paid > 0 ? ' và hoàn lại tiền bạn đã thanh toán' : ''}. ` +
+                'Vui lòng không chuyển khoản cho đơn này.'}
+          </span>
         </div>
       )}
 
@@ -309,11 +328,21 @@ const MyBookingDetailPage = () => {
               ) : (
                 <div className="order-detail__progress">
                   <BookingProgress status={booking.trang_thai_don} paymentStatus={booking.trang_thai_thanh_toan} />
-                  <p className="order-detail__next">{NEXT_STEP_TEXT[booking.trang_thai_don]}</p>
+                  <p className="order-detail__next">
+                    {departureCancelled
+                      ? DEPARTURE_CANCELLED_TEXT
+                      : needsStaffToCancel && paid >= booking.tong_tien
+                        ? FULLY_PAID_TEXT
+                        : NEXT_STEP_TEXT[booking.trang_thai_don]}
+                  </p>
                 </div>
               )}
             </div>
           </section>
+
+          {showPaymentGuide && (
+            <BankTransferPanel booking={booking} paid={paid} bookingCode={bookingCode} today={today} />
+          )}
 
           {booking.trang_thai_don === 'hoan_tat' && (
             <ReviewPanel
@@ -458,7 +487,7 @@ const MyBookingDetailPage = () => {
             </dl>
             {showPaymentGuide && (
               <ul className="pay-progress__guide">
-                {paid === 0 && !isLateBooking(booking.ngay_khoi_hanh, booking.ngay_dat) && (
+                {paid === 0 && canPayDeposit(booking, paid, today) && (
                   <li>
                     Đặt cọc ít nhất <strong>{formatPrice(getMinimumDeposit(booking.tong_tien))}</strong> (
                     {bookingPolicy.depositPercent}% tổng tiền) trong {bookingPolicy.depositDays} ngày kể từ khi nhân viên xác
@@ -475,7 +504,8 @@ const MyBookingDetailPage = () => {
 
           {isCancelled && booking.ngay_huy && <CancellationSettlement booking={booking} paid={paid} />}
 
-          {(canCancel || needsStaffToCancel) && (
+          {/* Lịch bị hủy thì không tính phí hủy theo ngày như khách tự xin hủy, cảnh báo đầu trang đã hướng dẫn */}
+          {(canCancel || (needsStaffToCancel && !departureCancelled)) && (
             <div className="order-side__cancel">
               <p>
                 {canCancel

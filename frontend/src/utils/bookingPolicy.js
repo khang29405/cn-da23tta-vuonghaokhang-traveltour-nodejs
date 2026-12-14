@@ -22,6 +22,12 @@ export const getPaymentDeadline = (departureDate, bookedAt) => {
 export const isLateBooking = (departureDate, bookedAt) =>
   getPaymentDeadline(departureDate, bookedAt) < addDays(bookedAt.slice(0, 10), bookingPolicy.depositDays);
 
+// Còn mời cọc khi chưa đủ cọc, không phải đơn sát ngày và chưa tới hạn trả đủ (tới hạn thì phải trả đủ luôn)
+export const canPayDeposit = (booking, paid, today) =>
+  paid < getMinimumDeposit(booking.tong_tien) &&
+  !isLateBooking(booking.ngay_khoi_hanh, booking.ngay_dat) &&
+  getPaymentDeadline(booking.ngay_khoi_hanh, booking.ngay_dat) > today;
+
 // Chỉ đơn đã xác nhận còn nợ mới cần nhắc; đơn chờ xác nhận chưa được hướng dẫn thanh toán
 export const getPaymentReminder = (booking, today) => {
   if (booking.trang_thai_don !== 'da_xac_nhan' || booking.trang_thai_thanh_toan === 'da_thanh_toan') return null;

@@ -151,8 +151,9 @@ const PolicyPage = () => (
             ))}
           </ol>
           <p className="policy-note">
-            Thanh toán bằng tiền mặt tại văn phòng hoặc chuyển khoản ngân hàng. Mỗi khoản tiền công ty nhận được đều ghi vào
-            đơn, bạn xem lại trong mục <Link to={MY_BOOKINGS_PATH}>Đơn của tôi</Link>.
+            Thanh toán bằng tiền mặt tại văn phòng hoặc chuyển khoản ngân hàng (số tài khoản và mã QR hiện trong chi tiết
+            đơn khi đơn được xác nhận). Mỗi khoản tiền công ty nhận được đều ghi vào đơn, bạn xem lại trong mục{' '}
+            <Link to={MY_BOOKINGS_PATH}>Đơn của tôi</Link>.
           </p>
         </Section>
 
