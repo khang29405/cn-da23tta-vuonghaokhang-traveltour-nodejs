@@ -21,6 +21,15 @@ const siteInfo = {
     { type: 'cash', label: 'Tiền mặt tại văn phòng' },
     { type: 'bank', label: 'Chuyển khoản ngân hàng' },
   ],
+  // Tài khoản thật nên quét QR là ra đúng người nhận. bankBin là mã ngân hàng theo NAPAS (MB Bank = 970422),
+  // đổi ngân hàng thì phải đổi cả mã này, không thì QR trỏ sai ngân hàng
+  bankAccount: {
+    bankName: 'MB Bank (Ngân hàng TMCP Quân đội)',
+    bankShortName: 'MB Bank',
+    bankBin: '970422',
+    accountNumber: '6000974714067',
+    accountName: 'VUONG HAO KHANG',
+  },
   // Đang trỏ tới trang chủ mạng xã hội; có trang riêng thì thay link
   socials: {
     facebook: 'https://facebook.com/',
