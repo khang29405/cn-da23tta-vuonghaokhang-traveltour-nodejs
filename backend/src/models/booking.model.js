@@ -163,11 +163,12 @@ const DETAIL_FROM = `
   JOIN DIEM_DEN dd        ON dd.ma_diem_den = t.ma_diem_den
   JOIN PHUONG_TIEN pt     ON pt.ma_phuong_tien = t.ma_phuong_tien`;
 
-// Lọc luôn theo khách nên đơn của người khác trả về null giống đơn không tồn tại
+// Lọc luôn theo khách nên đơn của người khác trả về null giống đơn không tồn tại.
+// trang_thai_lich để giao diện không mời khách chuyển khoản khi lịch đã bị hủy mà đơn chưa kịp hủy
 export const findCustomerBookingById = async (id, customerId) => {
   const request = await createRequest();
   const result = await request.input('id', sql.Int, id).input('khachId', sql.Int, customerId).query(`
-    ${DETAIL_SELECT}
+    ${DETAIL_SELECT}, l.trang_thai AS trang_thai_lich
     ${DETAIL_FROM}
     WHERE d.ma_don = @id AND d.ma_khach_hang = @khachId`);
   return result.recordset[0] ?? null;

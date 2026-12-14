@@ -21,11 +21,12 @@ const formatMoney = (amount) => `${amount.toLocaleString('vi-VN')} đ`;
 
 const optionalDate = (value, label) => (value === undefined || value === '' ? null : requireDate(value, label));
 
-// "12" hoặc "#12": tìm thêm đơn số 12; "DH261128-0012" (mã hiển thị trên giao diện): chỉ đơn 12 đặt ngày 28/11/2026
+// "12" hoặc "#12": tìm thêm đơn số 12; "DH261128-0012" (mã hiển thị trên giao diện): chỉ đơn 12 đặt ngày 28/11/2026.
+// Nhận cả "DH2611280012", "DH261128 0012" vì nhiều app ngân hàng bỏ dấu gạch trong nội dung chuyển khoản
 const parseBookingCode = (keyword) => {
   const plain = /^#?(\d{1,9})$/.exec(keyword);
   if (plain) return { id: Number(plain[1]) };
-  const full = /^DH(\d{2})(\d{2})(\d{2})-(\d{1,9})$/i.exec(keyword);
+  const full = /^DH(\d{2})(\d{2})(\d{2})[-\s]?(\d{1,9})$/i.exec(keyword);
   if (!full) return null;
   const [, yy, mm, dd, id] = full;
   return { id: Number(id), bookedOn: `20${yy}-${mm}-${dd}` };

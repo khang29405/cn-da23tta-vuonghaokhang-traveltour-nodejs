@@ -3864,7 +3864,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"ma_lich_khoi_hanh\": 16,\n  \"so_luong_khach\": 2,\n  \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n  \"so_dien_thoai_lien_he\": \"0901000003\",\n  \"ghi_chu\": \"Cần 1 phòng đôi\",\n  \"phuong_thuc\": \"Chuyển khoản\"\n}",
+                  "raw": "{\n  \"ma_lich_khoi_hanh\": 9,\n  \"so_luong_khach\": 2,\n  \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n  \"so_dien_thoai_lien_he\": \"0901000003\",\n  \"ghi_chu\": \"Cần 1 phòng đôi\",\n  \"phuong_thuc\": \"Chuyển khoản\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3882,7 +3882,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"success\": true,\n    \"message\": \"Đặt tour thành công, đơn đang chờ xác nhận\",\n    \"data\": {\n        \"ma_don\": 13,\n        \"ngay_dat\": \"2026-12-02T17:43:27\",\n        \"so_luong_khach\": 2,\n        \"don_gia\": 1190000,\n        \"tong_tien\": 2380000,\n        \"trang_thai_don\": \"cho_xac_nhan\",\n        \"ma_lich_khoi_hanh\": 16,\n        \"ngay_khoi_hanh\": \"2026-12-12\",\n        \"ma_tour\": 7,\n        \"ten_tour\": \"Ninh Bình trong ngày: Tràng An và hang Múa\",\n        \"so_ngay\": 1,\n        \"so_dem\": 0,\n        \"anh_dai_dien\": null,\n        \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n        \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n        \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai_lien_he\": \"0901000003\",\n        \"ghi_chu\": \"Cần 1 phòng đôi\",\n        \"ngay_huy\": null,\n        \"ten_diem_khoi_hanh\": \"Hà Nội\",\n        \"ten_diem_den\": \"Ninh Bình\",\n        \"ten_phuong_tien\": \"Ô tô\",\n        \"thanh_toan\": [],\n        \"danh_gia\": null\n    }\n}"
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đặt tour thành công, đơn đang chờ xác nhận\",\n    \"data\": {\n        \"ma_don\": 108,\n        \"ngay_dat\": \"2026-12-13T23:21:31\",\n        \"so_luong_khach\": 2,\n        \"don_gia\": 5490000,\n        \"tong_tien\": 10980000,\n        \"trang_thai_don\": \"cho_xac_nhan\",\n        \"ma_lich_khoi_hanh\": 9,\n        \"ngay_khoi_hanh\": \"2026-12-21\",\n        \"ma_tour\": 3,\n        \"ten_tour\": \"Nha Trang 4 ngày 3 đêm: vịnh Nha Trang và tắm bùn khoáng\",\n        \"so_ngay\": 4,\n        \"so_dem\": 3,\n        \"anh_dai_dien\": \"/uploads/tour-demo-nha-trang-1.jpg\",\n        \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n        \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n        \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai_lien_he\": \"0901000003\",\n        \"ghi_chu\": \"Cần 1 phòng đôi\",\n        \"ngay_huy\": null,\n        \"ten_diem_khoi_hanh\": \"Hà Nội\",\n        \"ten_diem_den\": \"Nha Trang\",\n        \"ten_phuong_tien\": \"Máy bay\",\n        \"trang_thai_lich\": \"mo\",\n        \"thanh_toan\": [],\n        \"danh_gia\": null\n    }\n}"
             },
             {
               "name": "400 Số điện thoại sai",
@@ -4634,7 +4634,7 @@
                 "{{bookingId}}"
               ]
             },
-            "description": "Chi tiết một đơn của chính mình: thông tin trong lịch sử, thêm `phuong_thuc_thanh_toan`, người liên hệ, ghi chú, `ngay_huy`, điểm khởi hành, điểm đến, phương tiện và `thanh_toan` (các phiếu thu đã ghi nhận, cũ trước; đơn chưa trả tiền thì rỗng).\n\n**Thành công:** 200 \"Chi tiết đơn đặt tour\".\n\n**Lỗi chính:**\n- 404 \"Không tìm thấy đơn đặt tour\": đơn không tồn tại **hoặc là đơn của khách khác** (không báo 403 để không lộ mã đơn nào đang có)\n- 400 \"Mã không hợp lệ\"\n- 401, 403 như mô tả của thư mục\n\nCó thêm `danh_gia`: đánh giá của đơn (`ma_danh_gia`, `so_sao`, `noi_dung`, `ngay_danh_gia`, `trang_thai_hien_thi`, `ma_don`) hoặc `null` khi chưa đánh giá."
+            "description": "Chi tiết một đơn của chính mình: thông tin trong lịch sử, thêm `phuong_thuc_thanh_toan`, người liên hệ, ghi chú, `ngay_huy`, điểm khởi hành, điểm đến, phương tiện, `trang_thai_lich` (trạng thái lịch khởi hành: `mo`, `het_cho`, `da_khoi_hanh`, `da_huy`; lịch đã `da_huy` mà đơn chưa hủy thì giao diện báo khách không chuyển khoản, chờ nhân viên xử lý) và `thanh_toan` (các phiếu thu đã ghi nhận, cũ trước; đơn chưa trả tiền thì rỗng).\n\n**Thành công:** 200 \"Chi tiết đơn đặt tour\".\n\n**Lỗi chính:**\n- 404 \"Không tìm thấy đơn đặt tour\": đơn không tồn tại **hoặc là đơn của khách khác** (không báo 403 để không lộ mã đơn nào đang có)\n- 400 \"Mã không hợp lệ\"\n- 401, 403 như mô tả của thư mục\n\nCó thêm `danh_gia`: đánh giá của đơn (`ma_danh_gia`, `so_sao`, `noi_dung`, `ngay_danh_gia`, `trang_thai_hien_thi`, `ma_don`) hoặc `null` khi chưa đánh giá."
           },
           "response": [
             {
@@ -4643,13 +4643,13 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{baseURL}}/bookings/13",
+                  "raw": "{{baseURL}}/bookings/108",
                   "host": [
                     "{{baseURL}}"
                   ],
                   "path": [
                     "bookings",
-                    "13"
+                    "108"
                   ]
                 }
               },
@@ -4663,7 +4663,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"success\": true,\n    \"message\": \"Chi tiết đơn đặt tour\",\n    \"data\": {\n        \"ma_don\": 13,\n        \"ngay_dat\": \"2026-12-02T17:43:27\",\n        \"so_luong_khach\": 2,\n        \"don_gia\": 1190000,\n        \"tong_tien\": 2380000,\n        \"trang_thai_don\": \"cho_xac_nhan\",\n        \"ma_lich_khoi_hanh\": 16,\n        \"ngay_khoi_hanh\": \"2026-12-12\",\n        \"ma_tour\": 7,\n        \"ten_tour\": \"Ninh Bình trong ngày: Tràng An và hang Múa\",\n        \"so_ngay\": 1,\n        \"so_dem\": 0,\n        \"anh_dai_dien\": null,\n        \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n        \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n        \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai_lien_he\": \"0901000003\",\n        \"ghi_chu\": \"Cần 1 phòng đôi\",\n        \"ngay_huy\": null,\n        \"ten_diem_khoi_hanh\": \"Hà Nội\",\n        \"ten_diem_den\": \"Ninh Bình\",\n        \"ten_phuong_tien\": \"Ô tô\",\n        \"thanh_toan\": [],\n        \"danh_gia\": null\n    }\n}"
+              "body": "{\n    \"success\": true,\n    \"message\": \"Chi tiết đơn đặt tour\",\n    \"data\": {\n        \"ma_don\": 108,\n        \"ngay_dat\": \"2026-12-13T23:21:31\",\n        \"so_luong_khach\": 2,\n        \"don_gia\": 5490000,\n        \"tong_tien\": 10980000,\n        \"trang_thai_don\": \"cho_xac_nhan\",\n        \"ma_lich_khoi_hanh\": 9,\n        \"ngay_khoi_hanh\": \"2026-12-21\",\n        \"ma_tour\": 3,\n        \"ten_tour\": \"Nha Trang 4 ngày 3 đêm: vịnh Nha Trang và tắm bùn khoáng\",\n        \"so_ngay\": 4,\n        \"so_dem\": 3,\n        \"anh_dai_dien\": \"/uploads/tour-demo-nha-trang-1.jpg\",\n        \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n        \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n        \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai_lien_he\": \"0901000003\",\n        \"ghi_chu\": \"Cần 1 phòng đôi\",\n        \"ngay_huy\": null,\n        \"ten_diem_khoi_hanh\": \"Hà Nội\",\n        \"ten_diem_den\": \"Nha Trang\",\n        \"ten_phuong_tien\": \"Máy bay\",\n        \"trang_thai_lich\": \"mo\",\n        \"thanh_toan\": [],\n        \"danh_gia\": null\n    }\n}"
             },
             {
               "name": "200 Đơn đã hoàn tất, có đánh giá",
@@ -4671,13 +4671,13 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{baseURL}}/bookings/1",
+                  "raw": "{{baseURL}}/bookings/67",
                   "host": [
                     "{{baseURL}}"
                   ],
                   "path": [
                     "bookings",
-                    "1"
+                    "67"
                   ]
                 }
               },
@@ -4691,7 +4691,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"success\": true,\n    \"message\": \"Chi tiết đơn đặt tour\",\n    \"data\": {\n        \"ma_don\": 1,\n        \"ngay_dat\": \"2026-10-23T09:00:00\",\n        \"so_luong_khach\": 4,\n        \"don_gia\": 4590000,\n        \"tong_tien\": 18360000,\n        \"trang_thai_don\": \"hoan_tat\",\n        \"ma_lich_khoi_hanh\": 1,\n        \"ngay_khoi_hanh\": \"2026-11-12\",\n        \"ma_tour\": 1,\n        \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n        \"so_ngay\": 3,\n        \"so_dem\": 2,\n        \"anh_dai_dien\": null,\n        \"trang_thai_thanh_toan\": \"da_thanh_toan\",\n        \"phuong_thuc_thanh_toan\": \"Tiền mặt\",\n        \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai_lien_he\": \"0901000003\",\n        \"ghi_chu\": null,\n        \"ngay_huy\": null,\n        \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n        \"ten_diem_den\": \"Phú Quốc\",\n        \"ten_phuong_tien\": \"Máy bay\",\n        \"thanh_toan\": [\n            {\n                \"ma_thanh_toan\": 1,\n                \"phuong_thuc\": \"Tiền mặt\",\n                \"so_tien\": 18360000,\n                \"ngay_ghi_nhan\": \"2026-11-05T10:00:00\"\n            }\n        ],\n        \"danh_gia\": {\n            \"ma_danh_gia\": 1,\n            \"so_sao\": 5,\n            \"noi_dung\": \"Gia đình mình đi 4 người, các bé rất thích công viên nước. Sẽ quay lại.\",\n            \"ngay_danh_gia\": \"2026-11-15T20:00:00\",\n            \"trang_thai_hien_thi\": true,\n            \"ma_don\": 1\n        }\n    }\n}"
+              "body": "{\n    \"success\": true,\n    \"message\": \"Chi tiết đơn đặt tour\",\n    \"data\": {\n        \"ma_don\": 67,\n        \"ngay_dat\": \"2026-09-26T09:00:00\",\n        \"so_luong_khach\": 4,\n        \"don_gia\": 4590000,\n        \"tong_tien\": 18360000,\n        \"trang_thai_don\": \"hoan_tat\",\n        \"ma_lich_khoi_hanh\": 65,\n        \"ngay_khoi_hanh\": \"2026-10-16\",\n        \"ma_tour\": 1,\n        \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n        \"so_ngay\": 3,\n        \"so_dem\": 2,\n        \"anh_dai_dien\": \"/uploads/tour-demo-phu-quoc-1.jpg\",\n        \"trang_thai_thanh_toan\": \"da_thanh_toan\",\n        \"phuong_thuc_thanh_toan\": \"Tiền mặt\",\n        \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai_lien_he\": \"0901000003\",\n        \"ghi_chu\": null,\n        \"ngay_huy\": null,\n        \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n        \"ten_diem_den\": \"Phú Quốc\",\n        \"ten_phuong_tien\": \"Máy bay\",\n        \"trang_thai_lich\": \"da_khoi_hanh\",\n        \"thanh_toan\": [\n            {\n                \"ma_thanh_toan\": 43,\n                \"phuong_thuc\": \"Tiền mặt\",\n                \"so_tien\": 18360000,\n                \"ngay_ghi_nhan\": \"2026-10-09T10:00:00\"\n            }\n        ],\n        \"danh_gia\": {\n            \"ma_danh_gia\": 22,\n            \"so_sao\": 5,\n            \"noi_dung\": \"Gia đình mình đi 4 người, các bé rất thích công viên nước. Sẽ quay lại.\",\n            \"ngay_danh_gia\": \"2026-10-19T20:00:00\",\n            \"trang_thai_hien_thi\": true,\n            \"ma_don\": 67\n        }\n    }\n}"
             },
             {
               "name": "404 Đơn của khách hàng khác",
@@ -4811,13 +4811,13 @@
                 "method": "PUT",
                 "header": [],
                 "url": {
-                  "raw": "{{baseURL}}/bookings/14/cancel",
+                  "raw": "{{baseURL}}/bookings/108/cancel",
                   "host": [
                     "{{baseURL}}"
                   ],
                   "path": [
                     "bookings",
-                    "14",
+                    "108",
                     "cancel"
                   ]
                 }
@@ -4832,7 +4832,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"success\": true,\n    \"message\": \"Đã hủy đơn đặt tour, số chỗ đã được trả lại\",\n    \"data\": {\n        \"ma_don\": 14,\n        \"ngay_dat\": \"2026-12-02T17:43:27\",\n        \"so_luong_khach\": 1,\n        \"don_gia\": 2890000,\n        \"tong_tien\": 2890000,\n        \"trang_thai_don\": \"da_huy\",\n        \"ma_lich_khoi_hanh\": 5,\n        \"ngay_khoi_hanh\": \"2026-12-09\",\n        \"ma_tour\": 2,\n        \"ten_tour\": \"Đà Lạt 3 ngày 2 đêm: Langbiang và đồi chè Cầu Đất\",\n        \"so_ngay\": 3,\n        \"so_dem\": 2,\n        \"anh_dai_dien\": null,\n        \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n        \"phuong_thuc_thanh_toan\": \"Tiền mặt\",\n        \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai_lien_he\": \"0901000003\",\n        \"ghi_chu\": null,\n        \"ngay_huy\": \"2026-12-02T17:43:27\",\n        \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n        \"ten_diem_den\": \"Đà Lạt\",\n        \"ten_phuong_tien\": \"Ô tô\",\n        \"thanh_toan\": [],\n        \"danh_gia\": null\n    }\n}"
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã hủy đơn đặt tour, số chỗ đã được trả lại\",\n    \"data\": {\n        \"ma_don\": 108,\n        \"ngay_dat\": \"2026-12-13T23:21:31\",\n        \"so_luong_khach\": 2,\n        \"don_gia\": 5490000,\n        \"tong_tien\": 10980000,\n        \"trang_thai_don\": \"da_huy\",\n        \"ma_lich_khoi_hanh\": 9,\n        \"ngay_khoi_hanh\": \"2026-12-21\",\n        \"ma_tour\": 3,\n        \"ten_tour\": \"Nha Trang 4 ngày 3 đêm: vịnh Nha Trang và tắm bùn khoáng\",\n        \"so_ngay\": 4,\n        \"so_dem\": 3,\n        \"anh_dai_dien\": \"/uploads/tour-demo-nha-trang-1.jpg\",\n        \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n        \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n        \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai_lien_he\": \"0901000003\",\n        \"ghi_chu\": \"Cần 1 phòng đôi\",\n        \"ngay_huy\": \"2026-12-13T23:21:31\",\n        \"ten_diem_khoi_hanh\": \"Hà Nội\",\n        \"ten_diem_den\": \"Nha Trang\",\n        \"ten_phuong_tien\": \"Máy bay\",\n        \"trang_thai_lich\": \"mo\",\n        \"thanh_toan\": [],\n        \"danh_gia\": null\n    }\n}"
             },
             {
               "name": "400 Đơn đã hủy trước đó",
@@ -5148,7 +5148,7 @@
                 }
               ]
             },
-            "description": "Danh sách mọi đơn đặt tour, phân trang (`page`, `limit` như quy ước chung).\n\n**Query (đều không bắt buộc, kết hợp được):**\n- `status`: `cho_xac_nhan`, `da_xac_nhan`, `hoan_tat`, `da_huy`\n- `paymentStatus`: `chua_thanh_toan`, `da_dat_coc`, `da_thanh_toan`, hoặc `chua_tra_du` (gộp chưa thanh toán và đã đặt cọc: đơn còn nợ; ô \"Còn phải thu\" của trang thống kê dẫn sang bộ lọc này cùng `status=da_xac_nhan`)\n- `keyword`: tên tài khoản khách, tên người liên hệ (không phân biệt dấu), số điện thoại liên hệ, email khách. Nhập số (`12`, `#12`) thì tìm thêm đơn số 12; nhập mã hiển thị (`DH261128-0012`) thì chỉ ra đúng đơn 12 đặt ngày 28/11/2026\n- `departureFrom`, `departureTo`: khoảng ngày khởi hành, dạng `YYYY-MM-DD`\n- `bookedFrom`, `bookedTo`: khoảng ngày đặt, dạng `YYYY-MM-DD`, tính cả ngày đầu và ngày cuối\n- `sort`: `newest` (mặc định, đơn mới đặt trước) hoặc `departure` (ngày khởi hành gần trước)\n\nGiá trị `status`, `paymentStatus`, `sort` sai thì bỏ qua; ngày sai định dạng thì 400.\n\n**Thành công:** 200 \"Danh sách đơn đặt tour\", `data` gồm `items` (mỗi đơn có thêm `ten_khach_hang`, người liên hệ, `tong_da_thu`), `pagination`, `filter` (bộ lọc đã áp dụng), `counts` (số đơn từng trạng thái trên **toàn bộ** đơn, dùng cho các tab).\n\n**Lỗi chính:**\n- 400 \"Ngày khởi hành từ phải có dạng YYYY-MM-DD\" (tương tự cho ngày khởi hành đến, ngày đặt từ, ngày đặt đến; ngày không có thật thì \"… không hợp lệ\")\n- 401, 403 như mô tả của thư mục"
+            "description": "Danh sách mọi đơn đặt tour, phân trang (`page`, `limit` như quy ước chung).\n\n**Query (đều không bắt buộc, kết hợp được):**\n- `status`: `cho_xac_nhan`, `da_xac_nhan`, `hoan_tat`, `da_huy`\n- `paymentStatus`: `chua_thanh_toan`, `da_dat_coc`, `da_thanh_toan`, hoặc `chua_tra_du` (gộp chưa thanh toán và đã đặt cọc: đơn còn nợ; ô \"Còn phải thu\" của trang thống kê dẫn sang bộ lọc này cùng `status=da_xac_nhan`)\n- `keyword`: tên tài khoản khách, tên người liên hệ (không phân biệt dấu), số điện thoại liên hệ, email khách. Nhập số (`12`, `#12`) thì tìm thêm đơn số 12; nhập mã hiển thị (`DH261128-0012`) thì chỉ ra đúng đơn 12 đặt ngày 28/11/2026; mã bỏ dấu gạch (`DH2611280012`) hoặc thay bằng dấu cách (`DH261128 0012`) cũng được, vì nhiều app ngân hàng lược dấu gạch trong nội dung chuyển khoản\n- `departureFrom`, `departureTo`: khoảng ngày khởi hành, dạng `YYYY-MM-DD`\n- `bookedFrom`, `bookedTo`: khoảng ngày đặt, dạng `YYYY-MM-DD`, tính cả ngày đầu và ngày cuối\n- `sort`: `newest` (mặc định, đơn mới đặt trước) hoặc `departure` (ngày khởi hành gần trước)\n\nGiá trị `status`, `paymentStatus`, `sort` sai thì bỏ qua; ngày sai định dạng thì 400.\n\n**Thành công:** 200 \"Danh sách đơn đặt tour\", `data` gồm `items` (mỗi đơn có thêm `ten_khach_hang`, người liên hệ, `tong_da_thu`), `pagination`, `filter` (bộ lọc đã áp dụng), `counts` (số đơn từng trạng thái trên **toàn bộ** đơn, dùng cho các tab).\n\n**Lỗi chính:**\n- 400 \"Ngày khởi hành từ phải có dạng YYYY-MM-DD\" (tương tự cho ngày khởi hành đến, ngày đặt từ, ngày đặt đến; ngày không có thật thì \"… không hợp lệ\")\n- 401, 403 như mô tả của thư mục"
           },
           "response": [
             {
@@ -5222,6 +5222,40 @@
               ],
               "cookie": [],
               "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách đơn đặt tour\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_don\": 3,\n                \"ngay_dat\": \"2026-12-01T16:30:43\",\n                \"so_luong_khach\": 2,\n                \"don_gia\": 3690000,\n                \"tong_tien\": 7380000,\n                \"trang_thai_don\": \"cho_xac_nhan\",\n                \"ma_lich_khoi_hanh\": 9,\n                \"ngay_khoi_hanh\": \"2026-12-10\",\n                \"ma_tour\": 4,\n                \"ten_tour\": \"Hạ Long 2 ngày 1 đêm: ngủ đêm trên du thuyền\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"anh_dai_dien\": null,\n                \"trang_thai_thanh_toan\": \"chua_thanh_toan\",\n                \"ho_ten_lien_he\": \"Nguyễn Thị Lan\",\n                \"so_dien_thoai_lien_he\": \"0912345678\",\n                \"phuong_thuc_thanh_toan\": \"Tiền mặt\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 0\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 10,\n            \"total\": 1,\n            \"totalPages\": 1\n        },\n        \"filter\": {\n            \"status\": null,\n            \"paymentStatus\": null,\n            \"departureFrom\": null,\n            \"departureTo\": null,\n            \"bookedFrom\": null,\n            \"bookedTo\": null,\n            \"sort\": \"newest\",\n            \"keyword\": \"DH261201-0003\"\n        },\n        \"counts\": {\n            \"cho_xac_nhan\": 8,\n            \"da_xac_nhan\": 0,\n            \"da_huy\": 0,\n            \"hoan_tat\": 0,\n            \"all\": 8\n        }\n    }\n}"
+            },
+            {
+              "name": "200 Tìm theo mã đơn không có dấu gạch",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/bookings?keyword=DH2610300076",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "bookings"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": "DH2610300076"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách đơn đặt tour\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_don\": 76,\n                \"ngay_dat\": \"2026-10-30T09:00:00\",\n                \"so_luong_khach\": 2,\n                \"don_gia\": 1190000,\n                \"tong_tien\": 2380000,\n                \"trang_thai_don\": \"hoan_tat\",\n                \"ma_lich_khoi_hanh\": 70,\n                \"ngay_khoi_hanh\": \"2026-11-19\",\n                \"ma_tour\": 14,\n                \"ten_tour\": \"Ninh Bình trong ngày: Tràng An và hang Múa\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"anh_dai_dien\": \"/uploads/tour-demo-ninh-binh-1.jpg\",\n                \"trang_thai_thanh_toan\": \"da_thanh_toan\",\n                \"ho_ten_lien_he\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai_lien_he\": \"0901000003\",\n                \"phuong_thuc_thanh_toan\": \"Chuyển khoản\",\n                \"ten_khach_hang\": \"Phạm Gia Bảo\",\n                \"tong_da_thu\": 2380000\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 10,\n            \"total\": 1,\n            \"totalPages\": 1\n        },\n        \"filter\": {\n            \"status\": null,\n            \"paymentStatus\": null,\n            \"departureFrom\": null,\n            \"departureTo\": null,\n            \"bookedFrom\": null,\n            \"bookedTo\": null,\n            \"sort\": \"newest\",\n            \"keyword\": \"DH2610300076\"\n        },\n        \"counts\": {\n            \"cho_xac_nhan\": 26,\n            \"da_xac_nhan\": 11,\n            \"da_huy\": 12,\n            \"hoan_tat\": 20,\n            \"all\": 69\n        }\n    }\n}"
             },
             {
               "name": "200 Tìm theo tên người liên hệ (không dấu)",
