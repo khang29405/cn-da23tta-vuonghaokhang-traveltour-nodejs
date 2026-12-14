@@ -4,6 +4,7 @@ import Modal from '../../components/Modal/Modal.jsx';
 import TourImage from '../../components/TourImage/TourImage.jsx';
 import CancellationEstimate from '../../components/CancellationEstimate/CancellationEstimate.jsx';
 import bookingPolicy from '../../config/bookingPolicy.js';
+import siteInfo from '../../config/siteInfo.js';
 import { SELLING_STATUSES } from '../admin/tour/departureStatus.js';
 import { toAssetUrl } from '../../utils/assetUrl.js';
 import { addDays, formatDateOnly, formatPrice, formatWeekday } from '../../utils/format.js';
@@ -120,8 +121,18 @@ export const ConfirmBookingDialog = ({ booking, code, paymentGuide, ...props }) 
               ]
             : []),
           ['Thanh toán đủ', formatPrice(booking.tong_tien), `chậm nhất ngày ${formatDateOnly(paymentGuide.deadline)}`],
+          [
+            'Chuyển khoản',
+            `${siteInfo.bankAccount.bankShortName} ${siteInfo.bankAccount.accountNumber}`,
+            <>
+              {siteInfo.bankAccount.accountName}, nội dung <span className="action-rows__nowrap">{code}</span>
+            </>,
+          ],
         ]}
       />
+      <p className="action-dialog__note">
+        Mã QR (điền sẵn số tiền, nội dung) hiện trong chi tiết đơn của khách ngay khi đơn được xác nhận.
+      </p>
     </section>
 
     <p className="action-dialog__note">Sau khi xác nhận, khách không tự hủy đơn trên website được nữa.</p>

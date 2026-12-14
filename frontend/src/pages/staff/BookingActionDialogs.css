@@ -122,6 +122,10 @@
   color: var(--color-primary);
 }
 
+.action-rows .action-rows__nowrap {
+  white-space: nowrap;
+}
+
 .action-rows dd a svg {
   margin-right: 4px;
   font-size: var(--text-xs);
