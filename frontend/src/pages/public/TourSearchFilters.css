@@ -22,67 +22,11 @@
   font-weight: 700;
 }
 
-.type-options {
-  display: grid;
-  gap: 2px;
-}
-
-.type-option {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  min-height: 34px;
-  padding: 3px var(--space-2) 3px 3px;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  background: none;
-  font-size: var(--text-sm);
-  text-align: left;
-  color: var(--color-text);
-  cursor: pointer;
-  transition: background var(--transition), border-color var(--transition);
-}
-
-.type-option:hover {
-  background: var(--color-bg);
-}
-
-/* Không in đậm khi chọn để tên dài không bị xuống dòng */
-.type-option--selected,
-.type-option--selected:hover {
-  border-color: var(--type-color);
-  background: var(--type-soft);
-  color: var(--type-color);
-}
-
-.type-option__icon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: var(--radius-sm);
-  background: var(--type-soft);
-  font-size: 0.75rem;
-  color: var(--type-color);
-}
-
-.type-option--selected .type-option__icon {
-  background: var(--type-color);
-  color: #fff;
-}
-
-.type-option__name {
-  flex: 1;
-  min-width: 0;
-}
-
-.type-options .filter-skeleton {
+.radio-options .filter-skeleton {
   height: 30px;
 }
 
-.type-options .filter-skeleton:nth-child(odd) {
+.radio-options .filter-skeleton:nth-child(odd) {
   width: 80%;
 }
 
@@ -121,7 +65,28 @@
   outline-offset: 2px;
 }
 
+/* Cố định bề rộng để tên các loại tour thẳng hàng dù icon rộng hẹp khác nhau */
+.radio-option__icon {
+  flex-shrink: 0;
+  width: 16px;
+  color: var(--color-primary);
+}
+
 .radio-option:has(input:checked) {
   font-weight: 600;
   color: var(--color-primary);
+}
+
+/* Không có nút tròn thì dòng đang chọn tô nền, viền focus chuyển lên cả dòng */
+.radio-option--icon {
+  position: relative;
+}
+
+.radio-option--icon:has(input:checked) {
+  background: var(--color-primary-soft);
+}
+
+.radio-option--icon:has(input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }

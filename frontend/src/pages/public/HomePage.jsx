@@ -18,7 +18,7 @@ import DestinationSearchField from '../../components/SearchFields/DestinationSea
 import TourSearchPanel from '../../components/SearchFields/TourSearchPanel.jsx';
 import FeaturedDestinations from './FeaturedDestinations.jsx';
 import heroSlides from '../../config/heroSlides.js';
-import { getTourTypeStyle, tourTypeCssVars } from '../../config/tourTypeStyles.js';
+import { getTourTypeStyle } from '../../config/tourTypeStyles.js';
 import { getHomeTours } from '../../api/publicTourApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
 import { useReveal } from '../../hooks/useReveal.js';
@@ -92,12 +92,9 @@ const TourTypeTabs = ({ groups, activeId, onSelect }) => (
           role="tab"
           aria-selected={isActive}
           className={`type-tabs__tab${isActive ? ' type-tabs__tab--active' : ''}`}
-          style={tourTypeCssVars(group.ten_loai_tour)}
           onClick={() => onSelect(group.ma_loai_tour)}
         >
-          <span className="type-tabs__icon">
-            <FontAwesomeIcon icon={icon} />
-          </span>
+          <FontAwesomeIcon icon={icon} />
           {group.ten_loai_tour}
         </button>
       );

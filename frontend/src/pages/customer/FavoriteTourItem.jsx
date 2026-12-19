@@ -4,7 +4,7 @@ import { faCalendarDays, faHourglassHalf, faStar, faUserGroup } from '@fortaweso
 import TourImage from '../../components/TourImage/TourImage.jsx';
 import FavoriteButton from '../../components/FavoriteButton/FavoriteButton.jsx';
 import { FEW_SEATS } from '../../components/TourCard/TourCard.jsx';
-import { getTourTypeStyle, tourTypeCssVars } from '../../config/tourTypeStyles.js';
+import { getTourTypeStyle } from '../../config/tourTypeStyles.js';
 import { bookingPath } from '../../config/booking.js';
 import { toAssetUrl } from '../../utils/assetUrl.js';
 import {
@@ -26,19 +26,18 @@ const getCountdown = (date, today) => {
 
 // Một hàng trong trang Tour yêu thích: đủ thông tin để so sánh và đặt ngay (giống mục "Đã lưu" của các trang đặt chỗ)
 const FavoriteTourItem = ({ tour, today }) => {
-  const typeStyle = getTourTypeStyle(tour.ten_loai_tour);
   const tourPath = `/tour/${tour.ma_tour}`;
   const date = tour.ngay_khoi_hanh_gan_nhat;
   const seatsLeft = tour.so_cho_con_lai_gan_nhat;
 
   return (
-    <article className="favorite-item" style={tourTypeCssVars(tour.ten_loai_tour)}>
+    <article className="favorite-item">
       <div className="favorite-item__media">
         <Link to={tourPath} tabIndex={-1} aria-hidden="true" className="favorite-item__image-link">
           <TourImage src={toAssetUrl(tour.anh_dai_dien)} alt="" imageClassName="favorite-item__image" lazy />
         </Link>
         <span className="favorite-item__type">
-          <FontAwesomeIcon icon={typeStyle.icon} />
+          <FontAwesomeIcon icon={getTourTypeStyle(tour.ten_loai_tour).icon} />
           {tour.ten_loai_tour}
         </span>
         <FavoriteButton tour={tour} />

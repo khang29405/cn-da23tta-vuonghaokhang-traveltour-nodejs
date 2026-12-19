@@ -40,6 +40,14 @@ export const getPaymentReminder = (booking, today) => {
   return { type: 'normal', deadline, daysLeft };
 };
 
+export const getReturnDate = (booking) => addDays(booking.ngay_khoi_hanh, booking.so_ngay - 1);
+
+// Cùng điều kiện backend kiểm tra khi hoàn tất (manageBooking.service.js): hệ thống không tự hoàn tất, chỉ nhắc nhân viên
+export const isReadyToComplete = (booking, today) =>
+  booking.trang_thai_don === 'da_xac_nhan' &&
+  booking.trang_thai_thanh_toan === 'da_thanh_toan' &&
+  getReturnDate(booking) < today;
+
 // Phí chỉ phụ thuộc số ngày còn lại trước khởi hành; hoàn = đã thu − phí, âm thì 0 (khách chỉ mất phần đã trả)
 export const getCancellationEstimate = (booking, paid, today) => {
   const daysLeft = daysBetween(today, booking.ngay_khoi_hanh);

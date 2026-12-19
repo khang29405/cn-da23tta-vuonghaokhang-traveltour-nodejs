@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import TourImage from '../TourImage/TourImage.jsx';
 import FavoriteButton from '../FavoriteButton/FavoriteButton.jsx';
-import { getTourTypeStyle, tourTypeCssVars } from '../../config/tourTypeStyles.js';
+import { getTourTypeStyle } from '../../config/tourTypeStyles.js';
 import { faStar } from '@fortawesome/free-solid-svg-icons';
 import { formatDayMonth, formatDuration, formatPrice, formatRating, formatWeekdayShort } from '../../utils/format.js';
 import { toAssetUrl } from '../../utils/assetUrl.js';
@@ -12,17 +12,17 @@ import './TourCard.css';
 export const FEW_SEATS = 5;
 
 const TourCard = ({ tour }) => {
-  const typeStyle = getTourTypeStyle(tour.ten_loai_tour);
   const date = tour.ngay_khoi_hanh_gan_nhat;
   const seatsLeft = tour.so_cho_con_lai_gan_nhat;
 
   return (
-    <article className="tour-card" style={tourTypeCssVars(tour.ten_loai_tour)}>
+    <article className="tour-card">
       <Link to={`/tour/${tour.ma_tour}`} className="tour-card__link">
         <div className="tour-card__media">
           <TourImage src={toAssetUrl(tour.anh_dai_dien)} alt={tour.ten_tour} imageClassName="tour-card__image" lazy />
+          {/* Icon một màu chính, không tô mỗi loại một màu: ảnh tour đã đủ màu, thêm màu theo loại trông rối */}
           <span className="tour-card__type">
-            <FontAwesomeIcon icon={typeStyle.icon} />
+            <FontAwesomeIcon icon={getTourTypeStyle(tour.ten_loai_tour).icon} />
             {tour.ten_loai_tour}
           </span>
         </div>

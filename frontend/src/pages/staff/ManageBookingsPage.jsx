@@ -9,7 +9,7 @@ import PaymentReminderBadge from './PaymentReminderBadge.jsx';
 import { getManageBookings } from '../../api/manageBookingApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
 import { BOOKING_STATUS, PAYMENT_STATUS } from '../../config/booking.js';
-import { getPaymentReminder } from '../../utils/bookingPolicy.js';
+import { getPaymentReminder, getReturnDate, isReadyToComplete } from '../../utils/bookingPolicy.js';
 import {
   formatBookingCode,
   formatDateOnly,
@@ -137,8 +137,9 @@ const ManageBookingsPage = () => {
           <td className="booking-table__tour">
             <span className="booking-table__strong">{booking.ten_tour}</span>
             <span className="booking-table__sub">
-              Đi {formatDateOnly(booking.ngay_khoi_hanh)} · {formatDuration(booking.so_ngay, booking.so_dem)} ·{' '}
-              {booking.so_luong_khach} khách
+              {/* Dấu cách không ngắt dòng để "1 khách", "Đi 03/12/2026" không bị tách khi cột Tour hẹp */}
+              Đi&nbsp;{formatDateOnly(booking.ngay_khoi_hanh)} · {formatDuration(booking.so_ngay, booking.so_dem)} ·{' '}
+              {booking.so_luong_khach}&nbsp;khách
             </span>
           </td>
           <td className="booking-table__money">
@@ -146,7 +147,17 @@ const ManageBookingsPage = () => {
             <span className="booking-table__sub">Đã thu {formatPrice(booking.tong_da_thu)}</span>
           </td>
           <td>
-            <StatusBadge statusMap={BOOKING_STATUS} value={booking.trang_thai_don} />
+            <div className="booking-table__badges">
+              <StatusBadge statusMap={BOOKING_STATUS} value={booking.trang_thai_don} />
+              {isReadyToComplete(booking, today) && (
+                <span
+                  className="status-badge booking-table__ready"
+                  title={`Chuyến đã về ngày ${formatDateOnly(getReturnDate(booking))} và đã thu đủ, mở đơn để bấm Hoàn tất`}
+                >
+                  Chờ hoàn tất
+                </span>
+              )}
+            </div>
           </td>
           <td>
             <div className="booking-table__badges">

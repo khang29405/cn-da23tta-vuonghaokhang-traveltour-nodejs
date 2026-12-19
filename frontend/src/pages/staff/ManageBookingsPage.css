@@ -96,8 +96,9 @@
   white-space: normal;
 }
 
+/* 230px để cả bảng vừa khung ở màn 1280px, nút Xem không bị che; hẹp hơn thì tên tour xuống dòng quá nhiều */
 .booking-table td.booking-table__tour {
-  min-width: 260px;
+  min-width: 230px;
   max-width: 420px;
   white-space: normal;
 }
@@ -118,6 +119,13 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
+}
+
+/* Kiểu viền để không lẫn với nhãn "Đã xác nhận" tô nền ngay trên; xanh lá vì sắp thành "Hoàn tất" */
+.booking-table__ready {
+  border: 1px solid currentColor;
+  background: var(--color-surface);
+  color: var(--color-success);
 }
 
 .booking-table th.booking-table__action,

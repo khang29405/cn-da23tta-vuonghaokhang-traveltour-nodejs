@@ -1,11 +1,11 @@
 import {
   faWater,
-  faMountain,
+  faMountainSun,
   faLandmark,
   faUmbrellaBeach,
-  faBowlFood,
-  faCompass,
-  faSailboat,
+  faUtensils,
+  faPersonHiking,
+  faSpa,
   faVihara,
   faSuitcaseRolling,
 } from '@fortawesome/free-solid-svg-icons';
@@ -15,13 +15,13 @@ import {
 // Thứ tự quan trọng: loại cụ thể đứng trước, ví dụ "Tâm linh" trước "Biển đảo" vì "đạo" bỏ dấu cũng thành "dao".
 const rules = [
   { keywords: ['tam linh', 'hanh huong'], color: '#94650c', soft: '#f7efdf', icon: faVihara },
-  { keywords: ['song nuoc', 'mien tay'], color: '#5b7d1a', soft: '#eef3e2', icon: faSailboat },
-  { keywords: ['am thuc'], color: '#c25a0c', soft: '#fbeee3', icon: faBowlFood },
-  { keywords: ['kham pha', 'mao hiem', 'trekking', 'leo nui'], color: '#0d8285', soft: '#e1f3f3', icon: faCompass },
-  { keywords: ['nghi duong', 'resort'], color: '#7458c0', soft: '#efebf9', icon: faUmbrellaBeach },
+  { keywords: ['song nuoc', 'mien tay'], color: '#5b7d1a', soft: '#eef3e2', icon: faWater },
+  { keywords: ['am thuc'], color: '#c25a0c', soft: '#fbeee3', icon: faUtensils },
+  { keywords: ['kham pha', 'mao hiem', 'trekking', 'leo nui'], color: '#0d8285', soft: '#e1f3f3', icon: faPersonHiking },
+  { keywords: ['nghi duong', 'resort'], color: '#7458c0', soft: '#efebf9', icon: faSpa },
   { keywords: ['van hoa', 'lich su', 'di san'], color: '#8a5a3c', soft: '#f3ebe5', icon: faLandmark },
-  { keywords: ['bien', 'dao'], color: '#0a6fb0', soft: '#e3f0f9', icon: faWater },
-  { keywords: ['nui', 'rung', 'vung cao'], color: '#2e7d32', soft: '#e6f2e7', icon: faMountain },
+  { keywords: ['bien', 'dao'], color: '#0a6fb0', soft: '#e3f0f9', icon: faUmbrellaBeach },
+  { keywords: ['nui', 'rung', 'vung cao'], color: '#2e7d32', soft: '#e6f2e7', icon: faMountainSun },
 ];
 
 // Loại tour không khớp từ khóa nào vẫn hiển thị bình thường với kiểu mặc định
