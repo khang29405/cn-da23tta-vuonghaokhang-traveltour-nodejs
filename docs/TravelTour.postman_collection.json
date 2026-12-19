@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "8d7af7c9-2771-4799-978a-ed6af2f8560d",
     "name": "Backend TourTravel",
-    "description": "API của website quản lý và đặt tour du lịch TravelTour (Node.js, Express, SQL Server).\n\n**Cách dùng**\n1. Chạy backend (`npm run dev` trong thư mục `backend`), kiểm tra bằng request `check health`.\n2. Gửi request `auth / login`: script của request tự lưu token vào biến `token`.\n3. Các request khác dùng chung Bearer Token `{{token}}` khai báo ở cấp collection. Muốn thử với vai trò khác thì đổi email trong body của `login` rồi gửi lại.\n\n**Biến của collection**\n- `baseURL`: địa chỉ API, mặc định `http://localhost:5000/api`.\n- `token`: JWT lấy từ request đăng nhập.\n- `tourTypeId`, `destinationId`, `departurePointId`, `tourId`, `departureId`, `imageId`, `bookingId`: mã của bản ghi vừa tạo, do script của các request \"create ...\" (và request tải ảnh) tự lưu để request sửa/xóa dùng lại.\n- `staffToken`, `customerToken`: token của tài khoản nhân viên, khách hàng; chỉ dùng khi tự thử ca 403 (dán token lấy từ `login` với email tương ứng). Example 403 ghi header `Authorization: Bearer {{staffToken}}`.\n\n**Định dạng response chung**\n```json\n{ \"success\": true, \"message\": \"...\", \"data\": { } }\n{ \"success\": false, \"message\": \"Lý do lỗi bằng tiếng Việt\" }\n```\nMã HTTP: 200/201 thành công, 400 dữ liệu sai, 401 chưa đăng nhập, 403 không đủ quyền, 404 không tìm thấy, 409 xung đột.\n\n**Phân trang** (danh sách tour, lịch sử đặt tour): query `page` (mặc định 1), `limit` (mặc định 10, tối đa 50). Giá trị sai được đưa về giá trị hợp lệ gần nhất, không báo lỗi. `data` có dạng `{ items, pagination: { page, limit, total, totalPages } }`.\n\n**Example:** mỗi request có các example ca thành công và ca lỗi, chụp từ response thật trên CSDL có dữ liệu `seed.sql`. Token trong example đã được rút gọn. Ngày khởi hành trong body là ngày cụ thể lúc tạo example: khi gửi lại hãy đổi sang ngày sau hôm nay.\n\n**Tài khoản mẫu** (sau khi chạy `seed.sql`, mật khẩu chung `Matkhau@123`): `quantri@traveltour.vn`, `nhanvien@traveltour.vn`, `khachhang@gmail.com`.",
+    "description": "API của website quản lý và đặt tour du lịch TravelTour (Node.js, Express, SQL Server).\n\n**Cách dùng**\n1. Chạy backend (`npm run dev` trong thư mục `backend`), kiểm tra bằng request `check health`.\n2. Gửi request `auth / login`: script của request tự lưu token vào biến `token`.\n3. Các request khác dùng chung Bearer Token `{{token}}` khai báo ở cấp collection. Muốn thử với vai trò khác thì đổi email trong body của `login` rồi gửi lại.\n\n**Biến của collection**\n- `baseURL`: địa chỉ API, mặc định `http://localhost:5000/api`.\n- `token`: JWT lấy từ request đăng nhập.\n- `tourTypeId`, `destinationId`, `departurePointId`, `tourId`, `departureId`, `imageId`, `bookingId`: mã của bản ghi vừa tạo, do script của các request \"create ...\" (và request tải ảnh) tự lưu để request sửa/xóa dùng lại.\n- `staffToken`, `customerToken`: token của tài khoản nhân viên, khách hàng; chỉ dùng khi tự thử ca 403 (dán token lấy từ `login` với email tương ứng). Example 403 ghi header `Authorization: Bearer {{staffToken}}`.\n\n**Định dạng response chung**\n```json\n{ \"success\": true, \"message\": \"...\", \"data\": { } }\n{ \"success\": false, \"message\": \"Lý do lỗi bằng tiếng Việt\" }\n```\nMã HTTP: 200/201 thành công, 400 dữ liệu sai, 401 chưa đăng nhập, 403 không đủ quyền, 404 không tìm thấy, 409 xung đột.\n\n**Phân trang** (danh sách tour, lịch sử đặt tour): query `page` (mặc định 1), `limit` (mặc định 10, tối đa 50). Giá trị sai được đưa về giá trị hợp lệ gần nhất, không báo lỗi. `data` có dạng `{ items, pagination: { page, limit, total, totalPages } }`.\n\n**Example:** mỗi request có các example ca thành công và ca lỗi, chụp từ response thật trên CSDL có dữ liệu `seed.sql`. Token trong example đã được rút gọn. Ngày khởi hành trong body là ngày cụ thể lúc tạo example: khi gửi lại hãy đổi sang ngày sau hôm nay.\n\n**Tài khoản mẫu** (sau khi chạy `seed.sql`, mật khẩu chung `Matkhau@123`): `quantri.traveltour@gmail.com`, `nhanvien.traveltour@gmail.com`, `khachhang@gmail.com`.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "47088449",
     "_collection_link": "https://go.postman.co/collection/47088449-8d7af7c9-2771-4799-978a-ed6af2f8560d?source=collection_link"
@@ -338,7 +338,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"quantri@traveltour.vn\",\n  \"mat_khau\": \"Matkhau@123\"\n}",
+              "raw": "{\n  \"email\": \"quantri.traveltour@gmail.com\",\n  \"mat_khau\": \"Matkhau@123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -378,7 +378,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"email\": \"quantri@traveltour.vn\",\n  \"mat_khau\": \"Matkhau@123\"\n}",
+                  "raw": "{\n  \"email\": \"quantri.traveltour@gmail.com\",\n  \"mat_khau\": \"Matkhau@123\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -396,7 +396,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"success\": true,\n    \"message\": \"Đăng nhập thành công\",\n    \"data\": {\n        \"token\": \"eyJhbGciOiJIUzI1NiIs...(đã rút gọn)\",\n        \"nguoi_dung\": {\n            \"ma_nguoi_dung\": 1,\n            \"ho_ten\": \"Trần Minh Quân\",\n            \"email\": \"quantri@traveltour.vn\",\n            \"so_dien_thoai\": \"0901000001\",\n            \"dia_chi\": \"Phường Trà Vinh, Tỉnh Vĩnh Long\",\n            \"trang_thai_tai_khoan\": \"hoat_dong\",\n            \"ngay_tao\": \"2026-11-21T23:56:11.986Z\",\n            \"vai_tro\": \"quan_tri\"\n        }\n    }\n}"
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đăng nhập thành công\",\n    \"data\": {\n        \"token\": \"eyJhbGciOiJIUzI1NiIs...(đã rút gọn)\",\n        \"nguoi_dung\": {\n            \"ma_nguoi_dung\": 1,\n            \"ho_ten\": \"Trần Minh Quân\",\n            \"email\": \"quantri.traveltour@gmail.com\",\n            \"so_dien_thoai\": \"0901000001\",\n            \"dia_chi\": \"Phường Trà Vinh, Tỉnh Vĩnh Long\",\n            \"trang_thai_tai_khoan\": \"hoat_dong\",\n            \"ngay_tao\": \"2026-11-21T23:56:11.986Z\",\n            \"vai_tro\": \"quan_tri\"\n        }\n    }\n}"
             },
             {
               "name": "401 Sai email hoặc mật khẩu",
@@ -418,7 +418,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"email\": \"quantri@traveltour.vn\",\n  \"mat_khau\": \"SaiMatKhau\"\n}",
+                  "raw": "{\n  \"email\": \"quantri.traveltour@gmail.com\",\n  \"mat_khau\": \"SaiMatKhau\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -576,7 +576,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"success\": true,\n    \"message\": \"Thông tin tài khoản\",\n    \"data\": {\n        \"ma_nguoi_dung\": 1,\n        \"ho_ten\": \"Trần Minh Quân\",\n        \"email\": \"quantri@traveltour.vn\",\n        \"so_dien_thoai\": \"0901000001\",\n        \"dia_chi\": \"Phường Trà Vinh, Tỉnh Vĩnh Long\",\n        \"trang_thai_tai_khoan\": \"hoat_dong\",\n        \"ngay_tao\": \"2026-11-21T23:56:11.986Z\",\n        \"vai_tro\": \"quan_tri\"\n    }\n}"
+              "body": "{\n    \"success\": true,\n    \"message\": \"Thông tin tài khoản\",\n    \"data\": {\n        \"ma_nguoi_dung\": 1,\n        \"ho_ten\": \"Trần Minh Quân\",\n        \"email\": \"quantri.traveltour@gmail.com\",\n        \"so_dien_thoai\": \"0901000001\",\n        \"dia_chi\": \"Phường Trà Vinh, Tỉnh Vĩnh Long\",\n        \"trang_thai_tai_khoan\": \"hoat_dong\",\n        \"ngay_tao\": \"2026-11-21T23:56:11.986Z\",\n        \"vai_tro\": \"quan_tri\"\n    }\n}"
             },
             {
               "name": "401 Chưa đăng nhập (không gửi token)",
@@ -1255,7 +1255,7 @@
               ]
             }
           ],
-          "description": "Thêm, sửa, xóa loại tour.\n\n**Quyền:** quản trị viên (token của `quantri@traveltour.vn`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của vai trò khác → 403 \"Bạn không có quyền thực hiện thao tác này\"."
+          "description": "Thêm, sửa, xóa loại tour.\n\n**Quyền:** quản trị viên (token của `quantri.traveltour@gmail.com`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của vai trò khác → 403 \"Bạn không có quyền thực hiện thao tác này\"."
         },
         {
           "name": "admin/destinations",
@@ -1594,7 +1594,7 @@
               ]
             }
           ],
-          "description": "Thêm, sửa điểm đến.\n\n**Quyền:** quản trị viên (token của `quantri@traveltour.vn`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của vai trò khác → 403 \"Bạn không có quyền thực hiện thao tác này\"."
+          "description": "Thêm, sửa điểm đến.\n\n**Quyền:** quản trị viên (token của `quantri.traveltour@gmail.com`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của vai trò khác → 403 \"Bạn không có quyền thực hiện thao tác này\"."
         },
         {
           "name": "admin/departure-points",
@@ -1933,7 +1933,7 @@
               ]
             }
           ],
-          "description": "Thêm, sửa điểm khởi hành.\n\n**Quyền:** quản trị viên (token của `quantri@traveltour.vn`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của vai trò khác → 403 \"Bạn không có quyền thực hiện thao tác này\"."
+          "description": "Thêm, sửa điểm khởi hành.\n\n**Quyền:** quản trị viên (token của `quantri.traveltour@gmail.com`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của vai trò khác → 403 \"Bạn không có quyền thực hiện thao tác này\"."
         },
         {
           "name": "get tour-types",
@@ -5089,7 +5089,7 @@
     },
     {
       "name": "manage/bookings",
-      "description": "Nhân viên, quản trị viên xử lý đơn đặt tour: xem, tìm, lọc đơn; xác nhận; ghi nhận thanh toán; hoàn tất; hủy.\n\n**Quyền:** nhân viên hoặc quản trị viên. Gửi request `login` bằng `nhanvien@traveltour.vn` (hoặc `quantri@traveltour.vn`) trước để lưu `token`. Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của khách hàng → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\n**Cách thử trọn vòng:** đăng nhập khách hàng, gửi `create a booking` (lưu `bookingId`) → đăng nhập nhân viên → `confirm a booking` → `add a payment` (cọc, rồi thu đủ) → `complete a booking` (chỉ thành công khi chuyến đã kết thúc). Mọi request dùng `{{bookingId}}`.\n\n**Máy trạng thái:** mỗi bước chuyển một API riêng: `confirm` (`cho_xac_nhan → da_xac_nhan`), `complete` (`da_xac_nhan → hoan_tat`), `cancel` (`cho_xac_nhan/da_xac_nhan → da_huy`); không chuyển ngược, không đổi đơn `da_huy`/`hoan_tat`. Mọi thao tác ghi khóa dòng đơn trong transaction.",
+      "description": "Nhân viên, quản trị viên xử lý đơn đặt tour: xem, tìm, lọc đơn; xác nhận; ghi nhận thanh toán; hoàn tất; hủy.\n\n**Quyền:** nhân viên hoặc quản trị viên. Gửi request `login` bằng `nhanvien.traveltour@gmail.com` (hoặc `quantri.traveltour@gmail.com`) trước để lưu `token`. Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của khách hàng → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\n**Cách thử trọn vòng:** đăng nhập khách hàng, gửi `create a booking` (lưu `bookingId`) → đăng nhập nhân viên → `confirm a booking` → `add a payment` (cọc, rồi thu đủ) → `complete a booking` (chỉ thành công khi chuyến đã kết thúc). Mọi request dùng `{{bookingId}}`.\n\n**Máy trạng thái:** mỗi bước chuyển một API riêng: `confirm` (`cho_xac_nhan → da_xac_nhan`), `complete` (`da_xac_nhan → hoan_tat`), `cancel` (`cho_xac_nhan/da_xac_nhan → da_huy`); không chuyển ngược, không đổi đơn `da_huy`/`hoan_tat`. Mọi thao tác ghi khóa dòng đơn trong transaction.",
       "item": [
         {
           "name": "get bookings",
@@ -6845,7 +6845,7 @@
     },
     {
       "name": "manage/contact-requests",
-      "description": "Nhân viên, quản trị viên xem và cập nhật yêu cầu tư vấn.\n\n**Quyền:** nhân viên hoặc quản trị viên. Gửi request `login` bằng `nhanvien@traveltour.vn` (hoặc `quantri@traveltour.vn`) trước để lưu `token`. Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của khách hàng → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\n**Cách thử trọn vòng:** gửi `create a contact request` (lưu `contactRequestId`) → đăng nhập nhân viên → `get contact requests` → `update a contact request`.",
+      "description": "Nhân viên, quản trị viên xem và cập nhật yêu cầu tư vấn.\n\n**Quyền:** nhân viên hoặc quản trị viên. Gửi request `login` bằng `nhanvien.traveltour@gmail.com` (hoặc `quantri.traveltour@gmail.com`) trước để lưu `token`. Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của khách hàng → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\n**Cách thử trọn vòng:** gửi `create a contact request` (lưu `contactRequestId`) → đăng nhập nhân viên → `get contact requests` → `update a contact request`.",
       "item": [
         {
           "name": "get contact requests",
@@ -8851,7 +8851,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"success\": true,\n    \"message\": \"Thông tin hồ sơ\",\n    \"data\": {\n        \"ma_nguoi_dung\": 2,\n        \"ho_ten\": \"Lê Thị Ngọc Hân\",\n        \"email\": \"nhanvien@traveltour.vn\",\n        \"so_dien_thoai\": \"0901000002\",\n        \"dia_chi\": \"Phường Trà Vinh, Tỉnh Vĩnh Long\",\n        \"trang_thai_tai_khoan\": \"hoat_dong\",\n        \"ngay_tao\": \"2026-11-26T21:32:58.756Z\",\n        \"vai_tro\": \"nhan_vien\"\n    }\n}"
+              "body": "{\n    \"success\": true,\n    \"message\": \"Thông tin hồ sơ\",\n    \"data\": {\n        \"ma_nguoi_dung\": 2,\n        \"ho_ten\": \"Lê Thị Ngọc Hân\",\n        \"email\": \"nhanvien.traveltour@gmail.com\",\n        \"so_dien_thoai\": \"0901000002\",\n        \"dia_chi\": \"Phường Trà Vinh, Tỉnh Vĩnh Long\",\n        \"trang_thai_tai_khoan\": \"hoat_dong\",\n        \"ngay_tao\": \"2026-11-26T21:32:58.756Z\",\n        \"vai_tro\": \"nhan_vien\"\n    }\n}"
             },
             {
               "name": "401 Chưa đăng nhập",
@@ -10223,7 +10223,7 @@
               ]
             }
           ],
-          "description": "Tải ảnh, chọn ảnh đại diện, xóa ảnh của tour. Ảnh lưu trong `backend/uploads/`, xem được tại `http://localhost:5000/uploads/<tên file>`. Các API này trả về danh sách ảnh mới nhất của tour (ảnh đại diện đứng đầu).\n\n**Quyền:** quản trị viên (token của `quantri@traveltour.vn`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của vai trò khác → 403 \"Bạn không có quyền thực hiện thao tác này\"."
+          "description": "Tải ảnh, chọn ảnh đại diện, xóa ảnh của tour. Ảnh lưu trong `backend/uploads/`, xem được tại `http://localhost:5000/uploads/<tên file>`. Các API này trả về danh sách ảnh mới nhất của tour (ảnh đại diện đứng đầu).\n\n**Quyền:** quản trị viên (token của `quantri.traveltour@gmail.com`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của vai trò khác → 403 \"Bạn không có quyền thực hiện thao tác này\"."
         },
         {
           "name": "get a tour",
@@ -11538,7 +11538,7 @@
           ]
         }
       ],
-      "description": "Quản lý tour: danh sách (lọc, phân trang), chi tiết, thêm, sửa, xóa tour cùng lịch trình theo ngày; ảnh tour nằm trong thư mục con `tour images`.\n\n**Quyền:** quản trị viên (token của `quantri@traveltour.vn`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của vai trò khác → 403 \"Bạn không có quyền thực hiện thao tác này\"."
+      "description": "Quản lý tour: danh sách (lọc, phân trang), chi tiết, thêm, sửa, xóa tour cùng lịch trình theo ngày; ảnh tour nằm trong thư mục con `tour images`.\n\n**Quyền:** quản trị viên (token của `quantri.traveltour@gmail.com`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của vai trò khác → 403 \"Bạn không có quyền thực hiện thao tác này\"."
     },
     {
       "name": "admin/departures",
@@ -12620,11 +12620,11 @@
           ]
         }
       ],
-      "description": "Lịch khởi hành của tour. Xem và thêm đi theo tour (`/admin/tours/:id/departures`), sửa và xóa đi thẳng theo mã lịch (`/admin/departures/:id`).\n\n**Trạng thái lịch:** `mo` (mở bán), `het_cho` (hệ thống tự đặt khi còn 0 chỗ), `da_khoi_hanh`, `da_huy`.\n\n**Quyền:** quản trị viên (token của `quantri@traveltour.vn`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của vai trò khác → 403 \"Bạn không có quyền thực hiện thao tác này\"."
+      "description": "Lịch khởi hành của tour. Xem và thêm đi theo tour (`/admin/tours/:id/departures`), sửa và xóa đi thẳng theo mã lịch (`/admin/departures/:id`).\n\n**Trạng thái lịch:** `mo` (mở bán), `het_cho` (hệ thống tự đặt khi còn 0 chỗ), `da_khoi_hanh`, `da_huy`.\n\n**Quyền:** quản trị viên (token của `quantri.traveltour@gmail.com`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của vai trò khác → 403 \"Bạn không có quyền thực hiện thao tác này\"."
     },
     {
       "name": "admin/reviews",
-      "description": "Quản trị viên xem mọi đánh giá và ẩn/hiện đánh giá không phù hợp. Quản trị **không sửa nội dung** đánh giá.\n\n**Quyền:** chỉ quản trị viên (gửi `login` bằng `quantri@traveltour.vn`). Thiếu token → 401; token nhân viên, khách hàng → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\nĐánh giá bị ẩn không hiện ở `get a tour's reviews` và không tính vào điểm trung bình của tour.",
+      "description": "Quản trị viên xem mọi đánh giá và ẩn/hiện đánh giá không phù hợp. Quản trị **không sửa nội dung** đánh giá.\n\n**Quyền:** chỉ quản trị viên (gửi `login` bằng `quantri.traveltour@gmail.com`). Thiếu token → 401; token nhân viên, khách hàng → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\nĐánh giá bị ẩn không hiện ở `get a tour's reviews` và không tính vào điểm trung bình của tour.",
       "item": [
         {
           "name": "get reviews",
@@ -13174,7 +13174,7 @@
     },
     {
       "name": "admin/statistics",
-      "description": "Thống kê doanh thu cho trang quản trị.\n\n**Quyền:** chỉ quản trị viên (gửi `login` bằng `quantri@traveltour.vn`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token nhân viên, khách hàng → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\n**Cách tính doanh thu:** là **tiền đã thu thật**, tức tổng `so_tien` các phiếu thu (`THANH_TOAN`), kể cả tiền cọc của đơn đã hủy (công ty giữ lại, hoàn tiền làm ngoài hệ thống). Đơn chưa có phiếu thu nào không tính. Mỗi đơn được tính vào **ngày khởi hành** của lịch mà đơn đặt (tháng diễn ra chuyến đi), không theo ngày đặt hay ngày ghi phiếu thu.\n\n`so_don` là số đơn có phiếu thu, `so_khach` là tổng số khách của các đơn đó.",
+      "description": "Thống kê doanh thu cho trang quản trị.\n\n**Quyền:** chỉ quản trị viên (gửi `login` bằng `quantri.traveltour@gmail.com`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token nhân viên, khách hàng → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\n**Cách tính doanh thu:** là **tiền đã thu thật**, tức tổng `so_tien` các phiếu thu (`THANH_TOAN`), kể cả tiền cọc của đơn đã hủy (công ty giữ lại, hoàn tiền làm ngoài hệ thống). Đơn chưa có phiếu thu nào không tính. Mỗi đơn được tính vào **ngày khởi hành** của lịch mà đơn đặt (tháng diễn ra chuyến đi), không theo ngày đặt hay ngày ghi phiếu thu.\n\n`so_don` là số đơn có phiếu thu, `so_khach` là tổng số khách của các đơn đó.",
       "item": [
         {
           "name": "get revenue by month",
@@ -13715,7 +13715,7 @@
     },
     {
       "name": "admin/users",
-      "description": "Quản lý tài khoản khách hàng và nhân viên.\n\n**Quyền:** chỉ quản trị viên (gửi `login` bằng `quantri@traveltour.vn`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token nhân viên, khách hàng → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\n**Khóa tài khoản:** tài khoản bị khóa không đăng nhập được (403 ở `auth / login`) và **token cũ cũng bị từ chối ngay** (403 ở mọi API cần đăng nhập) vì server đọc lại trạng thái tài khoản ở mỗi request. Mở khóa thì token cũ còn hạn dùng lại được.\n\n**Biến `userId`:** `create staff` tự lưu mã nhân viên vừa tạo vào biến này để gửi `lock user`, `unlock user`. Muốn khóa khách hàng thì lấy `ma_nguoi_dung` ở `get customers` rồi sửa biến.",
+      "description": "Quản lý tài khoản khách hàng và nhân viên.\n\n**Quyền:** chỉ quản trị viên (gửi `login` bằng `quantri.traveltour@gmail.com`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token nhân viên, khách hàng → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\n**Khóa tài khoản:** tài khoản bị khóa không đăng nhập được (403 ở `auth / login`) và **token cũ cũng bị từ chối ngay** (403 ở mọi API cần đăng nhập) vì server đọc lại trạng thái tài khoản ở mỗi request. Mở khóa thì token cũ còn hạn dùng lại được.\n\n**Biến `userId`:** `create staff` tự lưu mã nhân viên vừa tạo vào biến này để gửi `lock user`, `unlock user`. Muốn khóa khách hàng thì lấy `ma_nguoi_dung` ở `get customers` rồi sửa biến.",
       "item": [
         {
           "name": "get customers",
@@ -14019,7 +14019,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách nhân viên\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_nguoi_dung\": 30,\n                \"ho_ten\": \"(đã ẩn)\",\n                \"email\": \"(đã ẩn)\",\n                \"so_dien_thoai\": \"09xxxxxxxx\",\n                \"dia_chi\": null,\n                \"trang_thai_tai_khoan\": \"hoat_dong\",\n                \"ngay_tao\": \"2026-12-06T23:30:47\",\n                \"vai_tro\": \"nhan_vien\"\n            },\n            {\n                \"ma_nguoi_dung\": 2,\n                \"ho_ten\": \"Lê Thị Ngọc Hân\",\n                \"email\": \"nhanvien@traveltour.vn\",\n                \"so_dien_thoai\": \"0901000002\",\n                \"dia_chi\": \"Phường Trà Vinh, Tỉnh Vĩnh Long\",\n                \"trang_thai_tai_khoan\": \"hoat_dong\",\n                \"ngay_tao\": \"2026-11-26T21:32:58\",\n                \"vai_tro\": \"nhan_vien\"\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 10,\n            \"total\": 2,\n            \"totalPages\": 1\n        }\n    }\n}"
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách nhân viên\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_nguoi_dung\": 30,\n                \"ho_ten\": \"(đã ẩn)\",\n                \"email\": \"(đã ẩn)\",\n                \"so_dien_thoai\": \"09xxxxxxxx\",\n                \"dia_chi\": null,\n                \"trang_thai_tai_khoan\": \"hoat_dong\",\n                \"ngay_tao\": \"2026-12-06T23:30:47\",\n                \"vai_tro\": \"nhan_vien\"\n            },\n            {\n                \"ma_nguoi_dung\": 2,\n                \"ho_ten\": \"Lê Thị Ngọc Hân\",\n                \"email\": \"nhanvien.traveltour@gmail.com\",\n                \"so_dien_thoai\": \"0901000002\",\n                \"dia_chi\": \"Phường Trà Vinh, Tỉnh Vĩnh Long\",\n                \"trang_thai_tai_khoan\": \"hoat_dong\",\n                \"ngay_tao\": \"2026-11-26T21:32:58\",\n                \"vai_tro\": \"nhan_vien\"\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 10,\n            \"total\": 2,\n            \"totalPages\": 1\n        }\n    }\n}"
             },
             {
               "name": "200 Tìm nhân viên",

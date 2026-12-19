@@ -13,10 +13,10 @@ INSERT INTO VAI_TRO (ten_vai_tro) VALUES
 INSERT INTO NGUOI_DUNG (ho_ten, email, mat_khau, so_dien_thoai, dia_chi, ma_vai_tro)
 SELECT tk.ho_ten, tk.email, tk.mat_khau, tk.so_dien_thoai, tk.dia_chi, vt.ma_vai_tro
 FROM (VALUES
-  (N'Trần Minh Quân', 'quantri@traveltour.vn',
+  (N'Trần Minh Quân', 'quantri.traveltour@gmail.com',
    '$2b$10$0n2JJjw61fd1tAD2/ZI0rOLRXY51IkJLWf0SReXq3Ez9bd0d88lsO',
    '0901000001', N'Phường Trà Vinh, Tỉnh Vĩnh Long', 'quan_tri'),
-  (N'Lê Thị Ngọc Hân', 'nhanvien@traveltour.vn',
+  (N'Lê Thị Ngọc Hân', 'nhanvien.traveltour@gmail.com',
    '$2b$10$ABSM2Cdej20kpr7DazBNLukrgftEPqYjGz/n6r/OyfRDyodiDgjPm',
    '0901000002', N'Phường Trà Vinh, Tỉnh Vĩnh Long', 'nhan_vien'),
   (N'Phạm Gia Bảo', 'khachhang@gmail.com',
@@ -212,7 +212,7 @@ INSERT INTO DON_DAT_TOUR (ma_lich_khoi_hanh, ma_khach_hang, ma_nhan_vien, so_luo
                           trang_thai_don, trang_thai_thanh_toan, phuong_thuc_thanh_toan,
                           ho_ten_lien_he, so_dien_thoai_lien_he, ngay_dat)
 SELECT l.ma_lich_khoi_hanh, kh.ma_nguoi_dung,
-       (SELECT ma_nguoi_dung FROM NGUOI_DUNG WHERE email = 'nhanvien@traveltour.vn'),
+       (SELECT ma_nguoi_dung FROM NGUOI_DUNG WHERE email = 'nhanvien.traveltour@gmail.com'),
        v.so_khach, t.gia, t.gia * v.so_khach, 'hoan_tat', 'da_thanh_toan', v.phuong_thuc,
        kh.ho_ten, kh.so_dien_thoai, DATEADD(HOUR, 9, CAST(DATEADD(DAY, -20, l.ngay_khoi_hanh) AS DATETIME2))
 FROM (VALUES
@@ -281,4 +281,4 @@ JOIN (SELECT ma_lich_khoi_hanh, SUM(so_luong_khach) AS da_dat
   ON x.ma_lich_khoi_hanh = l.ma_lich_khoi_hanh;
 GO
 
-PRINT N'Đã thêm dữ liệu mẫu (8 tour, lịch trình, lịch khởi hành, đơn đã hoàn tất kèm đánh giá). Tài khoản mẫu: quantri@traveltour.vn, nhanvien@traveltour.vn, khachhang@gmail.com (mật khẩu: Matkhau@123).';
+PRINT N'Đã thêm dữ liệu mẫu (8 tour, lịch trình, lịch khởi hành, đơn đã hoàn tất kèm đánh giá). Tài khoản mẫu: quantri.traveltour@gmail.com, nhanvien.traveltour@gmail.com, khachhang@gmail.com (mật khẩu: Matkhau@123).';

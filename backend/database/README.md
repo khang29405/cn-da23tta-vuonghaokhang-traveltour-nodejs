@@ -31,8 +31,8 @@ Cả 3 tài khoản dùng chung mật khẩu **`Matkhau@123`**.
 
 | Vai trò | Email |
 |---|---|
-| Quản trị viên | `quantri@traveltour.vn` |
-| Nhân viên | `nhanvien@traveltour.vn` |
+| Quản trị viên | `quantri.traveltour@gmail.com` |
+| Nhân viên | `nhanvien.traveltour@gmail.com` |
 | Khách hàng | `khachhang@gmail.com` |
 
 Mật khẩu trong CSDL là mã băm bcrypt. Muốn thêm tài khoản mẫu khác, sinh mã băm bằng lệnh sau (chạy trong thư mục `backend`) rồi dán vào `seed.sql`:

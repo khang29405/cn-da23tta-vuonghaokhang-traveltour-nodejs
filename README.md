@@ -90,8 +90,8 @@ Mở SSMS, kết nối tới SQL Server, rồi chạy lần lượt hai file tro
 
 1. `schema.sql`: tạo cơ sở dữ liệu `TourDuLich` và 15 bảng.
 2. `seed.sql`: thêm dữ liệu mẫu: vai trò, danh mục, 8 tour kèm lịch trình và lịch khởi hành (tính từ ngày chạy file nên luôn ở tương lai), vài chuyến đã đi có đơn hoàn tất và đánh giá. Có sẵn 3 tài khoản dùng chung mật khẩu `Matkhau@123`:
-   - `quantri@traveltour.vn`: quản trị viên
-   - `nhanvien@traveltour.vn`: nhân viên
+   - `quantri.traveltour@gmail.com`: quản trị viên
+   - `nhanvien.traveltour@gmail.com`: nhân viên
    - `khachhang@gmail.com`: khách hàng, có một đơn hoàn tất chưa đánh giá để thử chức năng đánh giá
 
 Chạy lại `schema.sql` sẽ xóa toàn bộ dữ liệu cũ để tạo lại từ đầu. CSDL tạo từ bản cũ (14 bảng) chỉ cần chạy `add-contact-requests.sql` để thêm bảng yêu cầu tư vấn, dữ liệu đang có giữ nguyên.
