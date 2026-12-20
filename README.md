@@ -13,11 +13,11 @@ Hệ thống có ba vai trò:
 
 | Vai trò | Chức năng chính |
 |---|---|
-| Khách hàng | Đăng ký, đăng nhập, xem và tìm kiếm tour, đặt tour, xem lịch sử và hủy đơn chưa xác nhận, đánh giá tour đã đi, lưu tour yêu thích, cập nhật hồ sơ |
-| Nhân viên | Xác nhận, hoàn tất hoặc hủy đơn đặt tour, ghi nhận thanh toán |
-| Quản trị viên | Quản lý tour (lịch trình, ảnh), lịch khởi hành, danh mục (điểm đến, điểm khởi hành, phương tiện, loại tour), đánh giá, khách hàng, nhân viên; xem thống kê doanh thu |
+| Khách hàng | Đăng ký, đăng nhập, xem và tìm kiếm tour, đặt tour, xem lịch sử và hủy đơn chưa xác nhận, chuyển khoản bằng mã QR, đánh giá tour đã đi, lưu tour yêu thích, gửi yêu cầu tư vấn, cập nhật hồ sơ |
+| Nhân viên | Xác nhận, hoàn tất hoặc hủy đơn đặt tour, ghi nhận thanh toán, xử lý yêu cầu tư vấn |
+| Quản trị viên | Mọi chức năng của nhân viên; quản lý tour (lịch trình, ảnh), lịch khởi hành, danh mục (loại tour, điểm đến, điểm khởi hành), đánh giá, khách hàng, nhân viên; xem thống kê doanh thu |
 
-Thanh toán chỉ được ghi nhận trạng thái (chưa thanh toán, đã đặt cọc, đã thanh toán), không kết nối cổng thanh toán thật.
+Thanh toán do nhân viên ghi nhận sau khi nhận tiền mặt hoặc đối chiếu chuyển khoản (đơn chuyển sang đã đặt cọc, đã thanh toán), không kết nối cổng thanh toán thật. Mã QR chuyển khoản theo chuẩn VietQR chỉ điền sẵn số tiền và nội dung là mã đơn.
 
 ### Sơ đồ use case tổng quát
 
@@ -52,7 +52,7 @@ File gốc (mở bằng [draw.io](https://app.diagrams.net/)) nằm trong `docs/
 │   │   ├── services/      # xử lý nghiệp vụ
 │   │   ├── models/        # truy vấn SQL có tham số
 │   │   ├── middlewares/   # xác thực, phân quyền, xử lý lỗi
-│   │   ├── utils/
+│   │   ├── utils/         # hằng số, kiểm tra dữ liệu, giao tác, định dạng response
 │   │   └── app.js
 │   ├── database/          # schema.sql, seed.sql
 │   ├── scripts/           # tiện ích (sinh mã băm mật khẩu mẫu)
@@ -62,16 +62,19 @@ File gốc (mở bằng [draw.io](https://app.diagrams.net/)) nằm trong `docs/
 │   └── src/
 │       ├── api/           # axios và hàm gọi API
 │       ├── components/    # thành phần dùng chung
-│       ├── config/        # thông tin website, cấu hình banner
+│       ├── config/        # thông tin website, banner, chính sách đặt tour, tài khoản nhận tiền
+│       ├── context/       # trạng thái đăng nhập dùng chung
+│       ├── hooks/
 │       ├── pages/         # trang public, customer, staff, admin
 │       ├── routes/
-│       └── styles/
-└── docs/                  # sơ đồ use case, mô hình ERD, bộ sưu tập Postman, báo cáo đồ án
+│       ├── styles/
+│       └── utils/         # định dạng tiền, ngày; tạo mã VietQR
+└── docs/                  # sơ đồ use case, mô hình ERD, bộ sưu tập Postman, báo cáo, hướng dẫn sử dụng
 ```
 
 ## Yêu cầu cài đặt
 
-- [Node.js](https://nodejs.org/) 20 trở lên (kèm npm)
+- [Node.js](https://nodejs.org/) 20.19 trở lên hoặc 22.12 trở lên (kèm npm), vì Vite 8 cần các bản này
 - SQL Server (bản Express là đủ) và SQL Server Management Studio (SSMS)
 - Git
 
@@ -150,4 +153,17 @@ npm run dev
 Mở địa chỉ Vite in ra trên terminal (mặc định <http://localhost:5173>), đăng nhập bằng tài khoản mẫu ở bước 2; hệ thống tự chuyển tới trang của từng vai trò.
 
 Tour mẫu chưa có ảnh vì ảnh không đưa lên Git: đăng nhập quản trị viên, vào **Tour → Sửa → Ảnh tour** để tải ảnh lên (lưu trong `backend/uploads/`).
+
+## Tài liệu
+
+Các tài liệu của đồ án nằm trong thư mục `docs/`:
+
+| Tài liệu | Nội dung |
+|---|---|
+| [Báo cáo đồ án](docs/BaocaoCN.pdf) | Tổng quan, cơ sở lý thuyết, phân tích thiết kế, kết quả, kiểm thử, kết luận và hướng phát triển |
+| [Hướng dẫn sử dụng](docs/HuongDanSuDung.md) | Các thao tác chính của khách hàng, nhân viên và quản trị viên, kèm ảnh màn hình |
+| [Bộ sưu tập Postman](docs/TravelTour.postman_collection.json) | Toàn bộ API của hệ thống, mỗi API có ví dụ phản hồi thật cho ca thành công và các ca lỗi |
+| `UseCase_WebsiteDatTour.drawio`, `ERD_WebsiteDatTour.drawio` | File gốc của sơ đồ use case và mô hình ERD ở mục Giới thiệu |
+
+Dùng bộ sưu tập Postman: trong Postman chọn **Import** và chọn file trên, gửi `check health` để kiểm tra backend, rồi gửi `auth / login`. Token được tự lưu vào biến `token` cho các request còn lại; muốn thử vai trò khác thì đổi email trong body của `login` rồi gửi lại.
 
