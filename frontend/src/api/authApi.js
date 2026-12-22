@@ -14,3 +14,12 @@ export const getMe = async () => {
   const { data } = await axiosClient.get('/auth/me');
   return data.data;
 };
+
+export const forgotPassword = async (email) => {
+  const { data } = await axiosClient.post('/auth/forgot-password', { email });
+  return data.data;
+};
+
+export const resetPassword = async (payload) => {
+  await axiosClient.post('/auth/reset-password', payload);
+};

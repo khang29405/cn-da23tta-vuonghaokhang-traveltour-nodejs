@@ -319,6 +319,47 @@
   margin-bottom: var(--space-4);
 }
 
+.auth-form__intro {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.auth-form__title + .auth-form__intro {
+  margin-top: calc(-1 * var(--space-3));
+}
+
+.auth-form__options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-4);
+}
+
+.auth-form__forgot {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.auth-form__forgot:hover,
+.auth-form__text-button:hover {
+  text-decoration: underline;
+}
+
+.auth-form__text-button {
+  display: block;
+  margin: var(--space-3) auto 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
 .auth-form__submit {
   width: 100%;
   min-height: 38px;
@@ -344,7 +385,9 @@
 .auth-visual__subheading,
 .auth-visual__benefit,
 .auth-form__title,
+.auth-form__intro,
 .auth-form form,
+.auth-form__panel,
 .auth-form__switch {
   animation: auth-enter 0.55s ease-out both;
 }
@@ -359,7 +402,9 @@
 }
 
 .auth-visual__subheading,
-.auth-form form {
+.auth-form__intro,
+.auth-form form,
+.auth-form__panel {
   animation-delay: 0.3s;
 }
 

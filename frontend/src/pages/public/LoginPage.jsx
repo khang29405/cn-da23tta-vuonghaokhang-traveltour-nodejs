@@ -25,8 +25,12 @@ const LoginPage = () => {
   const from = state?.from;
   const isBooking = from?.pathname.endsWith('/dat-tour');
   const isFavorite = state?.intent === 'favorite';
+  const isPasswordReset = Boolean(state?.passwordReset);
 
-  const [form, setForm] = useState({ email: registeredEmail ?? '', mat_khau: '' });
+  // Email có sẵn khi vừa đăng ký, hoặc khi tab "Quên mật khẩu" tự chuyển sang đây sau khi đặt lại xong
+  const prefilledEmail = registeredEmail ?? state?.email;
+
+  const [form, setForm] = useState({ email: prefilledEmail ?? '', mat_khau: '' });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -63,6 +67,12 @@ const LoginPage = () => {
         <p className="alert alert--success auth-form__alert" role="status">
           <FontAwesomeIcon icon={faCircleCheck} />
           Đăng ký thành công. Mời bạn nhập mật khẩu để đăng nhập.
+        </p>
+      )}
+      {isPasswordReset && !serverError && (
+        <p className="alert alert--success auth-form__alert" role="status">
+          <FontAwesomeIcon icon={faCircleCheck} />
+          Đặt lại mật khẩu thành công. Mời bạn đăng nhập bằng mật khẩu mới.
         </p>
       )}
       {isBooking && !registeredEmail && !serverError && (
@@ -110,10 +120,16 @@ const LoginPage = () => {
             onChange={handleChange}
             aria-invalid={Boolean(errors.mat_khau)}
             aria-describedby="login-password-message"
-            autoFocus={Boolean(registeredEmail)}
+            autoFocus={Boolean(prefilledEmail)}
           />
         </FormField>
-        <ShowPasswordCheckbox checked={showPassword} onChange={setShowPassword} controls="login-password" />
+        <div className="auth-form__options">
+          <ShowPasswordCheckbox checked={showPassword} onChange={setShowPassword} controls="login-password" />
+          {/* Mang theo email đã gõ để trang quên mật khẩu khỏi bắt nhập lại */}
+          <Link to="/quen-mat-khau" state={{ email: form.email.trim() }} className="auth-form__forgot">
+            Quên mật khẩu?
+          </Link>
+        </div>
 
         <button type="submit" className="btn btn--primary auth-form__submit" disabled={isSubmitting}>
           {isSubmitting ? 'Đang đăng nhập...' : 'Đăng nhập'}

@@ -8,6 +8,8 @@ import ToursPage from '../pages/public/ToursPage.jsx';
 import TourDetailPage from '../pages/public/TourDetailPage.jsx';
 import LoginPage from '../pages/public/LoginPage.jsx';
 import RegisterPage from '../pages/public/RegisterPage.jsx';
+import ForgotPasswordPage from '../pages/public/ForgotPasswordPage.jsx';
+import ResetPasswordPage from '../pages/public/ResetPasswordPage.jsx';
 import NotFoundPage from '../pages/public/NotFoundPage.jsx';
 import PolicyPage from '../pages/public/PolicyPage.jsx';
 import DestinationsPage from '../pages/public/DestinationsPage.jsx';
@@ -66,6 +68,8 @@ const AppRouter = () => (
       <Route element={<GuestRoute />}>
         <Route path="dang-nhap" element={<LoginPage />} />
         <Route path="dang-ky" element={<RegisterPage />} />
+        <Route path="quen-mat-khau" element={<ForgotPasswordPage />} />
+        <Route path="dat-lai-mat-khau" element={<ResetPasswordPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Route>
