@@ -34,7 +34,10 @@ CREATE TABLE NGUOI_DUNG (
     CONSTRAINT CK_NGUOI_DUNG_trang_thai CHECK (trang_thai_tai_khoan IN ('hoat_dong', 'bi_khoa')),
   ngay_tao             DATETIME2 NOT NULL CONSTRAINT DF_NGUOI_DUNG_ngay_tao DEFAULT SYSDATETIME(),
   ma_vai_tro           INT NOT NULL
-    CONSTRAINT FK_NGUOI_DUNG_VAI_TRO REFERENCES VAI_TRO (ma_vai_tro)
+    CONSTRAINT FK_NGUOI_DUNG_VAI_TRO REFERENCES VAI_TRO (ma_vai_tro),
+  -- Quên mật khẩu: bản băm SHA-256 của mã gửi qua email (không lưu mã gốc) và hạn dùng
+  ma_dat_lai_mat_khau  CHAR(64)  NULL,
+  han_dat_lai_mat_khau DATETIME2 NULL
 );
 
 /* ========== Danh mục ========== */

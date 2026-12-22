@@ -7,6 +7,7 @@ import cors from 'cors';
 import routes from './routes/index.js';
 import { notFound, errorHandler } from './middlewares/errorHandler.js';
 import { UPLOAD_DIR } from './utils/uploadStorage.js';
+import { checkMailConnection } from './config/mailer.js';
 
 const app = express();
 
@@ -33,4 +34,5 @@ app.listen(PORT, (err) => {
     process.exit(1);
   }
   console.log(`Máy chủ đang chạy tại http://localhost:${PORT}`);
+  checkMailConnection();
 });

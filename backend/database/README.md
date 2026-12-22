@@ -6,6 +6,7 @@ SQL Server, gồm 15 bảng theo mô hình ERD trong `docs/`, trong đó `YEU_CA
 |---|---|
 | `schema.sql` | Tạo cơ sở dữ liệu `TourDuLich` (nếu chưa có) và 15 bảng với khóa chính, khóa ngoại, `CHECK`, `UNIQUE` |
 | `add-contact-requests.sql` | Chỉ thêm bảng `YEU_CAU_TU_VAN` vào CSDL đã tạo từ bản cũ (14 bảng), không đụng tới dữ liệu đang có; bảng đã có thì bỏ qua |
+| `add-password-reset.sql` | Chỉ thêm 2 cột quên mật khẩu (`ma_dat_lai_mat_khau`, `han_dat_lai_mat_khau`) vào `NGUOI_DUNG` của CSDL đã tạo từ bản cũ; cột đã có thì bỏ qua |
 | `seed.sql` | Dữ liệu mẫu: 3 vai trò, 3 tài khoản mẫu, điểm đến, điểm khởi hành, phương tiện, loại tour, 8 tour (lịch trình, lịch khởi hành tính từ ngày chạy seed; không có ảnh) |
 
 ## Cách chạy (SSMS)

@@ -87,6 +87,77 @@ export const updatePassword = async (userId, matKhauBam) => {
     .query('UPDATE NGUOI_DUNG SET mat_khau = @matKhau WHERE ma_nguoi_dung = @maNguoiDung');
 };
 
+/* ---------- Quên mật khẩu ---------- */
+
+// Ghi đè mã cũ nên mỗi tài khoản chỉ có một link còn dùng được. Hạn tính bằng giờ của SQL Server,
+// cùng đồng hồ với lúc kiểm tra, không lệch múi giờ với Node
+export const savePasswordResetToken = async (userId, tokenHash, minutes) => {
+  const pool = await getPool();
+  await pool
+    .request()
+    .input('maNguoiDung', sql.Int, userId)
+    .input('tokenHash', sql.Char(64), tokenHash)
+    .input('minutes', sql.Int, minutes)
+    .query(`
+      UPDATE NGUOI_DUNG
+      SET ma_dat_lai_mat_khau = @tokenHash, han_dat_lai_mat_khau = DATEADD(MINUTE, @minutes, SYSDATETIME())
+      WHERE ma_nguoi_dung = @maNguoiDung`);
+};
+
+export const clearPasswordResetToken = async (userId) => {
+  const pool = await getPool();
+  await pool
+    .request()
+    .input('maNguoiDung', sql.Int, userId)
+    .query(`
+      UPDATE NGUOI_DUNG
+      SET ma_dat_lai_mat_khau = NULL, han_dat_lai_mat_khau = NULL
+      WHERE ma_nguoi_dung = @maNguoiDung`);
+};
+
+// Không lưu giờ gửi riêng: giờ gửi = hạn dùng trừ thời hạn của mã. null khi chưa gửi hoặc mã đã dùng
+export const findSecondsSinceResetRequest = async (userId, minutes) => {
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input('maNguoiDung', sql.Int, userId)
+    .input('minutes', sql.Int, minutes)
+    .query(`
+      SELECT DATEDIFF(SECOND, DATEADD(MINUTE, -@minutes, han_dat_lai_mat_khau), SYSDATETIME()) AS so_giay
+      FROM NGUOI_DUNG
+      WHERE ma_nguoi_dung = @maNguoiDung AND han_dat_lai_mat_khau IS NOT NULL`);
+  return result.recordset[0]?.so_giay ?? null;
+};
+
+// Lấy cả mã đã quá hạn để báo riêng "link đã hết hạn" thay vì gộp chung với link sai
+export const findUserByResetToken = async (tokenHash) => {
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input('tokenHash', sql.Char(64), tokenHash)
+    .query(`
+      SELECT ma_nguoi_dung, trang_thai_tai_khoan,
+             CAST(CASE WHEN han_dat_lai_mat_khau > SYSDATETIME() THEN 0 ELSE 1 END AS BIT) AS da_het_han
+      FROM NGUOI_DUNG
+      WHERE ma_dat_lai_mat_khau = @tokenHash`);
+  return result.recordset[0] ?? null;
+};
+
+// Đổi mật khẩu và xóa mã trong cùng một câu; điều kiện kiểm tra lại mã và hạn nên hai lần gửi cùng lúc
+// chỉ một lần đổi được. Trả về false khi mã không còn dùng được
+export const resetPasswordByToken = async (tokenHash, matKhauBam) => {
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input('tokenHash', sql.Char(64), tokenHash)
+    .input('matKhau', sql.VarChar(255), matKhauBam)
+    .query(`
+      UPDATE NGUOI_DUNG
+      SET mat_khau = @matKhau, ma_dat_lai_mat_khau = NULL, han_dat_lai_mat_khau = NULL
+      WHERE ma_dat_lai_mat_khau = @tokenHash AND han_dat_lai_mat_khau > SYSDATETIME()`);
+  return result.rowsAffected[0] > 0;
+};
+
 /* ---------- Quản trị: khách hàng, nhân viên ---------- */
 
 // ngay_tao đổi sang chuỗi giờ Việt Nam như các danh sách quản trị khác, tránh bị hiểu là giờ UTC rồi lệch 7 tiếng

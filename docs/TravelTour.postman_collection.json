@@ -680,9 +680,747 @@
               "body": "{\n    \"success\": false,\n    \"message\": \"Tài khoản của bạn đã bị khóa. Vui lòng liên hệ hotline để được hỗ trợ\"\n}"
             }
           ]
+        },
+        {
+          "name": "forgot password",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"khach.thu.quenmk@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/auth/forgot-password",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "auth",
+                "forgot-password"
+              ]
+            },
+            "description": "Quên mật khẩu: gửi email chứa link đặt lại mật khẩu `FRONTEND_URL/dat-lai-mat-khau?token=...`. Link dùng được **một lần**, hết hạn sau **15 phút**; gửi yêu cầu mới thì link cũ hết hiệu lực. Server chờ gửi thư xong mới trả lời.\n\nMuốn nhận thư thật: đổi `email` thành email của một tài khoản có hộp thư bạn đọc được. Không thử bằng tài khoản mẫu có đuôi `@gmail.com` không phải của bạn, vì thư sẽ tới hộp thư người khác.\n\n**Quyền:** công khai, không cần token.\n\n**Body (JSON):**\n- `email` (bắt buộc)\n\n**Thành công:** 200 \"Đã gửi link đặt lại mật khẩu tới <email>. Link dùng được trong 15 phút, nếu không thấy thư hãy xem cả mục Thư rác\", `data` = `{ email, hieu_luc_phut: 15, gui_lai_sau_giay: 60 }`.\n\n**Lỗi chính:**\n- 400 \"Vui lòng nhập email\", \"Email không hợp lệ\"\n- 404 \"Email này chưa đăng ký tài khoản\"\n- 403 \"Tài khoản của bạn đã bị khóa...\"\n- 429 \"Link vừa được gửi tới email này, vui lòng chờ N giây rồi gửi lại\" khi gửi lại trong vòng 60 giây (không tạo mã mới)\n- 503 \"Hệ thống tạm thời chưa gửi được email, vui lòng thử lại sau ít phút hoặc gọi hotline để được hỗ trợ\" khi `backend/.env` chưa cấu hình SMTP hoặc gửi thư thất bại (mã vừa tạo bị hủy nên gửi lại được ngay). Lý do cụ thể ghi ở log backend, dòng bắt đầu bằng `[Email]`"
+          },
+          "response": [
+            {
+              "name": "200 Đã gửi link",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/forgot-password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"khach.thu.quenmk@example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã gửi link đặt lại mật khẩu tới khach.thu.quenmk@example.com. Link dùng được trong 15 phút, nếu không thấy thư hãy xem cả mục Thư rác\",\n    \"data\": {\n        \"email\": \"khach.thu.quenmk@example.com\",\n        \"hieu_luc_phut\": 15,\n        \"gui_lai_sau_giay\": 60\n    }\n}"
+            },
+            {
+              "name": "404 Email chưa đăng ký",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/forgot-password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"chua.dang.ky@example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Email này chưa đăng ký tài khoản\"\n}"
+            },
+            {
+              "name": "403 Tài khoản bị khóa",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/forgot-password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"khach.thu.quenmk@example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Tài khoản của bạn đã bị khóa. Vui lòng liên hệ hotline để được hỗ trợ\"\n}"
+            },
+            {
+              "name": "429 Gửi lại trong vòng 60 giây",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/forgot-password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"khach.thu.quenmk@example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Link vừa được gửi tới email này, vui lòng chờ 57 giây rồi gửi lại\"\n}"
+            },
+            {
+              "name": "400 Thiếu email",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/forgot-password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Vui lòng nhập email\"\n}"
+            },
+            {
+              "name": "400 Email sai định dạng",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/forgot-password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"khachthu@\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Email không hợp lệ\"\n}"
+            },
+            {
+              "name": "503 Chưa cấu hình SMTP (backend chạy với SMTP_PASS để trống)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/forgot-password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"khach.thu.quenmk@example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Hệ thống tạm thời chưa gửi được email, vui lòng thử lại sau ít phút hoặc gọi hotline để được hỗ trợ\"\n}"
+            },
+            {
+              "name": "503 Gửi email thất bại (backend chạy với SMTP trỏ tới máy chủ không kết nối được)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/forgot-password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"khach.thu.quenmk@example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Hệ thống tạm thời chưa gửi được email, vui lòng thử lại sau ít phút hoặc gọi hotline để được hỗ trợ\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "reset password",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"mat_khau\": \"Matkhaumoi456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/auth/reset-password",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "auth",
+                "reset-password"
+              ]
+            },
+            "description": "Đặt mật khẩu mới bằng mã trong link email của `forgot password`. Chép phần sau `token=` trong link (64 ký tự) vào biến `resetToken` của collection rồi gửi.\n\n**Quyền:** công khai, không cần token đăng nhập.\n\n**Body (JSON):**\n- `token` (bắt buộc): mã trong link\n- `mat_khau` (bắt buộc): mật khẩu mới, cùng quy tắc với đăng ký (8–72 ký tự, có cả chữ cái và chữ số)\n\n**Thành công:** 200 \"Đặt lại mật khẩu thành công, mời bạn đăng nhập bằng mật khẩu mới\", `data` = `null`. Mã bị xóa ngay nên mỗi link chỉ dùng được một lần; đăng nhập bằng mật khẩu cũ sẽ bị từ chối.\n\n**Lỗi chính:**\n- 400 \"Link đặt lại mật khẩu không hợp lệ hoặc đã được sử dụng, vui lòng gửi yêu cầu mới\" khi thiếu mã, mã sai, mã đã dùng, hoặc mã cũ sau khi đã gửi yêu cầu mới\n- 400 \"Link đặt lại mật khẩu đã hết hạn (chỉ dùng được trong 15 phút), vui lòng gửi yêu cầu mới\"\n- 400 về mật khẩu mới: \"Vui lòng nhập mật khẩu mới\", \"Mật khẩu mới phải có ít nhất 8 ký tự\", \"Mật khẩu mới phải có cả chữ cái và chữ số\"... (chỉ kiểm tra khi mã còn dùng được; mật khẩu sai thì mã vẫn giữ nguyên)\n- 403 \"Tài khoản của bạn đã bị khóa...\" khi tài khoản bị khóa sau lúc nhận link\n\nCác example dùng mã chuẩn bị sẵn trong CSDL (vì mã gốc chỉ có trong email), đều đã hết hiệu lực."
+          },
+          "response": [
+            {
+              "name": "200 Đặt lại mật khẩu thành công",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/reset-password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "reset-password"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"token\": \"11f8770569f44568851a5ae283f1ddc6b60b325c4ecdb9bf090690056a9bc89e\",\n  \"mat_khau\": \"Matkhaumoi456\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đặt lại mật khẩu thành công, mời bạn đăng nhập bằng mật khẩu mới\",\n    \"data\": null\n}"
+            },
+            {
+              "name": "400 Mã sai",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/reset-password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "reset-password"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"token\": \"64da967bd5b73b860c73830baac2fac1595245f26a601dd98189c23d8af05c3f\",\n  \"mat_khau\": \"Matkhaumoi456\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Link đặt lại mật khẩu không hợp lệ hoặc đã được sử dụng, vui lòng gửi yêu cầu mới\"\n}"
+            },
+            {
+              "name": "400 Mã hết hạn",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/reset-password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "reset-password"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"token\": \"5f256bbfbd347a76ec5612475d33a464971f90146dec52a62fc6651be4c2ba84\",\n  \"mat_khau\": \"Matkhaumoi456\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Link đặt lại mật khẩu đã hết hạn (chỉ dùng được trong 15 phút), vui lòng gửi yêu cầu mới\"\n}"
+            },
+            {
+              "name": "400 Mã đã dùng",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/reset-password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "reset-password"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"token\": \"11f8770569f44568851a5ae283f1ddc6b60b325c4ecdb9bf090690056a9bc89e\",\n  \"mat_khau\": \"Matkhaukhac789\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Link đặt lại mật khẩu không hợp lệ hoặc đã được sử dụng, vui lòng gửi yêu cầu mới\"\n}"
+            },
+            {
+              "name": "400 Mã cũ sau khi gửi yêu cầu mới",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/reset-password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "reset-password"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"token\": \"caa2fd042d151f3aa2ad3d9067789974be61650fb6ef8cece54397d80c5e4faf\",\n  \"mat_khau\": \"Matkhaumoi456\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Link đặt lại mật khẩu không hợp lệ hoặc đã được sử dụng, vui lòng gửi yêu cầu mới\"\n}"
+            },
+            {
+              "name": "400 Thiếu mã",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/reset-password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "reset-password"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mat_khau\": \"Matkhaumoi456\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Link đặt lại mật khẩu không hợp lệ hoặc đã được sử dụng, vui lòng gửi yêu cầu mới\"\n}"
+            },
+            {
+              "name": "400 Mật khẩu mới yếu",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/reset-password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "reset-password"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"token\": \"11f8770569f44568851a5ae283f1ddc6b60b325c4ecdb9bf090690056a9bc89e\",\n  \"mat_khau\": \"12345678\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Mật khẩu mới phải có cả chữ cái và chữ số\"\n}"
+            },
+            {
+              "name": "400 Thiếu mật khẩu mới",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/reset-password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "reset-password"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"token\": \"11f8770569f44568851a5ae283f1ddc6b60b325c4ecdb9bf090690056a9bc89e\",\n  \"mat_khau\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Vui lòng nhập mật khẩu mới\"\n}"
+            },
+            {
+              "name": "403 Tài khoản bị khóa",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/auth/forgot-password",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"khach.thu.quenmk@example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Tài khoản của bạn đã bị khóa. Vui lòng liên hệ hotline để được hỗ trợ\"\n}"
+            }
+          ]
         }
       ],
-      "description": "Đăng ký, đăng nhập và xem tài khoản đang đăng nhập. Token JWT nhận được khi đăng nhập dùng cho mọi API cần đăng nhập."
+      "description": "Đăng ký, đăng nhập, xem tài khoản đang đăng nhập, quên và đặt lại mật khẩu qua email. Token JWT nhận được khi đăng nhập dùng cho mọi API cần đăng nhập."
     },
     {
       "name": "categories",
@@ -15385,6 +16123,10 @@
     },
     {
       "key": "contactRequestId",
+      "value": ""
+    },
+    {
+      "key": "resetToken",
       "value": ""
     }
   ]

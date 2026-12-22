@@ -97,7 +97,10 @@ Mở SSMS, kết nối tới SQL Server, rồi chạy lần lượt hai file tro
    - `nhanvien.traveltour@gmail.com`: nhân viên
    - `khachhang@gmail.com`: khách hàng, có một đơn hoàn tất chưa đánh giá để thử chức năng đánh giá
 
-Chạy lại `schema.sql` sẽ xóa toàn bộ dữ liệu cũ để tạo lại từ đầu. CSDL tạo từ bản cũ (14 bảng) chỉ cần chạy `add-contact-requests.sql` để thêm bảng yêu cầu tư vấn, dữ liệu đang có giữ nguyên.
+Chạy lại `schema.sql` sẽ xóa toàn bộ dữ liệu cũ để tạo lại từ đầu. CSDL tạo từ bản cũ thì chỉ cần chạy các file `add-...` còn thiếu, dữ liệu đang có giữ nguyên (chạy lại file đã chạy cũng không sao):
+
+- `add-contact-requests.sql`: thêm bảng yêu cầu tư vấn (CSDL tạo từ bản 14 bảng).
+- `add-password-reset.sql`: thêm 2 cột phục vụ quên mật khẩu vào bảng `NGUOI_DUNG`.
 
 Backend đăng nhập bằng tài khoản SQL Server, nên cần bật chế độ **SQL Server and Windows Authentication** và có một tài khoản đăng nhập (ví dụ `sa`). Hướng dẫn chi tiết: [backend/database/README.md](backend/database/README.md).
 
@@ -117,7 +120,17 @@ DB_NAME=TourDuLich
 DB_USER=sa
 DB_PASSWORD=mat_khau_tai_khoan_sa
 JWT_SECRET=chuoi_bi_mat_tu_dat
+
+# Gửi email (quên mật khẩu) qua Gmail SMTP
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=ten_hop_thu@gmail.com
+SMTP_PASS=mat_khau_ung_dung       # mật khẩu ứng dụng 16 ký tự, không phải mật khẩu Gmail
+MAIL_FROM="TravelTour <ten_hop_thu@gmail.com>"
+FRONTEND_URL=http://localhost:5173   # địa chỉ frontend, dùng tạo link trong email
 ```
+
+`SMTP_PASS` là **mật khẩu ứng dụng** của Gmail: bật Xác minh 2 bước cho tài khoản Google, rồi vào <https://myaccount.google.com/apppasswords> tạo một mật khẩu ứng dụng và chép 16 ký tự (bỏ khoảng trắng). Để trống phần SMTP thì hệ thống vẫn chạy, chỉ có chức năng quên mật khẩu báo "chưa gửi được email". Lúc khởi động, backend in một dòng `[Email]` cho biết kết nối SMTP thành công hay lỗi gì. Backend chỉ đọc `.env` lúc khởi động, nên sửa `.env` xong phải khởi động lại (gõ `rs` trong terminal đang chạy `npm run dev`).
 
 Chạy backend:
 
