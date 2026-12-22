@@ -2,6 +2,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLayerGroup } from '@fortawesome/free-solid-svg-icons';
 import { getTourTypeStyle } from '../../config/tourTypeStyles.js';
 import { PRICE_RANGES, getPriceLabel, toPriceValue } from './priceRanges.js';
+import { DURATION_RANGES, getDurationLabel, toDurationValue } from './durationRanges.js';
 import './TourSearchFilters.css';
 
 const FilterGroup = ({ title, children }) => (
@@ -60,6 +61,20 @@ const TourSearchFilters = ({ filters, categories, onChange }) => {
     onChange({ minPrice, maxPrice });
   };
 
+  const durationValue = toDurationValue(filters);
+  const isCustomDuration =
+    durationValue !== '' && !DURATION_RANGES.some((range) => toDurationValue(range) === durationValue);
+  const durationOptions = [
+    { value: '', label: 'Mọi thời gian' },
+    ...DURATION_RANGES.map((range) => ({ value: toDurationValue(range), label: range.label })),
+    ...(isCustomDuration ? [{ value: durationValue, label: getDurationLabel(filters) }] : []),
+  ];
+
+  const changeDuration = (value) => {
+    const [minDays = '', maxDays = ''] = value.split('-');
+    onChange({ minDays, maxDays });
+  };
+
   return (
     <div className="tour-search-filters">
       <FilterGroup title="Loại tour">
@@ -84,6 +99,10 @@ const TourSearchFilters = ({ filters, categories, onChange }) => {
 
       <FilterGroup title="Mức giá">
         <RadioOptions name="price" options={priceOptions} value={priceValue} onChange={changePrice} />
+      </FilterGroup>
+
+      <FilterGroup title="Thời gian tour">
+        <RadioOptions name="duration" options={durationOptions} value={durationValue} onChange={changeDuration} />
       </FilterGroup>
 
       <FilterGroup title="Phương tiện">

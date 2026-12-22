@@ -16,6 +16,8 @@ const HOME_GROUP_LIMIT = 8;
 export const CARD_GRID_LIMIT = 12;
 // Cột gia là DECIMAL(12, 0); giá lọc lớn hơn thì lấy giá trị này
 const MAX_PRICE = 999_999_999_999;
+// Cột so_ngay là INT nên số ngày lọc lớn hơn thì lấy giá trị này (không tour nào khớp, không tràn số)
+const MAX_DAYS = 2_147_483_647;
 
 // Chỉ khách hàng đăng nhập mới có tour yêu thích; khách vãng lai, nhân viên, quản trị trả null (thẻ tour không có da_yeu_thich)
 const loadFavoriteIds = async (user) =>
@@ -64,7 +66,7 @@ export const getTourDestinations = () => tourModel.findDestinationSummaries();
 
 // Đọc bộ lọc của khách. Giống bộ lọc ở trang quản trị: giá trị sai thì bỏ qua bộ lọc đó, không báo lỗi;
 // riêng departureFrom sai định dạng hoặc không có thật thì trả 400 để giao diện báo ô ngày nhập sai.
-// minPrice > maxPrice không báo lỗi, chỉ là không có tour nào khớp.
+// minPrice > maxPrice hay minDays > maxDays không báo lỗi, chỉ là không có tour nào khớp.
 const parsePublicFilters = (query) => {
   const keyword = toKeyword(query.keyword);
   return {
@@ -75,6 +77,8 @@ const parsePublicFilters = (query) => {
     transport: toFilterId(query.transport),
     minPrice: toFilterAmount(query.minPrice, MAX_PRICE),
     maxPrice: toFilterAmount(query.maxPrice, MAX_PRICE),
+    minDays: toFilterAmount(query.minDays, MAX_DAYS),
+    maxDays: toFilterAmount(query.maxDays, MAX_DAYS),
     departureFrom:
       query.departureFrom === undefined || query.departureFrom === ''
         ? null

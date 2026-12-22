@@ -16,6 +16,7 @@ import TourSearchFilters from './TourSearchFilters.jsx';
 import TourSearchPanel from '../../components/SearchFields/TourSearchPanel.jsx';
 import SelectMenu from '../../components/SearchFields/SelectMenu.jsx';
 import { getPriceLabel } from './priceRanges.js';
+import { getDurationLabel } from './durationRanges.js';
 import { getTours } from '../../api/publicTourApi.js';
 import { getTourTypes, getDestinations, getDeparturePoints, getTransports } from '../../api/categoryApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
@@ -35,11 +36,13 @@ const FILTER_KEYS = [
   'transport',
   'minPrice',
   'maxPrice',
+  'minDays',
+  'maxDays',
   'departureFrom',
 ];
 
 // Bộ lọc ở cột lọc; các khóa còn lại (từ khóa, điểm đến, điểm khởi hành, ngày) thuộc khung tìm kiếm
-const SIDEBAR_KEYS = ['tourType', 'transport', 'minPrice', 'maxPrice'];
+const SIDEBAR_KEYS = ['tourType', 'transport', 'minPrice', 'maxPrice', 'minDays', 'maxDays'];
 
 const SORT_OPTIONS = [
   { value: '', label: 'Khởi hành gần nhất' },
@@ -82,6 +85,9 @@ const buildActiveFilters = (filters, categories) => {
   }
   if (filters.minPrice || filters.maxPrice) {
     active.push({ keys: ['minPrice', 'maxPrice'], label: getPriceLabel(filters) });
+  }
+  if (filters.minDays || filters.maxDays) {
+    active.push({ keys: ['minDays', 'maxDays'], label: getDurationLabel(filters) });
   }
   if (filters.transport) {
     active.push({

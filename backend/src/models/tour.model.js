@@ -33,7 +33,19 @@ const TOUR_JOINS = `
 // (Latin1_General_CI_AI; Vietnamese_CI_AI vẫn coi "Đ" khác "D") để gõ "da lat" vẫn ra "Đà Lạt".
 // tourCode có khi từ khóa là một con số (chỉ quản trị tìm theo mã tour).
 const buildTourConditions = (request, filters) => {
-  const { keyword, tourCode, tourType, destination, departurePoint, transport, minPrice, maxPrice, visible } = filters;
+  const {
+    keyword,
+    tourCode,
+    tourType,
+    destination,
+    departurePoint,
+    transport,
+    minPrice,
+    maxPrice,
+    minDays,
+    maxDays,
+    visible,
+  } = filters;
   const conditions = [];
   if (keyword) {
     request.input('keyword', sql.NVarChar(210), keyword);
@@ -67,6 +79,14 @@ const buildTourConditions = (request, filters) => {
   if (maxPrice !== null && maxPrice !== undefined) {
     request.input('maxPrice', sql.Decimal(12, 0), maxPrice);
     conditions.push('t.gia <= @maxPrice');
+  }
+  if (minDays !== null && minDays !== undefined) {
+    request.input('minDays', sql.Int, minDays);
+    conditions.push('t.so_ngay >= @minDays');
+  }
+  if (maxDays !== null && maxDays !== undefined) {
+    request.input('maxDays', sql.Int, maxDays);
+    conditions.push('t.so_ngay <= @maxDays');
   }
   if (visible !== null && visible !== undefined) {
     request.input('visible', sql.Bit, visible);

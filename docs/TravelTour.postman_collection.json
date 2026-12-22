@@ -2387,7 +2387,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseURL}}/tours?keyword=&tourType=4&destination=&departurePoint=&transport=2&minPrice=2000000&maxPrice=4000000&departureFrom=&sort=&page=1&limit=12",
+              "raw": "{{baseURL}}/tours?keyword=&tourType=4&destination=&departurePoint=&transport=2&minPrice=2000000&maxPrice=4000000&minDays=&maxDays=&departureFrom=&sort=&page=1&limit=12",
               "host": [
                 "{{baseURL}}"
               ],
@@ -2424,6 +2424,14 @@
                   "value": "4000000"
                 },
                 {
+                  "key": "minDays",
+                  "value": ""
+                },
+                {
+                  "key": "maxDays",
+                  "value": ""
+                },
+                {
                   "key": "departureFrom",
                   "value": ""
                 },
@@ -2441,7 +2449,7 @@
                 }
               ]
             },
-            "description": "Tìm kiếm, lọc, sắp xếp danh sách tour (cùng đường dẫn với `get tours`, thêm tham số query). Mọi tham số đều không bắt buộc: để trống hoặc bỏ đi thì không lọc theo tham số đó; các tham số có giá trị kết hợp với nhau (tour phải thỏa **tất cả**).\n\n**Quyền:** công khai, không cần token. Chỉ tìm trong tour đang hiện.\n\n**Query:**\n\n- `keyword`: một phần tên tour, tối đa 100 ký tự. So khớp không phân biệt hoa thường và dấu (`da lat`, `Đà Lạt`, `ĐÀ LẠT` đều ra tour Đà Lạt); ký tự `%`, `_` được tìm đúng nguyên văn\n- `tourType`: mã loại tour\n- `destination`: mã điểm đến\n- `departurePoint`: mã điểm khởi hành\n- `transport`: mã phương tiện\n- `minPrice`, `maxPrice`: khoảng giá (VND, số nguyên không âm, tính cả hai đầu)\n- `departureFrom`: dạng YYYY-MM-DD. Chỉ lấy tour có ít nhất một lịch còn chỗ khởi hành từ ngày này trở đi (ngày đã qua thì coi như hôm nay); lịch gần nhất trên thẻ tour (`ngay_khoi_hanh_gan_nhat`...) cũng tính từ ngày lọc\n- `sort`: `price_asc` (giá tăng), `price_desc` (giá giảm), `newest` (mới thêm trước), `rating` (điểm đánh giá cao trước; cùng điểm thì nhiều lượt hơn trước; tour chưa có đánh giá xếp cuối). Không truyền thì tour có lịch còn chỗ gần nhất đứng trước, sau đó đến tour mới thêm\n- `page` (mặc định 1), `limit` (mặc định 12, tối đa 50)\n\nMã danh mục lấy từ các API ở thư mục `categories`.\n\nGiá trị lọc sai (ví dụ `tourType=abc`, `minPrice=-5`, `sort=abc`) thì bộ lọc đó bị bỏ qua, không báo lỗi. `minPrice` lớn hơn `maxPrice` cũng không báo lỗi, chỉ là không có tour nào khớp.\n\n**Thành công:** 200 \"Danh sách tour\", `data` = `{ items, pagination }` (thẻ tour cùng định dạng với `get tours`), `pagination.total` là số tour khớp bộ lọc; không có tour khớp thì `items` rỗng.\n\n**Lỗi chính:**\n- 400 \"Ngày khởi hành phải có dạng YYYY-MM-DD\" khi `departureFrom` sai định dạng (ví dụ `20/12/2026`)\n- 400 \"Ngày khởi hành không hợp lệ\" khi `departureFrom` là ngày không có thật (ví dụ `2026-02-30`)"
+            "description": "Tìm kiếm, lọc, sắp xếp danh sách tour (cùng đường dẫn với `get tours`, thêm tham số query). Mọi tham số đều không bắt buộc: để trống hoặc bỏ đi thì không lọc theo tham số đó; các tham số có giá trị kết hợp với nhau (tour phải thỏa **tất cả**).\n\n**Quyền:** công khai, không cần token. Chỉ tìm trong tour đang hiện.\n\n**Query:**\n\n- `keyword`: một phần tên tour, tối đa 100 ký tự. So khớp không phân biệt hoa thường và dấu (`da lat`, `Đà Lạt`, `ĐÀ LẠT` đều ra tour Đà Lạt); ký tự `%`, `_` được tìm đúng nguyên văn\n- `tourType`: mã loại tour\n- `destination`: mã điểm đến\n- `departurePoint`: mã điểm khởi hành\n- `transport`: mã phương tiện\n- `minPrice`, `maxPrice`: khoảng giá (VND, số nguyên không âm, tính cả hai đầu)\n- `minDays`, `maxDays`: khoảng số ngày của tour (`so_ngay`, số nguyên không âm, tính cả hai đầu). Các mốc ở trang tour: 1 ngày (`minDays=1&maxDays=1`), 2–3 ngày (`minDays=2&maxDays=3`), từ 4 ngày trở lên (`minDays=4`)\n- `departureFrom`: dạng YYYY-MM-DD. Chỉ lấy tour có ít nhất một lịch còn chỗ khởi hành từ ngày này trở đi (ngày đã qua thì coi như hôm nay); lịch gần nhất trên thẻ tour (`ngay_khoi_hanh_gan_nhat`...) cũng tính từ ngày lọc\n- `sort`: `price_asc` (giá tăng), `price_desc` (giá giảm), `newest` (mới thêm trước), `rating` (điểm đánh giá cao trước; cùng điểm thì nhiều lượt hơn trước; tour chưa có đánh giá xếp cuối). Không truyền thì tour có lịch còn chỗ gần nhất đứng trước, sau đó đến tour mới thêm\n- `page` (mặc định 1), `limit` (mặc định 12, tối đa 50)\n\nMã danh mục lấy từ các API ở thư mục `categories`.\n\nGiá trị lọc sai (ví dụ `tourType=abc`, `minPrice=-5`, `minDays=abc`, `sort=abc`) thì bộ lọc đó bị bỏ qua, không báo lỗi. `minPrice` lớn hơn `maxPrice` hay `minDays` lớn hơn `maxDays` cũng không báo lỗi, chỉ là không có tour nào khớp.\n\n**Thành công:** 200 \"Danh sách tour\", `data` = `{ items, pagination }` (thẻ tour cùng định dạng với `get tours`), `pagination.total` là số tour khớp bộ lọc; không có tour khớp thì `items` rỗng.\n\n**Lỗi chính:**\n- 400 \"Ngày khởi hành phải có dạng YYYY-MM-DD\" khi `departureFrom` sai định dạng (ví dụ `20/12/2026`)\n- 400 \"Ngày khởi hành không hợp lệ\" khi `departureFrom` là ngày không có thật (ví dụ `2026-02-30`)"
           },
           "response": [
             {
@@ -3049,6 +3057,342 @@
               "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách tour\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_tour\": 4,\n                \"ten_tour\": \"Hạ Long 2 ngày 1 đêm: ngủ đêm trên du thuyền\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"gia\": 3690000,\n                \"ma_loai_tour\": 4,\n                \"ten_loai_tour\": \"Nghỉ dưỡng\",\n                \"ma_diem_den\": 4,\n                \"ten_diem_den\": \"Hạ Long\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": null,\n                \"ma_lich_gan_nhat\": 9,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-11\",\n                \"so_cho_con_lai_gan_nhat\": 24,\n                \"diem_trung_binh\": 4,\n                \"so_luot_danh_gia\": 1\n            },\n            {\n                \"ma_tour\": 3,\n                \"ten_tour\": \"Sa Pa 3 ngày 2 đêm: chinh phục Fansipan\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"gia\": 3250000,\n                \"ma_loai_tour\": 2,\n                \"ten_loai_tour\": \"Núi rừng\",\n                \"ma_diem_den\": 3,\n                \"ten_diem_den\": \"Sa Pa\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": null,\n                \"ma_lich_gan_nhat\": 7,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-14\",\n                \"so_cho_con_lai_gan_nhat\": 20,\n                \"diem_trung_binh\": 4.5,\n                \"so_luot_danh_gia\": 2\n            },\n            {\n                \"ma_tour\": 6,\n                \"ten_tour\": \"Huế 4 ngày 3 đêm: cố đô và nhã nhạc cung đình\",\n                \"so_ngay\": 4,\n                \"so_dem\": 3,\n                \"gia\": 3990000,\n                \"ma_loai_tour\": 3,\n                \"ten_loai_tour\": \"Văn hóa – lịch sử\",\n                \"ma_diem_den\": 7,\n                \"ten_diem_den\": \"Huế\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 3,\n                \"ten_phuong_tien\": \"Tàu hỏa\",\n                \"anh_dai_dien\": null,\n                \"ma_lich_gan_nhat\": 14,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-20\",\n                \"so_cho_con_lai_gan_nhat\": 30,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 12,\n            \"total\": 3,\n            \"totalPages\": 1\n        }\n    }\n}"
             },
             {
+              "name": "200 Lọc theo số ngày: 1 ngày",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/tours?keyword=&tourType=&destination=&departurePoint=&transport=&minPrice=&maxPrice=&minDays=1&maxDays=1&departureFrom=&sort=&page=1&limit=12",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "tours"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": ""
+                    },
+                    {
+                      "key": "tourType",
+                      "value": ""
+                    },
+                    {
+                      "key": "destination",
+                      "value": ""
+                    },
+                    {
+                      "key": "departurePoint",
+                      "value": ""
+                    },
+                    {
+                      "key": "transport",
+                      "value": ""
+                    },
+                    {
+                      "key": "minPrice",
+                      "value": ""
+                    },
+                    {
+                      "key": "maxPrice",
+                      "value": ""
+                    },
+                    {
+                      "key": "minDays",
+                      "value": "1"
+                    },
+                    {
+                      "key": "maxDays",
+                      "value": "1"
+                    },
+                    {
+                      "key": "departureFrom",
+                      "value": ""
+                    },
+                    {
+                      "key": "sort",
+                      "value": ""
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "12"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách tour\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_tour\": 13,\n                \"ten_tour\": \"Sài Gòn 1 ngày: chợ Bến Thành và ẩm thực đường phố\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"gia\": 850000,\n                \"ma_loai_tour\": 5,\n                \"ten_loai_tour\": \"Ẩm thực\",\n                \"ma_diem_den\": 13,\n                \"ten_diem_den\": \"TP. Hồ Chí Minh\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-sai-gon-1.jpg\",\n                \"ma_lich_gan_nhat\": 34,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-23\",\n                \"so_cho_con_lai_gan_nhat\": 15,\n                \"diem_trung_binh\": 5,\n                \"so_luot_danh_gia\": 1\n            },\n            {\n                \"ma_tour\": 19,\n                \"ten_tour\": \"Tây Ninh 1 ngày: núi Bà Đen và Tòa Thánh Cao Đài\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"gia\": 1390000,\n                \"ma_loai_tour\": 8,\n                \"ten_loai_tour\": \"Tâm linh\",\n                \"ma_diem_den\": 19,\n                \"ten_diem_den\": \"Tây Ninh\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-tay-ninh-1.jpg\",\n                \"ma_lich_gan_nhat\": 37,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-25\",\n                \"so_cho_con_lai_gan_nhat\": 40,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 25,\n                \"ten_tour\": \"Hà Nội 1 ngày: Lăng Bác, Văn Miếu và Hoàng thành Thăng Long\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"gia\": 890000,\n                \"ma_loai_tour\": 3,\n                \"ten_loai_tour\": \"Văn hóa – lịch sử\",\n                \"ma_diem_den\": 25,\n                \"ten_diem_den\": \"Hà Nội\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-ha-noi-1.jpg\",\n                \"ma_lich_gan_nhat\": 46,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-28\",\n                \"so_cho_con_lai_gan_nhat\": 30,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 14,\n                \"ten_tour\": \"Ninh Bình trong ngày: Tràng An và hang Múa\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"gia\": 1250000,\n                \"ma_loai_tour\": 6,\n                \"ten_loai_tour\": \"Khám phá – mạo hiểm\",\n                \"ma_diem_den\": 14,\n                \"ten_diem_den\": \"Ninh Bình\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-ninh-binh-1.jpg\",\n                \"ma_lich_gan_nhat\": 45,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-28\",\n                \"so_cho_con_lai_gan_nhat\": 40,\n                \"diem_trung_binh\": 5,\n                \"so_luot_danh_gia\": 1\n            },\n            {\n                \"ma_tour\": 27,\n                \"ten_tour\": \"Mỹ Sơn 1 ngày: thánh địa Chăm và thuyền sông Thu Bồn\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"gia\": 850000,\n                \"ma_loai_tour\": 3,\n                \"ten_loai_tour\": \"Văn hóa – lịch sử\",\n                \"ma_diem_den\": 27,\n                \"ten_diem_den\": \"Mỹ Sơn\",\n                \"ma_diem_khoi_hanh\": 3,\n                \"ten_diem_khoi_hanh\": \"Đà Nẵng\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-my-son-1.jpg\",\n                \"ma_lich_gan_nhat\": 49,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-29\",\n                \"so_cho_con_lai_gan_nhat\": 30,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 30,\n                \"ten_tour\": \"Hà Nội 1 ngày: ẩm thực phố cổ và cà phê trứng\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"gia\": 790000,\n                \"ma_loai_tour\": 5,\n                \"ten_loai_tour\": \"Ẩm thực\",\n                \"ma_diem_den\": 25,\n                \"ten_diem_den\": \"Hà Nội\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-ha-noi-am-thuc-1.jpg\",\n                \"ma_lich_gan_nhat\": 55,\n                \"ngay_khoi_hanh_gan_nhat\": \"2027-01-01\",\n                \"so_cho_con_lai_gan_nhat\": 3,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 17,\n                \"ten_tour\": \"Bến Tre 1 ngày: xuồng ba lá rạch dừa và cồn Phụng\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"gia\": 890000,\n                \"ma_loai_tour\": 7,\n                \"ten_loai_tour\": \"Sông nước miền Tây\",\n                \"ma_diem_den\": 17,\n                \"ten_diem_den\": \"Bến Tre\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-ben-tre-1.jpg\",\n                \"ma_lich_gan_nhat\": 56,\n                \"ngay_khoi_hanh_gan_nhat\": \"2027-01-02\",\n                \"so_cho_con_lai_gan_nhat\": 35,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 26,\n                \"ten_tour\": \"Củ Chi 1 ngày: địa đạo Củ Chi và Bảo tàng Chứng tích chiến tranh\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"gia\": 690000,\n                \"ma_loai_tour\": 3,\n                \"ten_loai_tour\": \"Văn hóa – lịch sử\",\n                \"ma_diem_den\": 26,\n                \"ten_diem_den\": \"Củ Chi\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-cu-chi-1.jpg\",\n                \"ma_lich_gan_nhat\": 58,\n                \"ngay_khoi_hanh_gan_nhat\": \"2027-01-03\",\n                \"so_cho_con_lai_gan_nhat\": 40,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 39,\n                \"ten_tour\": \"Chùa Hương 1 ngày: đò suối Yến và động Hương Tích\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"gia\": 990000,\n                \"ma_loai_tour\": 8,\n                \"ten_loai_tour\": \"Tâm linh\",\n                \"ma_diem_den\": 36,\n                \"ten_diem_den\": \"Chùa Hương\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-chua-huong-1.jpg\",\n                \"ma_lich_gan_nhat\": 59,\n                \"ngay_khoi_hanh_gan_nhat\": \"2027-01-04\",\n                \"so_cho_con_lai_gan_nhat\": 40,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 40,\n                \"ten_tour\": \"Sóc Trăng 1 ngày: chùa Dơi, chùa Chén Kiểu và chùa Đất Sét\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"gia\": 690000,\n                \"ma_loai_tour\": 8,\n                \"ten_loai_tour\": \"Tâm linh\",\n                \"ma_diem_den\": 37,\n                \"ten_diem_den\": \"Sóc Trăng\",\n                \"ma_diem_khoi_hanh\": 4,\n                \"ten_diem_khoi_hanh\": \"Cần Thơ\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-soc-trang-1.jpg\",\n                \"ma_lich_gan_nhat\": 69,\n                \"ngay_khoi_hanh_gan_nhat\": \"2027-01-09\",\n                \"so_cho_con_lai_gan_nhat\": 30,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 20,\n                \"ten_tour\": \"Yên Tử 1 ngày: hành hương lên chùa Đồng\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"gia\": 1150000,\n                \"ma_loai_tour\": 8,\n                \"ten_loai_tour\": \"Tâm linh\",\n                \"ma_diem_den\": 20,\n                \"ten_diem_den\": \"Yên Tử\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-yen-tu-1.jpg\",\n                \"ma_lich_gan_nhat\": 75,\n                \"ngay_khoi_hanh_gan_nhat\": \"2027-01-12\",\n                \"so_cho_con_lai_gan_nhat\": 40,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 38,\n                \"ten_tour\": \"Ninh Bình 1 ngày: chùa Bái Đính và chùa Tam Chúc\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"gia\": 1190000,\n                \"ma_loai_tour\": 8,\n                \"ten_loai_tour\": \"Tâm linh\",\n                \"ma_diem_den\": 14,\n                \"ten_diem_den\": \"Ninh Bình\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-bai-dinh-1.jpg\",\n                \"ma_lich_gan_nhat\": null,\n                \"ngay_khoi_hanh_gan_nhat\": null,\n                \"so_cho_con_lai_gan_nhat\": null,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 12,\n            \"total\": 12,\n            \"totalPages\": 1\n        }\n    }\n}"
+            },
+            {
+              "name": "200 Lọc theo số ngày: 2–3 ngày",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/tours?keyword=&tourType=&destination=&departurePoint=&transport=&minPrice=&maxPrice=&minDays=2&maxDays=3&departureFrom=&sort=&page=1&limit=12",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "tours"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": ""
+                    },
+                    {
+                      "key": "tourType",
+                      "value": ""
+                    },
+                    {
+                      "key": "destination",
+                      "value": ""
+                    },
+                    {
+                      "key": "departurePoint",
+                      "value": ""
+                    },
+                    {
+                      "key": "transport",
+                      "value": ""
+                    },
+                    {
+                      "key": "minPrice",
+                      "value": ""
+                    },
+                    {
+                      "key": "maxPrice",
+                      "value": ""
+                    },
+                    {
+                      "key": "minDays",
+                      "value": "2"
+                    },
+                    {
+                      "key": "maxDays",
+                      "value": "3"
+                    },
+                    {
+                      "key": "departureFrom",
+                      "value": ""
+                    },
+                    {
+                      "key": "sort",
+                      "value": ""
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "12"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách tour\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_tour\": 35,\n                \"ten_tour\": \"Cát Tiên 2 ngày 1 đêm: trekking rừng nguyên sinh và xem thú đêm\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"gia\": 2290000,\n                \"ma_loai_tour\": 6,\n                \"ten_loai_tour\": \"Khám phá – mạo hiểm\",\n                \"ma_diem_den\": 33,\n                \"ten_diem_den\": \"Cát Tiên\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-cat-tien-1.jpg\",\n                \"ma_lich_gan_nhat\": 35,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-23\",\n                \"so_cho_con_lai_gan_nhat\": 16,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 11,\n                \"ten_tour\": \"Mũi Né 2 ngày 1 đêm: resort biển và đồi cát bay\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"gia\": 2290000,\n                \"ma_loai_tour\": 4,\n                \"ten_loai_tour\": \"Nghỉ dưỡng\",\n                \"ma_diem_den\": 11,\n                \"ten_diem_den\": \"Mũi Né\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-mui-ne-1.jpg\",\n                \"ma_lich_gan_nhat\": 33,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-23\",\n                \"so_cho_con_lai_gan_nhat\": 25,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 1,\n                \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"gia\": 5490000,\n                \"ma_loai_tour\": 1,\n                \"ten_loai_tour\": \"Biển đảo\",\n                \"ma_diem_den\": 1,\n                \"ten_diem_den\": \"Phú Quốc\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 1,\n                \"ten_phuong_tien\": \"Máy bay\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-phu-quoc-1.jpg\",\n                \"ma_lich_gan_nhat\": 36,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-25\",\n                \"so_cho_con_lai_gan_nhat\": 29,\n                \"diem_trung_binh\": 4.2,\n                \"so_luot_danh_gia\": 10\n            },\n            {\n                \"ma_tour\": 32,\n                \"ten_tour\": \"Huế 2 ngày 1 đêm: ẩm thực cung đình và món Huế đường phố\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"gia\": 1890000,\n                \"ma_loai_tour\": 5,\n                \"ten_loai_tour\": \"Ẩm thực\",\n                \"ma_diem_den\": 7,\n                \"ten_diem_den\": \"Huế\",\n                \"ma_diem_khoi_hanh\": 3,\n                \"ten_diem_khoi_hanh\": \"Đà Nẵng\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-hue-am-thuc-1.jpg\",\n                \"ma_lich_gan_nhat\": 41,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-26\",\n                \"so_cho_con_lai_gan_nhat\": 18,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 21,\n                \"ten_tour\": \"Lý Sơn 3 ngày 2 đêm: Cổng Tò Vò, đảo Bé và núi Thới Lới\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"gia\": 3690000,\n                \"ma_loai_tour\": 1,\n                \"ten_loai_tour\": \"Biển đảo\",\n                \"ma_diem_den\": 21,\n                \"ten_diem_den\": \"Lý Sơn\",\n                \"ma_diem_khoi_hanh\": 3,\n                \"ten_diem_khoi_hanh\": \"Đà Nẵng\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-ly-son-1.jpg\",\n                \"ma_lich_gan_nhat\": 40,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-26\",\n                \"so_cho_con_lai_gan_nhat\": 14,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 18,\n                \"ten_tour\": \"Châu Đốc 2 ngày 1 đêm: rừng tràm Trà Sư và núi Sam\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"gia\": 1590000,\n                \"ma_loai_tour\": 7,\n                \"ten_loai_tour\": \"Sông nước miền Tây\",\n                \"ma_diem_den\": 18,\n                \"ten_diem_den\": \"Châu Đốc\",\n                \"ma_diem_khoi_hanh\": 4,\n                \"ten_diem_khoi_hanh\": \"Cần Thơ\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-chau-doc-1.jpg\",\n                \"ma_lich_gan_nhat\": 39,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-26\",\n                \"so_cho_con_lai_gan_nhat\": 19,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 10,\n                \"ten_tour\": \"Hạ Long 2 ngày 1 đêm: ngủ đêm trên du thuyền\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"gia\": 3890000,\n                \"ma_loai_tour\": 4,\n                \"ten_loai_tour\": \"Nghỉ dưỡng\",\n                \"ma_diem_den\": 10,\n                \"ten_diem_den\": \"Hạ Long\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-ha-long-1.jpg\",\n                \"ma_lich_gan_nhat\": 38,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-26\",\n                \"so_cho_con_lai_gan_nhat\": 24,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 36,\n                \"ten_tour\": \"Cà Mau 2 ngày 1 đêm: Đất Mũi và rừng đước\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"gia\": 2190000,\n                \"ma_loai_tour\": 7,\n                \"ten_loai_tour\": \"Sông nước miền Tây\",\n                \"ma_diem_den\": 34,\n                \"ten_diem_den\": \"Cà Mau\",\n                \"ma_diem_khoi_hanh\": 4,\n                \"ten_diem_khoi_hanh\": \"Cần Thơ\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-ca-mau-1.jpg\",\n                \"ma_lich_gan_nhat\": 42,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-27\",\n                \"so_cho_con_lai_gan_nhat\": 25,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 9,\n                \"ten_tour\": \"Đà Lạt 3 ngày 2 đêm: Langbiang và đồi chè Cầu Đất\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"gia\": 2990000,\n                \"ma_loai_tour\": 4,\n                \"ten_loai_tour\": \"Nghỉ dưỡng\",\n                \"ma_diem_den\": 9,\n                \"ten_diem_den\": \"Đà Lạt\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-da-lat-1.jpg\",\n                \"ma_lich_gan_nhat\": 44,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-28\",\n                \"so_cho_con_lai_gan_nhat\": 35,\n                \"diem_trung_binh\": 5,\n                \"so_luot_danh_gia\": 1\n            },\n            {\n                \"ma_tour\": 12,\n                \"ten_tour\": \"Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"gia\": 5390000,\n                \"ma_loai_tour\": 5,\n                \"ten_loai_tour\": \"Ẩm thực\",\n                \"ma_diem_den\": 12,\n                \"ten_diem_den\": \"Hội An\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 1,\n                \"ten_phuong_tien\": \"Máy bay\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-hoi-an-1.jpg\",\n                \"ma_lich_gan_nhat\": 48,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-29\",\n                \"so_cho_con_lai_gan_nhat\": 23,\n                \"diem_trung_binh\": 5,\n                \"so_luot_danh_gia\": 1\n            },\n            {\n                \"ma_tour\": 4,\n                \"ten_tour\": \"Sa Pa 3 ngày 2 đêm: chinh phục Fansipan\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"gia\": 3950000,\n                \"ma_loai_tour\": 2,\n                \"ten_loai_tour\": \"Núi rừng\",\n                \"ma_diem_den\": 4,\n                \"ten_diem_den\": \"Sa Pa\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-sa-pa-1.jpg\",\n                \"ma_lich_gan_nhat\": 47,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-29\",\n                \"so_cho_con_lai_gan_nhat\": 16,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 37,\n                \"ten_tour\": \"Sa Đéc 2 ngày 1 đêm: làng hoa, nhà cổ Huỳnh Thủy Lê và đồng sen Tháp Mười\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"gia\": 1790000,\n                \"ma_loai_tour\": 7,\n                \"ten_loai_tour\": \"Sông nước miền Tây\",\n                \"ma_diem_den\": 35,\n                \"ten_diem_den\": \"Sa Đéc\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-sa-dec-1.jpg\",\n                \"ma_lich_gan_nhat\": 52,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-31\",\n                \"so_cho_con_lai_gan_nhat\": 30,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 12,\n            \"total\": 24,\n            \"totalPages\": 2\n        }\n    }\n}"
+            },
+            {
+              "name": "200 Lọc theo số ngày: từ 4 ngày trở lên",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/tours?keyword=&tourType=&destination=&departurePoint=&transport=&minPrice=&maxPrice=&minDays=4&maxDays=&departureFrom=&sort=&page=1&limit=12",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "tours"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": ""
+                    },
+                    {
+                      "key": "tourType",
+                      "value": ""
+                    },
+                    {
+                      "key": "destination",
+                      "value": ""
+                    },
+                    {
+                      "key": "departurePoint",
+                      "value": ""
+                    },
+                    {
+                      "key": "transport",
+                      "value": ""
+                    },
+                    {
+                      "key": "minPrice",
+                      "value": ""
+                    },
+                    {
+                      "key": "maxPrice",
+                      "value": ""
+                    },
+                    {
+                      "key": "minDays",
+                      "value": "4"
+                    },
+                    {
+                      "key": "maxDays",
+                      "value": ""
+                    },
+                    {
+                      "key": "departureFrom",
+                      "value": ""
+                    },
+                    {
+                      "key": "sort",
+                      "value": ""
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "12"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách tour\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_tour\": 3,\n                \"ten_tour\": \"Nha Trang 4 ngày 3 đêm: vịnh Nha Trang và tắm bùn khoáng\",\n                \"so_ngay\": 4,\n                \"so_dem\": 3,\n                \"gia\": 6290000,\n                \"ma_loai_tour\": 1,\n                \"ten_loai_tour\": \"Biển đảo\",\n                \"ma_diem_den\": 3,\n                \"ten_diem_den\": \"Nha Trang\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 1,\n                \"ten_phuong_tien\": \"Máy bay\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-nha-trang-1.jpg\",\n                \"ma_lich_gan_nhat\": 43,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-28\",\n                \"so_cho_con_lai_gan_nhat\": 30,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 15,\n                \"ten_tour\": \"Phong Nha 4 ngày 3 đêm: động Thiên Đường và zipline sông Chày\",\n                \"so_ngay\": 4,\n                \"so_dem\": 3,\n                \"gia\": 4190000,\n                \"ma_loai_tour\": 6,\n                \"ten_loai_tour\": \"Khám phá – mạo hiểm\",\n                \"ma_diem_den\": 15,\n                \"ten_diem_den\": \"Phong Nha\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 3,\n                \"ten_phuong_tien\": \"Tàu hỏa\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-phong-nha-1.jpg\",\n                \"ma_lich_gan_nhat\": 61,\n                \"ngay_khoi_hanh_gan_nhat\": \"2027-01-06\",\n                \"so_cho_con_lai_gan_nhat\": 16,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 5,\n                \"ten_tour\": \"Hà Giang 4 ngày 3 đêm: cao nguyên đá Đồng Văn và đèo Mã Pí Lèng\",\n                \"so_ngay\": 4,\n                \"so_dem\": 3,\n                \"gia\": 3990000,\n                \"ma_loai_tour\": 2,\n                \"ten_loai_tour\": \"Núi rừng\",\n                \"ma_diem_den\": 5,\n                \"ten_diem_den\": \"Hà Giang\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-ha-giang-1.jpg\",\n                \"ma_lich_gan_nhat\": 80,\n                \"ngay_khoi_hanh_gan_nhat\": \"2027-01-18\",\n                \"so_cho_con_lai_gan_nhat\": 12,\n                \"diem_trung_binh\": 4.8,\n                \"so_luot_danh_gia\": 8\n            },\n            {\n                \"ma_tour\": 7,\n                \"ten_tour\": \"Huế 4 ngày 3 đêm: cố đô và nhã nhạc cung đình\",\n                \"so_ngay\": 4,\n                \"so_dem\": 3,\n                \"gia\": 4290000,\n                \"ma_loai_tour\": 3,\n                \"ten_loai_tour\": \"Văn hóa – lịch sử\",\n                \"ma_diem_den\": 7,\n                \"ten_diem_den\": \"Huế\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 3,\n                \"ten_phuong_tien\": \"Tàu hỏa\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-hue-1.jpg\",\n                \"ma_lich_gan_nhat\": null,\n                \"ngay_khoi_hanh_gan_nhat\": null,\n                \"so_cho_con_lai_gan_nhat\": null,\n                \"diem_trung_binh\": 5,\n                \"so_luot_danh_gia\": 2\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 12,\n            \"total\": 4,\n            \"totalPages\": 1\n        }\n    }\n}"
+            },
+            {
+              "name": "200 Kết hợp số ngày, khoảng giá, điểm đến",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/tours?keyword=&tourType=&destination=2&departurePoint=&transport=&minPrice=&maxPrice=5000000&minDays=2&maxDays=3&departureFrom=&sort=&page=1&limit=12",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "tours"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": ""
+                    },
+                    {
+                      "key": "tourType",
+                      "value": ""
+                    },
+                    {
+                      "key": "destination",
+                      "value": "2"
+                    },
+                    {
+                      "key": "departurePoint",
+                      "value": ""
+                    },
+                    {
+                      "key": "transport",
+                      "value": ""
+                    },
+                    {
+                      "key": "minPrice",
+                      "value": ""
+                    },
+                    {
+                      "key": "maxPrice",
+                      "value": "5000000"
+                    },
+                    {
+                      "key": "minDays",
+                      "value": "2"
+                    },
+                    {
+                      "key": "maxDays",
+                      "value": "3"
+                    },
+                    {
+                      "key": "departureFrom",
+                      "value": ""
+                    },
+                    {
+                      "key": "sort",
+                      "value": ""
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "12"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách tour\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_tour\": 2,\n                \"ten_tour\": \"Quy Nhơn 3 ngày 2 đêm: Kỳ Co, Eo Gió và tháp Đôi\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"gia\": 4790000,\n                \"ma_loai_tour\": 1,\n                \"ten_loai_tour\": \"Biển đảo\",\n                \"ma_diem_den\": 2,\n                \"ten_diem_den\": \"Quy Nhơn\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 1,\n                \"ten_phuong_tien\": \"Máy bay\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-quy-nhon-1.jpg\",\n                \"ma_lich_gan_nhat\": 74,\n                \"ngay_khoi_hanh_gan_nhat\": \"2027-01-11\",\n                \"so_cho_con_lai_gan_nhat\": 25,\n                \"diem_trung_binh\": 5,\n                \"so_luot_danh_gia\": 1\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 12,\n            \"total\": 1,\n            \"totalPages\": 1\n        }\n    }\n}"
+            },
+            {
               "name": "200 Có tour khởi hành từ ngày đã chọn",
               "originalRequest": {
                 "method": "GET",
@@ -3341,6 +3685,90 @@
               "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách tour\",\n    \"data\": {\n        \"items\": [],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 12,\n            \"total\": 0,\n            \"totalPages\": 1\n        }\n    }\n}"
             },
             {
+              "name": "200 Số ngày tối thiểu lớn hơn tối đa",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/tours?keyword=&tourType=&destination=&departurePoint=&transport=&minPrice=&maxPrice=&minDays=5&maxDays=2&departureFrom=&sort=&page=1&limit=12",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "tours"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": ""
+                    },
+                    {
+                      "key": "tourType",
+                      "value": ""
+                    },
+                    {
+                      "key": "destination",
+                      "value": ""
+                    },
+                    {
+                      "key": "departurePoint",
+                      "value": ""
+                    },
+                    {
+                      "key": "transport",
+                      "value": ""
+                    },
+                    {
+                      "key": "minPrice",
+                      "value": ""
+                    },
+                    {
+                      "key": "maxPrice",
+                      "value": ""
+                    },
+                    {
+                      "key": "minDays",
+                      "value": "5"
+                    },
+                    {
+                      "key": "maxDays",
+                      "value": "2"
+                    },
+                    {
+                      "key": "departureFrom",
+                      "value": ""
+                    },
+                    {
+                      "key": "sort",
+                      "value": ""
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "12"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách tour\",\n    \"data\": {\n        \"items\": [],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 12,\n            \"total\": 0,\n            \"totalPages\": 1\n        }\n    }\n}"
+            },
+            {
               "name": "200 Không có lịch nào từ ngày khởi hành đã chọn",
               "originalRequest": {
                 "method": "GET",
@@ -3451,6 +3879,90 @@
               ],
               "cookie": [],
               "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách tour\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_tour\": 2,\n                \"ten_tour\": \"Đà Lạt 3 ngày 2 đêm: Langbiang và đồi chè Cầu Đất\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"gia\": 2890000,\n                \"ma_loai_tour\": 4,\n                \"ten_loai_tour\": \"Nghỉ dưỡng\",\n                \"ma_diem_den\": 2,\n                \"ten_diem_den\": \"Đà Lạt\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": null,\n                \"ma_lich_gan_nhat\": 5,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-09\",\n                \"so_cho_con_lai_gan_nhat\": 35,\n                \"diem_trung_binh\": 4,\n                \"so_luot_danh_gia\": 2\n            },\n            {\n                \"ma_tour\": 4,\n                \"ten_tour\": \"Hạ Long 2 ngày 1 đêm: ngủ đêm trên du thuyền\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"gia\": 3690000,\n                \"ma_loai_tour\": 4,\n                \"ten_loai_tour\": \"Nghỉ dưỡng\",\n                \"ma_diem_den\": 4,\n                \"ten_diem_den\": \"Hạ Long\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": null,\n                \"ma_lich_gan_nhat\": 9,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-11\",\n                \"so_cho_con_lai_gan_nhat\": 24,\n                \"diem_trung_binh\": 4,\n                \"so_luot_danh_gia\": 1\n            },\n            {\n                \"ma_tour\": 7,\n                \"ten_tour\": \"Ninh Bình trong ngày: Tràng An và hang Múa\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"gia\": 1190000,\n                \"ma_loai_tour\": 6,\n                \"ten_loai_tour\": \"Khám phá\",\n                \"ma_diem_den\": 8,\n                \"ten_diem_den\": \"Ninh Bình\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": null,\n                \"ma_lich_gan_nhat\": 16,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-12\",\n                \"so_cho_con_lai_gan_nhat\": 40,\n                \"diem_trung_binh\": 5,\n                \"so_luot_danh_gia\": 1\n            },\n            {\n                \"ma_tour\": 1,\n                \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"gia\": 4590000,\n                \"ma_loai_tour\": 1,\n                \"ten_loai_tour\": \"Biển đảo\",\n                \"ma_diem_den\": 1,\n                \"ten_diem_den\": \"Phú Quốc\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 1,\n                \"ten_phuong_tien\": \"Máy bay\",\n                \"anh_dai_dien\": null,\n                \"ma_lich_gan_nhat\": 2,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-12\",\n                \"so_cho_con_lai_gan_nhat\": 30,\n                \"diem_trung_binh\": 4.7,\n                \"so_luot_danh_gia\": 3\n            },\n            {\n                \"ma_tour\": 3,\n                \"ten_tour\": \"Sa Pa 3 ngày 2 đêm: chinh phục Fansipan\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"gia\": 3250000,\n                \"ma_loai_tour\": 2,\n                \"ten_loai_tour\": \"Núi rừng\",\n                \"ma_diem_den\": 3,\n                \"ten_diem_den\": \"Sa Pa\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": null,\n                \"ma_lich_gan_nhat\": 7,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-14\",\n                \"so_cho_con_lai_gan_nhat\": 20,\n                \"diem_trung_binh\": 4.5,\n                \"so_luot_danh_gia\": 2\n            },\n            {\n                \"ma_tour\": 5,\n                \"ten_tour\": \"Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"gia\": 5290000,\n                \"ma_loai_tour\": 5,\n                \"ten_loai_tour\": \"Ẩm thực\",\n                \"ma_diem_den\": 5,\n                \"ten_diem_den\": \"Hội An\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 1,\n                \"ten_phuong_tien\": \"Máy bay\",\n                \"anh_dai_dien\": null,\n                \"ma_lich_gan_nhat\": 12,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-16\",\n                \"so_cho_con_lai_gan_nhat\": 25,\n                \"diem_trung_binh\": 5,\n                \"so_luot_danh_gia\": 1\n            },\n            {\n                \"ma_tour\": 6,\n                \"ten_tour\": \"Huế 4 ngày 3 đêm: cố đô và nhã nhạc cung đình\",\n                \"so_ngay\": 4,\n                \"so_dem\": 3,\n                \"gia\": 3990000,\n                \"ma_loai_tour\": 3,\n                \"ten_loai_tour\": \"Văn hóa – lịch sử\",\n                \"ma_diem_den\": 7,\n                \"ten_diem_den\": \"Huế\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 3,\n                \"ten_phuong_tien\": \"Tàu hỏa\",\n                \"anh_dai_dien\": null,\n                \"ma_lich_gan_nhat\": 14,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-20\",\n                \"so_cho_con_lai_gan_nhat\": 30,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 12,\n            \"total\": 7,\n            \"totalPages\": 1\n        }\n    }\n}"
+            },
+            {
+              "name": "200 Số ngày sai bị bỏ qua",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/tours?keyword=&tourType=&destination=&departurePoint=&transport=&minPrice=&maxPrice=&minDays=abc&maxDays=-1&departureFrom=&sort=&page=1&limit=12",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "tours"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": ""
+                    },
+                    {
+                      "key": "tourType",
+                      "value": ""
+                    },
+                    {
+                      "key": "destination",
+                      "value": ""
+                    },
+                    {
+                      "key": "departurePoint",
+                      "value": ""
+                    },
+                    {
+                      "key": "transport",
+                      "value": ""
+                    },
+                    {
+                      "key": "minPrice",
+                      "value": ""
+                    },
+                    {
+                      "key": "maxPrice",
+                      "value": ""
+                    },
+                    {
+                      "key": "minDays",
+                      "value": "abc"
+                    },
+                    {
+                      "key": "maxDays",
+                      "value": "-1"
+                    },
+                    {
+                      "key": "departureFrom",
+                      "value": ""
+                    },
+                    {
+                      "key": "sort",
+                      "value": ""
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "12"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách tour\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_tour\": 35,\n                \"ten_tour\": \"Cát Tiên 2 ngày 1 đêm: trekking rừng nguyên sinh và xem thú đêm\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"gia\": 2290000,\n                \"ma_loai_tour\": 6,\n                \"ten_loai_tour\": \"Khám phá – mạo hiểm\",\n                \"ma_diem_den\": 33,\n                \"ten_diem_den\": \"Cát Tiên\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-cat-tien-1.jpg\",\n                \"ma_lich_gan_nhat\": 35,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-23\",\n                \"so_cho_con_lai_gan_nhat\": 16,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 13,\n                \"ten_tour\": \"Sài Gòn 1 ngày: chợ Bến Thành và ẩm thực đường phố\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"gia\": 850000,\n                \"ma_loai_tour\": 5,\n                \"ten_loai_tour\": \"Ẩm thực\",\n                \"ma_diem_den\": 13,\n                \"ten_diem_den\": \"TP. Hồ Chí Minh\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-sai-gon-1.jpg\",\n                \"ma_lich_gan_nhat\": 34,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-23\",\n                \"so_cho_con_lai_gan_nhat\": 15,\n                \"diem_trung_binh\": 5,\n                \"so_luot_danh_gia\": 1\n            },\n            {\n                \"ma_tour\": 11,\n                \"ten_tour\": \"Mũi Né 2 ngày 1 đêm: resort biển và đồi cát bay\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"gia\": 2290000,\n                \"ma_loai_tour\": 4,\n                \"ten_loai_tour\": \"Nghỉ dưỡng\",\n                \"ma_diem_den\": 11,\n                \"ten_diem_den\": \"Mũi Né\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-mui-ne-1.jpg\",\n                \"ma_lich_gan_nhat\": 33,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-23\",\n                \"so_cho_con_lai_gan_nhat\": 25,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 19,\n                \"ten_tour\": \"Tây Ninh 1 ngày: núi Bà Đen và Tòa Thánh Cao Đài\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"gia\": 1390000,\n                \"ma_loai_tour\": 8,\n                \"ten_loai_tour\": \"Tâm linh\",\n                \"ma_diem_den\": 19,\n                \"ten_diem_den\": \"Tây Ninh\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-tay-ninh-1.jpg\",\n                \"ma_lich_gan_nhat\": 37,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-25\",\n                \"so_cho_con_lai_gan_nhat\": 40,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 1,\n                \"ten_tour\": \"Phú Quốc 3 ngày 2 đêm: Nam đảo và cáp treo Hòn Thơm\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"gia\": 5490000,\n                \"ma_loai_tour\": 1,\n                \"ten_loai_tour\": \"Biển đảo\",\n                \"ma_diem_den\": 1,\n                \"ten_diem_den\": \"Phú Quốc\",\n                \"ma_diem_khoi_hanh\": 1,\n                \"ten_diem_khoi_hanh\": \"TP. Hồ Chí Minh\",\n                \"ma_phuong_tien\": 1,\n                \"ten_phuong_tien\": \"Máy bay\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-phu-quoc-1.jpg\",\n                \"ma_lich_gan_nhat\": 36,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-25\",\n                \"so_cho_con_lai_gan_nhat\": 29,\n                \"diem_trung_binh\": 4.2,\n                \"so_luot_danh_gia\": 10\n            },\n            {\n                \"ma_tour\": 32,\n                \"ten_tour\": \"Huế 2 ngày 1 đêm: ẩm thực cung đình và món Huế đường phố\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"gia\": 1890000,\n                \"ma_loai_tour\": 5,\n                \"ten_loai_tour\": \"Ẩm thực\",\n                \"ma_diem_den\": 7,\n                \"ten_diem_den\": \"Huế\",\n                \"ma_diem_khoi_hanh\": 3,\n                \"ten_diem_khoi_hanh\": \"Đà Nẵng\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-hue-am-thuc-1.jpg\",\n                \"ma_lich_gan_nhat\": 41,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-26\",\n                \"so_cho_con_lai_gan_nhat\": 18,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 21,\n                \"ten_tour\": \"Lý Sơn 3 ngày 2 đêm: Cổng Tò Vò, đảo Bé và núi Thới Lới\",\n                \"so_ngay\": 3,\n                \"so_dem\": 2,\n                \"gia\": 3690000,\n                \"ma_loai_tour\": 1,\n                \"ten_loai_tour\": \"Biển đảo\",\n                \"ma_diem_den\": 21,\n                \"ten_diem_den\": \"Lý Sơn\",\n                \"ma_diem_khoi_hanh\": 3,\n                \"ten_diem_khoi_hanh\": \"Đà Nẵng\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-ly-son-1.jpg\",\n                \"ma_lich_gan_nhat\": 40,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-26\",\n                \"so_cho_con_lai_gan_nhat\": 14,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 18,\n                \"ten_tour\": \"Châu Đốc 2 ngày 1 đêm: rừng tràm Trà Sư và núi Sam\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"gia\": 1590000,\n                \"ma_loai_tour\": 7,\n                \"ten_loai_tour\": \"Sông nước miền Tây\",\n                \"ma_diem_den\": 18,\n                \"ten_diem_den\": \"Châu Đốc\",\n                \"ma_diem_khoi_hanh\": 4,\n                \"ten_diem_khoi_hanh\": \"Cần Thơ\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-chau-doc-1.jpg\",\n                \"ma_lich_gan_nhat\": 39,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-26\",\n                \"so_cho_con_lai_gan_nhat\": 19,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 10,\n                \"ten_tour\": \"Hạ Long 2 ngày 1 đêm: ngủ đêm trên du thuyền\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"gia\": 3890000,\n                \"ma_loai_tour\": 4,\n                \"ten_loai_tour\": \"Nghỉ dưỡng\",\n                \"ma_diem_den\": 10,\n                \"ten_diem_den\": \"Hạ Long\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-ha-long-1.jpg\",\n                \"ma_lich_gan_nhat\": 38,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-26\",\n                \"so_cho_con_lai_gan_nhat\": 24,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 36,\n                \"ten_tour\": \"Cà Mau 2 ngày 1 đêm: Đất Mũi và rừng đước\",\n                \"so_ngay\": 2,\n                \"so_dem\": 1,\n                \"gia\": 2190000,\n                \"ma_loai_tour\": 7,\n                \"ten_loai_tour\": \"Sông nước miền Tây\",\n                \"ma_diem_den\": 34,\n                \"ten_diem_den\": \"Cà Mau\",\n                \"ma_diem_khoi_hanh\": 4,\n                \"ten_diem_khoi_hanh\": \"Cần Thơ\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-ca-mau-1.jpg\",\n                \"ma_lich_gan_nhat\": 42,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-27\",\n                \"so_cho_con_lai_gan_nhat\": 25,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 25,\n                \"ten_tour\": \"Hà Nội 1 ngày: Lăng Bác, Văn Miếu và Hoàng thành Thăng Long\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"gia\": 890000,\n                \"ma_loai_tour\": 3,\n                \"ten_loai_tour\": \"Văn hóa – lịch sử\",\n                \"ma_diem_den\": 25,\n                \"ten_diem_den\": \"Hà Nội\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-ha-noi-1.jpg\",\n                \"ma_lich_gan_nhat\": 46,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-28\",\n                \"so_cho_con_lai_gan_nhat\": 30,\n                \"diem_trung_binh\": null,\n                \"so_luot_danh_gia\": 0\n            },\n            {\n                \"ma_tour\": 14,\n                \"ten_tour\": \"Ninh Bình trong ngày: Tràng An và hang Múa\",\n                \"so_ngay\": 1,\n                \"so_dem\": 0,\n                \"gia\": 1250000,\n                \"ma_loai_tour\": 6,\n                \"ten_loai_tour\": \"Khám phá – mạo hiểm\",\n                \"ma_diem_den\": 14,\n                \"ten_diem_den\": \"Ninh Bình\",\n                \"ma_diem_khoi_hanh\": 2,\n                \"ten_diem_khoi_hanh\": \"Hà Nội\",\n                \"ma_phuong_tien\": 2,\n                \"ten_phuong_tien\": \"Ô tô\",\n                \"anh_dai_dien\": \"/uploads/tour-demo-ninh-binh-1.jpg\",\n                \"ma_lich_gan_nhat\": 45,\n                \"ngay_khoi_hanh_gan_nhat\": \"2026-12-28\",\n                \"so_cho_con_lai_gan_nhat\": 40,\n                \"diem_trung_binh\": 5,\n                \"so_luot_danh_gia\": 1\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 12,\n            \"total\": 40,\n            \"totalPages\": 4\n        }\n    }\n}"
             },
             {
               "name": "400 Ngày khởi hành sai định dạng",
