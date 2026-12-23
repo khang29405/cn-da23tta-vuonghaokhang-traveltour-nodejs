@@ -4,7 +4,7 @@ import AppError from '../utils/AppError.js';
 import { ROLES, ACCOUNT_STATUS } from '../utils/constants.js';
 import { signToken, verifyToken } from '../utils/token.js';
 import { requirePassword } from '../utils/validation.js';
-import { sendMail, isMailConfigured } from '../config/mailer.js';
+import { sendMail, isMailConfigured, getSiteUrl } from '../config/mailer.js';
 import { passwordResetMail } from '../utils/mailTemplates.js';
 import {
   findUserByEmail,
@@ -131,8 +131,6 @@ const MAIL_UNAVAILABLE_MESSAGE =
 // không đoán dò được như mật khẩu, nên SHA-256 là đủ, không cần bcrypt
 const hashResetToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
 
-const getFrontendUrl = () => (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
-
 // Sinh viên đã chốt ở Bước 41: báo rõ email chưa đăng ký (trang đăng ký vốn đã báo "Email đã được sử dụng")
 export const forgotPassword = async (body) => {
   const email = toText(body.email).toLowerCase();
@@ -155,7 +153,7 @@ export const forgotPassword = async (body) => {
   const token = crypto.randomBytes(32).toString('hex');
   await savePasswordResetToken(user.ma_nguoi_dung, hashResetToken(token), RESET_TOKEN_MINUTES);
 
-  const siteUrl = getFrontendUrl();
+  const siteUrl = getSiteUrl();
   const mail = passwordResetMail({
     hoTen: user.ho_ten,
     email: user.email,

@@ -15,6 +15,7 @@ import Modal from '../../components/Modal/Modal.jsx';
 import FormField from '../../components/FormField/FormField.jsx';
 import { getContactRequests, updateContactRequest } from '../../api/contactRequestApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
+import { notifyContactRequestsChanged } from '../../hooks/useNewContactRequestCount.js';
 import { CONTACT_REQUEST_STATUS, MAX_CONTACT_NOTE } from '../../config/contactRequest.js';
 import { formatDateTime } from '../../utils/format.js';
 import './ContactRequestsPage.css';
@@ -63,6 +64,7 @@ const UpdateDialog = ({ request, onClose, onSaved }) => {
     setError('');
     try {
       const updated = await updateContactRequest(request.ma_yeu_cau, { trang_thai: status, ghi_chu_xu_ly: note.trim() });
+      notifyContactRequestsChanged();
       onSaved(updated);
     } catch (saveError) {
       setError(getErrorMessage(saveError));

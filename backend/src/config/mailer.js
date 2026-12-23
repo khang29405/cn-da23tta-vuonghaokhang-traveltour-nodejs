@@ -5,6 +5,9 @@ let transporter = null;
 export const isMailConfigured = () =>
   Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
+// Địa chỉ trang web dùng để tạo link trong email
+export const getSiteUrl = () => (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
+
 // Tạo ở lần dùng đầu tiên chứ không lúc nạp file: thiếu cấu hình SMTP thì server vẫn chạy, chỉ việc gửi mail báo lỗi
 const getTransporter = () => {
   if (transporter) return transporter;

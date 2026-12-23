@@ -69,6 +69,57 @@ const layout = ({ preheader, title, content, siteUrl }) => `<!DOCTYPE html>
 </body>
 </html>`;
 
+const infoRow = (label, value) => `
+            <tr>
+              <td style="width:120px;padding:8px 0;border-bottom:1px solid ${COLORS.border};font-size:14px;color:${COLORS.muted};vertical-align:top">${label}</td>
+              <td style="padding:8px 0;border-bottom:1px solid ${COLORS.border};font-size:14px">${value}</td>
+            </tr>`;
+
+// Thư nội bộ báo nhân viên; mọi trường do khách nhập nên đều phải thoát ký tự HTML
+export const newContactRequestMail = ({ request, tourLink, manageLink, siteUrl }) => {
+  const { ma_yeu_cau: id, ho_ten: hoTen, so_dien_thoai: phone, email, noi_dung: noiDung, ten_tour: tenTour } = request;
+  const sentAt = formatDateTime(new Date());
+  const customerType = request.ma_khach_hang ? 'khách có tài khoản' : 'khách chưa đăng nhập';
+  const title = `Yêu cầu tư vấn mới #${id}`;
+
+  return {
+    subject: `[${COMPANY.brand}] Yêu cầu tư vấn mới: ${hoTen} - ${phone}`,
+    text: [
+      `${title} (gửi lúc ${sentAt})`,
+      '',
+      `Khách hàng: ${hoTen} (${customerType})`,
+      `Số điện thoại: ${phone}`,
+      `Email: ${email || 'không để lại'}`,
+      `Tour quan tâm: ${tenTour ? `${tenTour} - ${tourLink}` : 'không chọn tour'}`,
+      '',
+      'Nội dung:',
+      noiDung,
+      '',
+      `Mở trang xử lý: ${manageLink}`,
+    ].join('\n'),
+    html: layout({
+      preheader: `${escapeHtml(hoTen)} - ${escapeHtml(phone)}: ${escapeHtml(noiDung.slice(0, 90))}`,
+      title,
+      siteUrl,
+      content: `
+          <p style="margin:0 0 12px;font-size:14px;color:${COLORS.muted}">Gửi lúc ${sentAt} từ trang Liên hệ. Gọi lại cho khách rồi cập nhật trạng thái trên trang xử lý.</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px">
+            ${infoRow('Khách hàng', `<strong>${escapeHtml(hoTen)}</strong> <span style="color:${COLORS.muted}">(${customerType})</span>`)}
+            ${infoRow('Số điện thoại', `<a href="tel:${escapeHtml(phone)}" style="color:${COLORS.primary};font-weight:bold">${escapeHtml(phone)}</a>`)}
+            ${infoRow('Email', email ? `<a href="mailto:${escapeHtml(email)}" style="color:${COLORS.primary}">${escapeHtml(email)}</a>` : `<span style="color:${COLORS.muted}">Không để lại</span>`)}
+            ${infoRow('Tour quan tâm', tenTour ? `<a href="${tourLink}" style="color:${COLORS.primary}">${escapeHtml(tenTour)}</a>` : `<span style="color:${COLORS.muted}">Không chọn tour</span>`)}
+          </table>
+          <p style="margin:0 0 6px;font-size:14px;font-weight:bold">Nội dung khách cần tư vấn</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px">
+            <tr><td style="background:${COLORS.background};border-left:3px solid ${COLORS.primary};padding:10px 14px;font-size:14px">
+              ${escapeHtml(noiDung).replace(/\r?\n/g, '<br>')}
+            </td></tr>
+          </table>
+          ${button(manageLink, 'Mở trang xử lý')}`,
+    }),
+  };
+};
+
 export const passwordResetMail = ({ hoTen, email, link, minutes, siteUrl }) => {
   const now = new Date();
   const requestedAt = formatDateTime(now);

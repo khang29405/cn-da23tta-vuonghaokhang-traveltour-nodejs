@@ -5,6 +5,8 @@ import { parsePagination, buildPagination, toPaginatedData } from '../utils/pagi
 import { toKeyword, toLikePattern } from '../utils/queryFilter.js';
 import { requireText, optionalText, requirePhone, optionalEmail, requireId } from '../utils/validation.js';
 import { CONTACT_REQUEST_STATUS, ROLES } from '../utils/constants.js';
+import { sendMail, isMailConfigured, getSiteUrl } from '../config/mailer.js';
+import { newContactRequestMail } from '../utils/mailTemplates.js';
 
 const STATUSES = Object.values(CONTACT_REQUEST_STATUS);
 
@@ -25,10 +27,28 @@ export const createContactRequest = async (body, user) => {
 
   const maKhachHang = user?.vai_tro === ROLES.CUSTOMER ? user.ma_nguoi_dung : null;
   const id = await contactRequestModel.insertContactRequest({ hoTen, soDienThoai, email, noiDung, maTour, maKhachHang });
+  const saved = await contactRequestModel.findContactRequestById(id);
+
+  // Không chờ thư đi: khách nhận phản hồi ngay; gửi lỗi thì yêu cầu vẫn đã lưu, sendMail đã ghi log nên bỏ qua lỗi
+  notifyStaff(saved).catch(() => {});
+
   // Khách chỉ cần biết đã gửi được; trạng thái, ghi chú xử lý là thông tin nội bộ
-  const { ma_yeu_cau, ho_ten, so_dien_thoai, email: savedEmail, noi_dung, ngay_gui, ma_tour, ten_tour } =
-    await contactRequestModel.findContactRequestById(id);
+  const { ma_yeu_cau, ho_ten, so_dien_thoai, email: savedEmail, noi_dung, ngay_gui, ma_tour, ten_tour } = saved;
   return { ma_yeu_cau, ho_ten, so_dien_thoai, email: savedEmail, noi_dung, ngay_gui, ma_tour, ten_tour };
+};
+
+// Để trống CONTACT_NOTIFY_EMAIL thì báo về chính hộp thư gửi (SMTP_USER); nhiều hộp thư thì cách nhau dấu phẩy
+const notifyStaff = async (request) => {
+  if (!isMailConfigured()) {
+    console.warn(`[Email] Chưa cấu hình SMTP, không gửi được thư báo yêu cầu tư vấn #${request.ma_yeu_cau}`);
+    return;
+  }
+  const siteUrl = getSiteUrl();
+  // Lọc theo số điện thoại để nhân viên mở ra là thấy ngay yêu cầu này (và các lần trước của cùng khách)
+  const manageLink = `${siteUrl}/nhan-vien/yeu-cau-tu-van?keyword=${encodeURIComponent(request.so_dien_thoai)}`;
+  const tourLink = request.ma_tour ? `${siteUrl}/tour/${request.ma_tour}` : null;
+  const to = process.env.CONTACT_NOTIFY_EMAIL || process.env.SMTP_USER;
+  await sendMail({ to, ...newContactRequestMail({ request, tourLink, manageLink, siteUrl }) });
 };
 
 // counts tính trên mọi yêu cầu (không theo bộ lọc) để các tab trạng thái luôn hiện đủ số lượng như trang xử lý đơn

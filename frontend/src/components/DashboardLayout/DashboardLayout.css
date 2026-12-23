@@ -118,6 +118,22 @@
   color: inherit;
 }
 
+.dashboard__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  background: var(--color-danger);
+  border-radius: 10px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+}
+
 /* Khu quản trị/nhân viên dùng mật độ gọn hơn trang khách để thấy nhiều dữ liệu, ít phải cuộn.
    Hộp thoại <dialog> nằm trong .dashboard__content nên cũng nhận các cỡ này. */
 .dashboard__content {

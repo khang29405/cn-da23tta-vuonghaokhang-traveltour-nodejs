@@ -5,12 +5,17 @@ import Logo from '../Logo/Logo.jsx';
 import UserAvatar from '../UserAvatar/UserAvatar.jsx';
 import { useAuth } from '../../context/authContext.js';
 import { ROLE_LABELS, PROFILE_PATH } from '../../config/roles.js';
+import { NEW_CONTACT_REQUESTS } from '../../config/dashboardMenus.js';
+import { useNewContactRequestCount } from '../../hooks/useNewContactRequestCount.js';
 import './DashboardLayout.css';
 
 const linkClassName = ({ isActive }) => `dashboard__link${isActive ? ' dashboard__link--active' : ''}`;
 
 const DashboardLayout = ({ title, basePath, menu }) => {
   const { user, logout } = useAuth();
+  const counts = {
+    [NEW_CONTACT_REQUESTS]: useNewContactRequestCount(menu.some((item) => item.countKey === NEW_CONTACT_REQUESTS)),
+  };
 
   return (
     <div className="dashboard">
@@ -42,12 +47,21 @@ const DashboardLayout = ({ title, basePath, menu }) => {
 
       <div className="dashboard__body">
         <nav className="dashboard__sidebar" aria-label={`Menu ${title.toLowerCase()}`}>
-          {menu.map(({ path, label, icon }) => (
-            <NavLink key={path} to={path ? `${basePath}/${path}` : basePath} end={!path} className={linkClassName}>
-              <FontAwesomeIcon icon={icon} className="dashboard__link-icon" />
-              {label}
-            </NavLink>
-          ))}
+          {menu.map(({ path, label, icon, countKey }) => {
+            const count = counts[countKey] ?? 0;
+            return (
+              <NavLink key={path} to={path ? `${basePath}/${path}` : basePath} end={!path} className={linkClassName}>
+                <FontAwesomeIcon icon={icon} className="dashboard__link-icon" />
+                {label}
+                {count > 0 && (
+                  <span className="dashboard__count" title={`${count} yêu cầu mới chưa xử lý`}>
+                    {count > 99 ? '99+' : count}
+                    <span className="visually-hidden"> yêu cầu mới</span>
+                  </span>
+                )}
+              </NavLink>
+            );
+          })}
         </nav>
 
         <main className="dashboard__content">

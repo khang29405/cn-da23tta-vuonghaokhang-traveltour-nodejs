@@ -7816,7 +7816,7 @@
                 "contact-requests"
               ]
             },
-            "description": "Khách gửi yêu cầu tư vấn ở trang Liên hệ (`/lien-he`) hoặc từ link \"Hoặc gửi câu hỏi về tour này\" ở trang chi tiết tour. Script lưu mã yêu cầu vào biến `contactRequestId`.\n\n**Quyền:** không cần đăng nhập. Gửi kèm token khách hàng thì yêu cầu được gắn với tài khoản (`ma_khach_hang`) để nhân viên biết là khách có tài khoản; token nhân viên/quản trị, token sai hoặc hết hạn thì xem như khách vãng lai.\n\n**Body (JSON):**\n- `ho_ten` (bắt buộc, tối đa 100 ký tự)\n- `so_dien_thoai` (bắt buộc, 10 chữ số, bắt đầu bằng 0)\n- `email` (không bắt buộc, tối đa 100 ký tự; gửi chuỗi rỗng hoặc bỏ trống thì lưu `null`)\n- `noi_dung` (bắt buộc, tối đa 1000 ký tự)\n- `ma_tour` (không bắt buộc): tour khách hỏi; tour phải đang hiện\n\n**Thành công:** 201 \"Đã gửi yêu cầu tư vấn, nhân viên sẽ gọi lại cho bạn trong giờ làm việc\", `data` gồm `ma_yeu_cau`, `ho_ten`, `so_dien_thoai`, `email`, `noi_dung`, `ngay_gui`, `ma_tour`, `ten_tour`. Không trả trạng thái, ghi chú xử lý (thông tin nội bộ). Yêu cầu mới có `trang_thai` = `moi`.\n\n**Lỗi chính:**\n- 400 \"Vui lòng nhập họ tên\" / \"Họ tên tối đa 100 ký tự\"\n- 400 \"Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0\"\n- 400 \"Email không hợp lệ\"\n- 400 \"Vui lòng nhập nội dung cần tư vấn\" / \"Nội dung cần tư vấn tối đa 1000 ký tự\"\n- 400 \"Tour không hợp lệ\" (`ma_tour` không phải số nguyên dương)\n- 404 \"Không tìm thấy tour\" (tour không có hoặc đang ẩn, giống trang chi tiết tour)\n\nBảng `YEU_CAU_TU_VAN` là chức năng thêm ngoài kế hoạch. Example chụp trên CSDL thật bằng dữ liệu thử, đã xóa sau khi chụp."
+            "description": "Khách gửi yêu cầu tư vấn ở trang Liên hệ (`/lien-he`) hoặc từ link \"Hoặc gửi câu hỏi về tour này\" ở trang chi tiết tour. Script lưu mã yêu cầu vào biến `contactRequestId`.\n\n**Quyền:** không cần đăng nhập. Gửi kèm token khách hàng thì yêu cầu được gắn với tài khoản (`ma_khach_hang`) để nhân viên biết là khách có tài khoản; token nhân viên/quản trị, token sai hoặc hết hạn thì xem như khách vãng lai.\n\n**Body (JSON):**\n- `ho_ten` (bắt buộc, tối đa 100 ký tự)\n- `so_dien_thoai` (bắt buộc, 10 chữ số, bắt đầu bằng 0)\n- `email` (không bắt buộc, tối đa 100 ký tự; gửi chuỗi rỗng hoặc bỏ trống thì lưu `null`)\n- `noi_dung` (bắt buộc, tối đa 1000 ký tự)\n- `ma_tour` (không bắt buộc): tour khách hỏi; tour phải đang hiện\n\n**Thành công:** 201 \"Đã gửi yêu cầu tư vấn, nhân viên sẽ gọi lại cho bạn trong giờ làm việc\", `data` gồm `ma_yeu_cau`, `ho_ten`, `so_dien_thoai`, `email`, `noi_dung`, `ngay_gui`, `ma_tour`, `ten_tour`. Không trả trạng thái, ghi chú xử lý (thông tin nội bộ). Yêu cầu mới có `trang_thai` = `moi`.\n\n**Email báo nhân viên (Bước 43):** lưu xong, server gửi email tới hộp thư trong `CONTACT_NOTIFY_EMAIL` (để trống thì gửi về `SMTP_USER`): họ tên, số điện thoại, email, tour khách hỏi, nội dung và nút mở trang xử lý (lọc sẵn theo số điện thoại). Server **không chờ** thư gửi xong mới trả lời; chưa cấu hình SMTP hoặc gửi lỗi thì yêu cầu vẫn được lưu và vẫn trả 201, chỉ ghi log `[Email] ... thất bại` ở backend (example \"201 Gửi được dù gửi email báo nhân viên lỗi\").\n\n**Lỗi chính:**\n- 400 \"Vui lòng nhập họ tên\" / \"Họ tên tối đa 100 ký tự\"\n- 400 \"Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0\"\n- 400 \"Email không hợp lệ\"\n- 400 \"Vui lòng nhập nội dung cần tư vấn\" / \"Nội dung cần tư vấn tối đa 1000 ký tự\"\n- 400 \"Tour không hợp lệ\" (`ma_tour` không phải số nguyên dương)\n- 404 \"Không tìm thấy tour\" (tour không có hoặc đang ẩn, giống trang chi tiết tour)\n\nBảng `YEU_CAU_TU_VAN` là chức năng thêm ngoài kế hoạch. Example chụp trên CSDL thật bằng dữ liệu thử, đã xóa sau khi chụp."
           },
           "response": [
             {
@@ -7893,6 +7893,45 @@
               ],
               "cookie": [],
               "body": "{\n    \"success\": true,\n    \"message\": \"Đã gửi yêu cầu tư vấn, nhân viên sẽ gọi lại cho bạn trong giờ làm việc\",\n    \"data\": {\n        \"ma_yeu_cau\": 2,\n        \"ho_ten\": \"Phạm Gia Bảo\",\n        \"so_dien_thoai\": \"0901000003\",\n        \"email\": \"khachhang@gmail.com\",\n        \"noi_dung\": \"Tour Hội An ngày 20/12 còn đủ 3 chỗ không? Có đón ở khách sạn trong phố cổ không?\",\n        \"ngay_gui\": \"2026-12-08T10:06:32\",\n        \"ma_tour\": 12,\n        \"ten_tour\": \"Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng\"\n    }\n}"
+            },
+            {
+              "name": "201 Gửi được dù gửi email báo nhân viên lỗi",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{baseURL}}/contact-requests",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "contact-requests"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ho_ten\": \"Lê Văn Thử\",\n  \"so_dien_thoai\": \"0900000043\",\n  \"email\": \"\",\n  \"noi_dung\": \"Cần tư vấn tour Phú Quốc 3 ngày cho 2 người lớn vào đầu tháng 1.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã gửi yêu cầu tư vấn, nhân viên sẽ gọi lại cho bạn trong giờ làm việc\",\n    \"data\": {\n        \"ma_yeu_cau\": 27,\n        \"ho_ten\": \"Lê Văn Thử\",\n        \"so_dien_thoai\": \"0900000043\",\n        \"email\": null,\n        \"noi_dung\": \"Cần tư vấn tour Phú Quốc 3 ngày cho 2 người lớn vào đầu tháng 1.\",\n        \"ngay_gui\": \"2026-12-23T21:01:58\",\n        \"ma_tour\": null,\n        \"ten_tour\": null\n    }\n}"
             },
             {
               "name": "400 Thiếu họ tên",
@@ -8130,7 +8169,7 @@
                 }
               ]
             },
-            "description": "Danh sách yêu cầu tư vấn cho trang \"Yêu cầu tư vấn\" ở khu nhân viên và khu quản trị, mới gửi đứng trước.\n\n**Tham số query (đều không bắt buộc):**\n- `status`: `moi`, `dang_xu_ly`, `da_xu_ly`; giá trị khác thì bỏ qua\n- `keyword`: tìm trong họ tên, số điện thoại, email, nội dung và tên tour (không phân biệt hoa thường, có dấu hay không)\n- `page`, `limit`: phân trang như các danh sách khác (mặc định 1 và 10, tối đa 50)\n\n**Thành công:** 200 \"Danh sách yêu cầu tư vấn\", `data` gồm `items`, `pagination`, `filter` (bộ lọc đã áp dụng) và `counts` (số yêu cầu theo từng trạng thái và `all`, tính trên mọi yêu cầu, không theo bộ lọc, để các tab luôn hiện đủ số).\n\nMỗi dòng gồm thông tin khách gửi, `ngay_gui`, `trang_thai`, `ghi_chu_xu_ly`, `ngay_cap_nhat`, tour được hỏi (`ma_tour`, `ten_tour`, `null` khi hỏi chung), `ma_khach_hang` (`null` với khách vãng lai) và nhân viên cập nhật gần nhất (`ma_nhan_vien`, `ten_nhan_vien`).\n\nLỗi 401, 403 như mô tả của thư mục."
+            "description": "Danh sách yêu cầu tư vấn cho trang \"Yêu cầu tư vấn\" ở khu nhân viên và khu quản trị, mới gửi đứng trước.\n\n**Tham số query (đều không bắt buộc):**\n- `status`: `moi`, `dang_xu_ly`, `da_xu_ly`; giá trị khác thì bỏ qua\n- `keyword`: tìm trong họ tên, số điện thoại, email, nội dung và tên tour (không phân biệt hoa thường, có dấu hay không)\n- `page`, `limit`: phân trang như các danh sách khác (mặc định 1 và 10, tối đa 50)\n\n**Thành công:** 200 \"Danh sách yêu cầu tư vấn\", `data` gồm `items`, `pagination`, `filter` (bộ lọc đã áp dụng) và `counts` (số yêu cầu theo từng trạng thái và `all`, tính trên mọi yêu cầu, không theo bộ lọc, để các tab luôn hiện đủ số).\n\n**Số yêu cầu mới trên menu (Bước 43):** khu nhân viên/quản trị gọi `?limit=1` rồi đọc `counts.moi`, gọi lại khi chuyển trang, sau khi đổi trạng thái và mỗi 30 giây (example \"200 Đếm yêu cầu mới cho menu\").\n\nMỗi dòng gồm thông tin khách gửi, `ngay_gui`, `trang_thai`, `ghi_chu_xu_ly`, `ngay_cap_nhat`, tour được hỏi (`ma_tour`, `ten_tour`, `null` khi hỏi chung), `ma_khach_hang` (`null` với khách vãng lai) và nhân viên cập nhật gần nhất (`ma_nhan_vien`, `ten_nhan_vien`).\n\nLỗi 401, 403 như mô tả của thư mục."
           },
           "response": [
             {
@@ -8178,6 +8217,40 @@
               ],
               "cookie": [],
               "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách yêu cầu tư vấn\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_yeu_cau\": 2,\n                \"ho_ten\": \"Phạm Gia Bảo\",\n                \"so_dien_thoai\": \"0901000003\",\n                \"email\": \"khachhang@gmail.com\",\n                \"noi_dung\": \"Tour Hội An ngày 20/12 còn đủ 3 chỗ không? Có đón ở khách sạn trong phố cổ không?\",\n                \"ngay_gui\": \"2026-12-08T10:06:32\",\n                \"trang_thai\": \"moi\",\n                \"ghi_chu_xu_ly\": null,\n                \"ngay_cap_nhat\": null,\n                \"ma_tour\": 12,\n                \"ten_tour\": \"Hội An 3 ngày 2 đêm: phố cổ và ẩm thực xứ Quảng\",\n                \"ma_khach_hang\": 3,\n                \"ma_nhan_vien\": null,\n                \"ten_nhan_vien\": null\n            },\n            {\n                \"ma_yeu_cau\": 1,\n                \"ho_ten\": \"Trần Thị Thử\",\n                \"so_dien_thoai\": \"0900000001\",\n                \"email\": null,\n                \"noi_dung\": \"Gia đình 4 người (2 trẻ nhỏ) muốn đi Đà Lạt cuối tháng 12, cần tư vấn tour và lịch trình phù hợp.\",\n                \"ngay_gui\": \"2026-12-08T10:06:32\",\n                \"trang_thai\": \"dang_xu_ly\",\n                \"ghi_chu_xu_ly\": \"Đã gọi, khách hẹn chiều mai gọi lại để chốt ngày đi\",\n                \"ngay_cap_nhat\": \"2026-12-08T10:06:32\",\n                \"ma_tour\": null,\n                \"ten_tour\": null,\n                \"ma_khach_hang\": null,\n                \"ma_nhan_vien\": 2,\n                \"ten_nhan_vien\": \"Mỹ Phụng\"\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 10,\n            \"total\": 2,\n            \"totalPages\": 1\n        },\n        \"filter\": {\n            \"keyword\": null,\n            \"status\": null\n        },\n        \"counts\": {\n            \"moi\": 1,\n            \"dang_xu_ly\": 1,\n            \"da_xu_ly\": 0,\n            \"all\": 2\n        }\n    }\n}"
+            },
+            {
+              "name": "200 Đếm yêu cầu mới cho menu (limit=1)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/manage/contact-requests?limit=1",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "manage",
+                    "contact-requests"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách yêu cầu tư vấn\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_yeu_cau\": 27,\n                \"ho_ten\": \"Lê Văn Thử\",\n                \"so_dien_thoai\": \"0900000043\",\n                \"email\": null,\n                \"noi_dung\": \"Cần tư vấn tour Phú Quốc 3 ngày cho 2 người lớn vào đầu tháng 1.\",\n                \"ngay_gui\": \"2026-12-23T21:01:58\",\n                \"trang_thai\": \"moi\",\n                \"ghi_chu_xu_ly\": null,\n                \"ngay_cap_nhat\": null,\n                \"ma_tour\": null,\n                \"ten_tour\": null,\n                \"ma_khach_hang\": null,\n                \"ma_nhan_vien\": null,\n                \"ten_nhan_vien\": null\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 1,\n            \"total\": 27,\n            \"totalPages\": 27\n        },\n        \"filter\": {\n            \"keyword\": null,\n            \"status\": null\n        },\n        \"counts\": {\n            \"moi\": 10,\n            \"dang_xu_ly\": 7,\n            \"da_xu_ly\": 10,\n            \"all\": 27\n        }\n    }\n}"
             },
             {
               "name": "200 Lọc trạng thái mới, từ khóa tên tour",
