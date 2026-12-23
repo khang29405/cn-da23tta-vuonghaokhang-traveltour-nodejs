@@ -54,7 +54,7 @@ export const findBookingForUpdate = async (id, transaction) => {
   const result = await request.input('id', sql.Int, id).query(`
     SELECT d.ma_don, d.ma_khach_hang, d.trang_thai_don, d.trang_thai_thanh_toan, d.so_luong_khach, d.tong_tien,
            d.ma_lich_khoi_hanh, CONVERT(CHAR(10), l.ngay_khoi_hanh, 23) AS ngay_khoi_hanh,
-           l.trang_thai AS trang_thai_lich, t.so_ngay
+           CONVERT(CHAR(10), d.ngay_dat, 23) AS ngay_dat, l.trang_thai AS trang_thai_lich, t.so_ngay
     FROM DON_DAT_TOUR d WITH (UPDLOCK, ROWLOCK)
     JOIN LICH_KHOI_HANH l ON l.ma_lich_khoi_hanh = d.ma_lich_khoi_hanh
     JOIN TOUR t ON t.ma_tour = l.ma_tour
@@ -177,7 +177,7 @@ export const findCustomerBookingById = async (id, customerId) => {
 export const findPaymentsByBooking = async (bookingId) => {
   const request = await createRequest();
   const result = await request.input('maDon', sql.Int, bookingId).query(`
-    SELECT ma_thanh_toan, phuong_thuc, so_tien, CONVERT(CHAR(19), ngay_ghi_nhan, 126) AS ngay_ghi_nhan
+    SELECT ma_thanh_toan, phuong_thuc, so_tien, CONVERT(CHAR(19), ngay_ghi_nhan, 126) AS ngay_ghi_nhan, ma_giao_dich
     FROM THANH_TOAN WHERE ma_don = @maDon
     ORDER BY ngay_ghi_nhan, ma_thanh_toan`);
   return result.recordset;
@@ -334,13 +334,24 @@ export const sumPaymentsByBooking = async (bookingId, transaction) => {
   return result.recordset[0].tong;
 };
 
-export const insertPayment = async (bookingId, { phuongThuc, soTien }, transaction) => {
+// maGiaoDich chỉ có ở phiếu thu VNPay; nhân viên ghi tay thì để null
+export const insertPayment = async (bookingId, { phuongThuc, soTien, maGiaoDich = null }, transaction) => {
   const request = await createRequest(transaction);
   await request
     .input('maDon', sql.Int, bookingId)
     .input('phuongThuc', sql.NVarChar(50), phuongThuc)
     .input('soTien', sql.Decimal(12, 0), soTien)
-    .query('INSERT INTO THANH_TOAN (phuong_thuc, so_tien, ma_don) VALUES (@phuongThuc, @soTien, @maDon)');
+    .input('maGiaoDich', sql.VarChar(50), maGiaoDich)
+    .query(`INSERT INTO THANH_TOAN (phuong_thuc, so_tien, ma_giao_dich, ma_don)
+            VALUES (@phuongThuc, @soTien, @maGiaoDich, @maDon)`);
+};
+
+export const findPaymentByTransaction = async (maGiaoDich, transaction) => {
+  const request = await createRequest(transaction);
+  const result = await request
+    .input('maGiaoDich', sql.VarChar(50), maGiaoDich)
+    .query('SELECT ma_thanh_toan, ma_don, so_tien FROM THANH_TOAN WHERE ma_giao_dich = @maGiaoDich');
+  return result.recordset[0] ?? null;
 };
 
 export const setPaymentStatus = async (id, paymentStatus, transaction) => {

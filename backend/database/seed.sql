@@ -1,6 +1,9 @@
 ﻿
 USE TourDuLich;
 GO
+-- THANH_TOAN có chỉ mục lọc: thêm dữ liệu vào bảng này phải bật tùy chọn này; SSMS bật sẵn nhưng sqlcmd thì không
+SET QUOTED_IDENTIFIER ON;
+GO
 
 SET NOCOUNT ON;
 

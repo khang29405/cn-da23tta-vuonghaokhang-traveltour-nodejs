@@ -8,6 +8,7 @@ import routes from './routes/index.js';
 import { notFound, errorHandler } from './middlewares/errorHandler.js';
 import { UPLOAD_DIR } from './utils/uploadStorage.js';
 import { checkMailConnection } from './config/mailer.js';
+import { isVnpayConfigured } from './config/vnpay.js';
 
 const app = express();
 
@@ -35,4 +36,7 @@ app.listen(PORT, (err) => {
   }
   console.log(`Máy chủ đang chạy tại http://localhost:${PORT}`);
   checkMailConnection();
+  if (!isVnpayConfigured()) {
+    console.warn('[VNPay] Chưa cấu hình VNP_TMN_CODE, VNP_HASH_SECRET, VNP_URL, VNP_RETURN_URL trong backend/.env: thanh toán VNPay sẽ báo lỗi');
+  }
 });

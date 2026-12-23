@@ -101,6 +101,7 @@ Chạy lại `schema.sql` sẽ xóa toàn bộ dữ liệu cũ để tạo lại
 
 - `add-contact-requests.sql`: thêm bảng yêu cầu tư vấn (CSDL tạo từ bản 14 bảng).
 - `add-password-reset.sql`: thêm 2 cột phục vụ quên mật khẩu vào bảng `NGUOI_DUNG`.
+- `add-vnpay-payments.sql`: thêm cột mã giao dịch VNPay vào bảng `THANH_TOAN` (một giao dịch chỉ ghi một phiếu thu).
 
 Backend đăng nhập bằng tài khoản SQL Server, nên cần bật chế độ **SQL Server and Windows Authentication** và có một tài khoản đăng nhập (ví dụ `sa`). Hướng dẫn chi tiết: [backend/database/README.md](backend/database/README.md).
 
@@ -129,9 +130,17 @@ SMTP_PASS=mat_khau_ung_dung       # mật khẩu ứng dụng 16 ký tự, khôn
 MAIL_FROM="TravelTour <ten_hop_thu@gmail.com>"
 FRONTEND_URL=http://localhost:5173   # địa chỉ frontend, dùng tạo link trong email
 CONTACT_NOTIFY_EMAIL=                # hộp thư nhận báo yêu cầu tư vấn mới; để trống thì gửi về SMTP_USER
+
+# Thanh toán VNPay sandbox (môi trường thử, không trừ tiền thật)
+VNP_TMN_CODE=ma_website
+VNP_HASH_SECRET=chuoi_bi_mat
+VNP_URL=https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+VNP_RETURN_URL=http://localhost:5173/thanh-toan/ket-qua   # trang VNPay đưa khách về sau khi trả
 ```
 
 `SMTP_PASS` là **mật khẩu ứng dụng** của Gmail: bật Xác minh 2 bước cho tài khoản Google, rồi vào <https://myaccount.google.com/apppasswords> tạo một mật khẩu ứng dụng và chép 16 ký tự (bỏ khoảng trắng). Để trống phần SMTP thì hệ thống vẫn chạy, chỉ có chức năng quên mật khẩu báo "chưa gửi được email" và nhân viên không nhận được email báo yêu cầu tư vấn (yêu cầu vẫn được lưu, xem ở trang nhân viên). Lúc khởi động, backend in một dòng `[Email]` cho biết kết nối SMTP thành công hay lỗi gì. Backend chỉ đọc `.env` lúc khởi động, nên sửa `.env` xong phải khởi động lại (gõ `rs` trong terminal đang chạy `npm run dev`).
+
+`VNP_TMN_CODE` và `VNP_HASH_SECRET` lấy bằng cách đăng ký tài khoản thử ở <https://sandbox.vnpayment.vn/devreg/>: VNPay gửi qua email mã website, chuỗi bí mật và thẻ ngân hàng test để thanh toán thử. Để trống thì nút thanh toán VNPay báo "chưa cấu hình", các cách trả khác (chuyển khoản, tiền mặt do nhân viên ghi nhận) vẫn dùng bình thường. Chạy trên máy cá nhân, kết quả thanh toán được ghi nhận khi VNPay đưa khách về `VNP_RETURN_URL`; VNPay chỉ tự gọi báo kết quả (IPN, `/api/payments/vnpay-ipn`) được khi backend có địa chỉ công khai.
 
 Chạy backend:
 

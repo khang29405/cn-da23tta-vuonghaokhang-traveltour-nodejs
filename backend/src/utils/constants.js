@@ -42,3 +42,13 @@ export const NOT_FULLY_PAID_FILTER = 'chua_tra_du';
 
 // Khách chọn khi đặt tour; mỗi phiếu thu cũng ghi một trong các cách này
 export const PAYMENT_METHODS = ['Tiền mặt', 'Chuyển khoản'];
+
+// Phiếu thu VNPay chỉ do hệ thống ghi sau khi kiểm tra chữ ký; không nằm trong PAYMENT_METHODS
+// để nhân viên không ghi tay được một khoản VNPay không có giao dịch thật
+export const VNPAY_METHOD = 'VNPay';
+
+// Khách chọn trả bao nhiêu qua VNPay; số tiền backend tự tính theo đơn và chính sách
+export const VNPAY_PAYMENT_TYPES = {
+  DEPOSIT: 'dat_coc',
+  FULL: 'tra_du',
+};

@@ -5,6 +5,10 @@ GO
 
 USE TourDuLich;
 GO
+-- Chỉ mục lọc của THANH_TOAN bắt buộc bật hai tùy chọn này; SSMS bật sẵn nhưng sqlcmd thì không
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
 
 -- Xóa bảng con trước, bảng cha sau (ngược thứ tự khóa ngoại)
 DROP TABLE IF EXISTS
@@ -145,8 +149,12 @@ CREATE TABLE THANH_TOAN (
   phuong_thuc           NVARCHAR(50) NOT NULL, -- cách khách thực trả lần này, có thể khác cách chọn lúc đặt
   so_tien               DECIMAL(12, 0) NOT NULL CONSTRAINT CK_THANH_TOAN_so_tien CHECK (so_tien > 0),
   ngay_ghi_nhan       DATETIME2 NOT NULL CONSTRAINT DF_THANH_TOAN_ngay DEFAULT SYSDATETIME(),
+  ma_giao_dich          VARCHAR(50) NULL, -- mã giao dịch phía VNPay; phiếu thu nhân viên ghi tay để NULL
   ma_don                INT NOT NULL CONSTRAINT FK_THANH_TOAN_DON REFERENCES DON_DAT_TOUR (ma_don)
 );
+
+-- Duy nhất với các mã có giá trị (nhiều dòng NULL vẫn được): VNPay gửi lại kết quả thì không ghi trùng phiếu thu
+CREATE UNIQUE INDEX UX_THANH_TOAN_ma_giao_dich ON THANH_TOAN (ma_giao_dich) WHERE ma_giao_dich IS NOT NULL;
 
 /* ========== Chức năng mở rộng: đánh giá, yêu thích ========== */
 

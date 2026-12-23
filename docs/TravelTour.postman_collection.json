@@ -5059,7 +5059,7 @@
     },
     {
       "name": "bookings",
-      "description": "Khách hàng đặt tour, xem lịch sử đặt tour và chi tiết đơn của mình. Nhân viên, quản trị viên xử lý đơn ở các API quản lý đơn (bước sau).\n\n**Quyền:** khách hàng (token của `khachhang@gmail.com`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của nhân viên, quản trị viên → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\n**Trạng thái đơn:** `cho_xac_nhan` (mới đặt), `da_xac_nhan`, `da_huy`, `hoan_tat`.\n\n**Thanh toán** (chỉ ghi nhận, không có cổng thanh toán): `trang_thai_thanh_toan` nằm ở đơn: `chua_thanh_toan`, `da_dat_coc` (đã thu một phần), `da_thanh_toan` (đã thu đủ `tong_tien`). Mỗi lần công ty nhận tiền là một **phiếu thu** (`thanh_toan` trong chi tiết đơn), do nhân viên ghi nhận ở API quản lý đơn.",
+      "description": "Khách hàng đặt tour, xem lịch sử đặt tour và chi tiết đơn của mình. Nhân viên, quản trị viên xử lý đơn ở các API quản lý đơn (bước sau).\n\n**Quyền:** khách hàng (token của `khachhang@gmail.com`). Thiếu token → 401 \"Bạn chưa đăng nhập\"; token của nhân viên, quản trị viên → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\n**Trạng thái đơn:** `cho_xac_nhan` (mới đặt), `da_xac_nhan`, `da_huy`, `hoan_tat`.\n\n**Thanh toán** (nhân viên ghi nhận tiền mặt/chuyển khoản; từ Bước 44 khách trả được qua VNPay sandbox ở thư mục `payments/vnpay`): `trang_thai_thanh_toan` nằm ở đơn: `chua_thanh_toan`, `da_dat_coc` (đã thu một phần), `da_thanh_toan` (đã thu đủ `tong_tien`). Mỗi lần công ty nhận tiền là một **phiếu thu** (`thanh_toan` trong chi tiết đơn), do nhân viên ghi nhận ở API quản lý đơn.",
       "item": [
         {
           "name": "create a booking",
@@ -5884,7 +5884,7 @@
                 "{{bookingId}}"
               ]
             },
-            "description": "Chi tiết một đơn của chính mình: thông tin trong lịch sử, thêm `phuong_thuc_thanh_toan`, người liên hệ, ghi chú, `ngay_huy`, điểm khởi hành, điểm đến, phương tiện, `trang_thai_lich` (trạng thái lịch khởi hành: `mo`, `het_cho`, `da_khoi_hanh`, `da_huy`; lịch đã `da_huy` mà đơn chưa hủy thì giao diện báo khách không chuyển khoản, chờ nhân viên xử lý) và `thanh_toan` (các phiếu thu đã ghi nhận, cũ trước; đơn chưa trả tiền thì rỗng).\n\n**Thành công:** 200 \"Chi tiết đơn đặt tour\".\n\n**Lỗi chính:**\n- 404 \"Không tìm thấy đơn đặt tour\": đơn không tồn tại **hoặc là đơn của khách khác** (không báo 403 để không lộ mã đơn nào đang có)\n- 400 \"Mã không hợp lệ\"\n- 401, 403 như mô tả của thư mục\n\nCó thêm `danh_gia`: đánh giá của đơn (`ma_danh_gia`, `so_sao`, `noi_dung`, `ngay_danh_gia`, `trang_thai_hien_thi`, `ma_don`) hoặc `null` khi chưa đánh giá."
+            "description": "Chi tiết một đơn của chính mình: thông tin trong lịch sử, thêm `phuong_thuc_thanh_toan`, người liên hệ, ghi chú, `ngay_huy`, điểm khởi hành, điểm đến, phương tiện, `trang_thai_lich` (trạng thái lịch khởi hành: `mo`, `het_cho`, `da_khoi_hanh`, `da_huy`; lịch đã `da_huy` mà đơn chưa hủy thì giao diện báo khách không chuyển khoản, chờ nhân viên xử lý) và `thanh_toan` (các phiếu thu đã ghi nhận, cũ trước; đơn chưa trả tiền thì rỗng; mỗi phiếu có `ma_giao_dich`: mã giao dịch VNPay, `null` với phiếu nhân viên ghi tay).\n\n**Thành công:** 200 \"Chi tiết đơn đặt tour\".\n\n**Lỗi chính:**\n- 404 \"Không tìm thấy đơn đặt tour\": đơn không tồn tại **hoặc là đơn của khách khác** (không báo 403 để không lộ mã đơn nào đang có)\n- 400 \"Mã không hợp lệ\"\n- 401, 403 như mô tả của thư mục\n\nCó thêm `danh_gia`: đánh giá của đơn (`ma_danh_gia`, `so_sao`, `noi_dung`, `ngay_danh_gia`, `trang_thai_hien_thi`, `ma_don`) hoặc `null` khi chưa đánh giá."
           },
           "response": [
             {
@@ -7145,7 +7145,7 @@
                 "payments"
               ]
             },
-            "description": "Ghi một **phiếu thu** khi công ty nhận tiền của khách (đặt cọc, trả nốt). Chỉ ghi nhận, không có cổng thanh toán.\n\n**Body:** `phuong_thuc` (bắt buộc: `Tiền mặt`, `Chuyển khoản`), `so_tien` (bắt buộc, số nguyên ≥ 1, không vượt số còn phải thu).\n\nChỉ đơn `da_xac_nhan`. Không giới hạn theo ngày: thu nốt tại điểm hẹn vào ngày khởi hành vẫn ghi được. Server tính lại `trang_thai_thanh_toan` từ tổng phiếu thu: chưa đủ `tong_tien` → `da_dat_coc`, đủ → `da_thanh_toan`.\n\n**Thành công:** 201 \"Đã ghi nhận thanh toán\", `data` là chi tiết đơn (có phiếu thu mới).\n\n**Lỗi chính:**\n- 400 \"Đơn chưa được xác nhận, vui lòng xác nhận đơn trước khi ghi nhận thanh toán\" / đơn đã hủy / đơn đã hoàn tất\n- 400 \"Số tiền vượt quá số còn phải thu (X đ)\", \"Đơn đã thanh toán đủ, không cần ghi nhận thêm\"\n- 400 \"Phương thức thanh toán chỉ nhận: Tiền mặt, Chuyển khoản\", \"Số tiền phải từ 1 trở lên\"\n- 404 \"Không tìm thấy đơn đặt tour\", 400 \"Mã không hợp lệ\"\n- 401, 403 như mô tả của thư mục"
+            "description": "Ghi một **phiếu thu** khi công ty nhận tiền của khách (đặt cọc, trả nốt). Nhân viên ghi tay tiền mặt, chuyển khoản; phiếu thu `VNPay` chỉ do hệ thống ghi sau khi kiểm tra chữ ký (thư mục `payments/vnpay`), nên không nhận `phuong_thuc` = `VNPay` ở đây.\n\n**Body:** `phuong_thuc` (bắt buộc: `Tiền mặt`, `Chuyển khoản`), `so_tien` (bắt buộc, số nguyên ≥ 1, không vượt số còn phải thu).\n\nChỉ đơn `da_xac_nhan`. Không giới hạn theo ngày: thu nốt tại điểm hẹn vào ngày khởi hành vẫn ghi được. Server tính lại `trang_thai_thanh_toan` từ tổng phiếu thu: chưa đủ `tong_tien` → `da_dat_coc`, đủ → `da_thanh_toan`.\n\n**Thành công:** 201 \"Đã ghi nhận thanh toán\", `data` là chi tiết đơn (có phiếu thu mới).\n\n**Lỗi chính:**\n- 400 \"Đơn chưa được xác nhận, vui lòng xác nhận đơn trước khi ghi nhận thanh toán\" / đơn đã hủy / đơn đã hoàn tất\n- 400 \"Số tiền vượt quá số còn phải thu (X đ)\", \"Đơn đã thanh toán đủ, không cần ghi nhận thêm\"\n- 400 \"Phương thức thanh toán chỉ nhận: Tiền mặt, Chuyển khoản\", \"Số tiền phải từ 1 trở lên\"\n- 404 \"Không tìm thấy đơn đặt tour\", 400 \"Mã không hợp lệ\"\n- 401, 403 như mô tả của thư mục"
           },
           "response": [
             {
@@ -7773,6 +7773,1734 @@
               ],
               "cookie": [],
               "body": "{\n    \"success\": false,\n    \"message\": \"Đơn đã hoàn tất, không thể hủy\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "payments/vnpay",
+      "description": "Thanh toán trực tuyến qua **VNPay sandbox** (môi trường thử, không trừ tiền thật), thêm ở Bước 44 theo yêu cầu của GVHD. Chỉ là thêm một cách trả: tiền mặt, chuyển khoản vẫn do nhân viên ghi phiếu thu ở `manage/bookings` như cũ.\n\n**Cấu hình** (`backend/.env`): `VNP_TMN_CODE`, `VNP_HASH_SECRET` (VNPay gửi qua email khi đăng ký sandbox), `VNP_URL`, `VNP_RETURN_URL`. Chữ ký HMAC-SHA512 tính bằng module `crypto` có sẵn của Node.\n\n**Cách thử trọn vòng:** đăng nhập khách hàng, `create a booking` → đăng nhập nhân viên, `confirm a booking` → đăng nhập lại khách, `create a VNPay payment link` → mở `url_thanh_toan`, trả bằng thẻ test → gửi query VNPay trả về tới `vnpay return` → `get a booking` thấy phiếu thu `VNPay` và trạng thái thanh toán mới.",
+      "item": [
+        {
+          "name": "create a VNPay payment link",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loai\": \"dat_coc\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/bookings/{{bookingId}}/vnpay",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "bookings",
+                "{{bookingId}}",
+                "vnpay"
+              ]
+            },
+            "description": "Khách tạo link thanh toán VNPay (sandbox) cho **đơn của mình**. Chỉ tạo link, chưa ghi gì vào CSDL; phiếu thu chỉ có khi VNPay báo đã trả thành công (request `vnpay return`, `vnpay ipn`).\n\n**Quyền:** khách hàng. Thiếu token → 401 \"Bạn chưa đăng nhập\"; token nhân viên, quản trị → 403 \"Bạn không có quyền thực hiện thao tác này\".\n\n**Body:** `loai` (bắt buộc): `dat_coc` (cọc 30% tổng tiền, trừ phần đã trả; chỉ khi chính sách còn cho cọc) hoặc `tra_du` (toàn bộ số còn phải trả). **Số tiền do backend tính** từ đơn và chính sách, không nhận số tiền từ client.\n\nChỉ đơn `da_xac_nhan` (nhân viên gọi xác nhận rồi khách mới trả), lịch chưa bị hủy, còn nợ. Đơn đặt sát ngày đi (hạn trả đủ rơi vào trong 2 ngày cọc) hoặc đã tới hạn trả đủ thì chỉ nhận `tra_du`. VNPay nhận mỗi giao dịch từ 5.000 đ đến dưới 1 tỷ đồng.\n\n**Thành công:** 200 \"Đã tạo link thanh toán VNPay\", `data`: `url_thanh_toan` (link tới trang VNPay, đã ký HMAC-SHA512 bằng `VNP_HASH_SECRET`), `ma_don`, `loai`, `so_tien`, `ma_tham_chieu` (`vnp_TxnRef` = mã đơn + `T` + thời điểm tạo, mỗi lần bấm một mã mới), `het_han` (link dùng được 15 phút).\n\n**Thử thanh toán thật:** điền `VNP_TMN_CODE`, `VNP_HASH_SECRET` trong `backend/.env`, khởi động lại backend, mở `url_thanh_toan` trên trình duyệt, chọn ngân hàng NCB và nhập thẻ test VNPay gửi kèm email đăng ký sandbox (OTP sandbox: `123456`). Trả xong VNPay đưa trình duyệt về `VNP_RETURN_URL`.\n\n**Lỗi chính:**\n- 400 \"Đơn chưa được nhân viên xác nhận. Nhân viên sẽ gọi xác nhận đơn, sau đó bạn mới thanh toán\" / \"Đơn đã hủy, không thể thanh toán\" / \"Đơn đã hoàn tất, không cần thanh toán thêm\"\n- 400 \"Lịch khởi hành của đơn đã bị hủy, vui lòng liên hệ tổng đài để được hỗ trợ\"\n- 400 \"Đơn đã thanh toán đủ, không cần thanh toán thêm\"\n- 400 \"Đơn đã đặt cọc đủ, vui lòng chọn trả phần còn lại (tra_du)\", \"Đơn cần thanh toán đủ chậm nhất ngày dd/mm/yyyy, không áp dụng đặt cọc; ...\"\n- 400 \"Vui lòng chọn số tiền muốn thanh toán (loai: dat_coc hoặc tra_du)\", \"Loại thanh toán chỉ nhận: dat_coc, tra_du\"\n- 404 \"Không tìm thấy đơn đặt tour\": đơn không tồn tại hoặc của khách khác; 400 \"Mã không hợp lệ\"\n- 503 \"Chưa cấu hình thanh toán VNPay, vui lòng chuyển khoản theo thông tin trong đơn\": thiếu biến `VNP_...` trong `.env`"
+          },
+          "response": [
+            {
+              "name": "200 Tạo link đặt cọc 30%",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"loai\": \"dat_coc\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/bookings/{{bookingId}}/vnpay",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "{{bookingId}}",
+                    "vnpay"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã tạo link thanh toán VNPay\",\n    \"data\": {\n        \"url_thanh_toan\": \"https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=239400000&vnp_Command=pay&vnp_CreateDate=20261223215543&vnp_CurrCode=VND&vnp_ExpireDate=20261223221043&vnp_IpAddr=127.0.0.1&vnp_Locale=vn&vnp_OrderInfo=Thanh+toan+dat+coc+don+DH261223-0088&vnp_OrderType=other&vnp_ReturnUrl=http%3A%2F%2Flocalhost%3A5173%2Fthanh-toan%2Fket-qua&vnp_TmnCode=TESTTMN1&vnp_TxnRef=88T1798037743007&vnp_Version=2.1.0&vnp_SecureHash=469971996686693e3c67879859772fa829899c784f9c927c976210f919a88299dbc83cde5f1b3aa5c0261213ed83c71b5e3fd9e199ddf6d283b05267ebeb0df8\",\n        \"ma_don\": 88,\n        \"loai\": \"dat_coc\",\n        \"so_tien\": 2394000,\n        \"ma_tham_chieu\": \"88T1798037743007\",\n        \"het_han\": \"2026-12-23T22:10:43\"\n    }\n}"
+            },
+            {
+              "name": "200 Tạo link thanh toán đủ",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"loai\": \"tra_du\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/bookings/{{bookingId}}/vnpay",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "{{bookingId}}",
+                    "vnpay"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã tạo link thanh toán VNPay\",\n    \"data\": {\n        \"url_thanh_toan\": \"https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=798000000&vnp_Command=pay&vnp_CreateDate=20261223215543&vnp_CurrCode=VND&vnp_ExpireDate=20261223221043&vnp_IpAddr=127.0.0.1&vnp_Locale=vn&vnp_OrderInfo=Thanh+toan+don+DH261223-0088&vnp_OrderType=other&vnp_ReturnUrl=http%3A%2F%2Flocalhost%3A5173%2Fthanh-toan%2Fket-qua&vnp_TmnCode=TESTTMN1&vnp_TxnRef=88T1798037743022&vnp_Version=2.1.0&vnp_SecureHash=f29bfef83b38beb933cfd02ca7a4849aa28f12fc581585bc9987ea3a8c302eb0313cf5de66f842527bfdbb2d0647633947316d8236e301288405e5132c7bd26b\",\n        \"ma_don\": 88,\n        \"loai\": \"tra_du\",\n        \"so_tien\": 7980000,\n        \"ma_tham_chieu\": \"88T1798037743022\",\n        \"het_han\": \"2026-12-23T22:10:43\"\n    }\n}"
+            },
+            {
+              "name": "200 Đã cọc, tạo link trả phần còn lại",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"loai\": \"tra_du\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/bookings/{{bookingId}}/vnpay",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "{{bookingId}}",
+                    "vnpay"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã tạo link thanh toán VNPay\",\n    \"data\": {\n        \"url_thanh_toan\": \"https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=558600000&vnp_Command=pay&vnp_CreateDate=20261223215543&vnp_CurrCode=VND&vnp_ExpireDate=20261223221043&vnp_IpAddr=127.0.0.1&vnp_Locale=vn&vnp_OrderInfo=Thanh+toan+don+DH261223-0088&vnp_OrderType=other&vnp_ReturnUrl=http%3A%2F%2Flocalhost%3A5173%2Fthanh-toan%2Fket-qua&vnp_TmnCode=TESTTMN1&vnp_TxnRef=88T1798037743309&vnp_Version=2.1.0&vnp_SecureHash=65a0fc8ad4e330d1b7471f7b8e874c53d6defe2ab2abf631bb64d31e0899b92e8a9a0611235ef9b8b147bd8f2a9edc83e79bbacf7a671327f57e20ee809b66e9\",\n        \"ma_don\": 88,\n        \"loai\": \"tra_du\",\n        \"so_tien\": 5586000,\n        \"ma_tham_chieu\": \"88T1798037743309\",\n        \"het_han\": \"2026-12-23T22:10:43\"\n    }\n}"
+            },
+            {
+              "name": "400 Đơn chưa được xác nhận",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"loai\": \"dat_coc\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/bookings/{{bookingId}}/vnpay",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "{{bookingId}}",
+                    "vnpay"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Đơn chưa được nhân viên xác nhận. Nhân viên sẽ gọi xác nhận đơn, sau đó bạn mới thanh toán\"\n}"
+            },
+            {
+              "name": "400 Đơn sát ngày đi không áp dụng đặt cọc",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"loai\": \"dat_coc\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/bookings/{{bookingId}}/vnpay",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "{{bookingId}}",
+                    "vnpay"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Đơn cần thanh toán đủ chậm nhất ngày 24/12/2026, không áp dụng đặt cọc; vui lòng chọn trả phần còn lại (tra_du)\"\n}"
+            },
+            {
+              "name": "400 Đã đặt cọc đủ",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"loai\": \"dat_coc\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/bookings/{{bookingId}}/vnpay",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "{{bookingId}}",
+                    "vnpay"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Đơn đã đặt cọc đủ, vui lòng chọn trả phần còn lại (tra_du)\"\n}"
+            },
+            {
+              "name": "400 Đơn đã thanh toán đủ",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"loai\": \"tra_du\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/bookings/{{bookingId}}/vnpay",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "{{bookingId}}",
+                    "vnpay"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Đơn đã thanh toán đủ, không cần thanh toán thêm\"\n}"
+            },
+            {
+              "name": "400 Đơn đã hủy",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"loai\": \"tra_du\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/bookings/{{bookingId}}/vnpay",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "{{bookingId}}",
+                    "vnpay"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Đơn đã hủy, không thể thanh toán\"\n}"
+            },
+            {
+              "name": "400 Chưa chọn loại thanh toán",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/bookings/{{bookingId}}/vnpay",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "{{bookingId}}",
+                    "vnpay"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Vui lòng chọn số tiền muốn thanh toán (loai: dat_coc hoặc tra_du)\"\n}"
+            },
+            {
+              "name": "400 Loại thanh toán không hợp lệ",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"loai\": \"mot_nua\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/bookings/{{bookingId}}/vnpay",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "{{bookingId}}",
+                    "vnpay"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Loại thanh toán chỉ nhận: dat_coc, tra_du\"\n}"
+            },
+            {
+              "name": "404 Đơn của khách hàng khác",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"loai\": \"tra_du\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/bookings/{{bookingId}}/vnpay",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "{{bookingId}}",
+                    "vnpay"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Không tìm thấy đơn đặt tour\"\n}"
+            },
+            {
+              "name": "401 Chưa đăng nhập",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"loai\": \"tra_du\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/bookings/{{bookingId}}/vnpay",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "{{bookingId}}",
+                    "vnpay"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn chưa đăng nhập\"\n}"
+            },
+            {
+              "name": "403 Token nhân viên",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"loai\": \"tra_du\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/bookings/{{bookingId}}/vnpay",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "{{bookingId}}",
+                    "vnpay"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn không có quyền thực hiện thao tác này\"\n}"
+            },
+            {
+              "name": "503 Chưa cấu hình VNPay",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"loai\": \"tra_du\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/bookings/{{bookingId}}/vnpay",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "{{bookingId}}",
+                    "vnpay"
+                  ]
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Chưa cấu hình thanh toán VNPay, vui lòng chuyển khoản theo thông tin trong đơn\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "vnpay return",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/payments/vnpay-return?vnp_Amount=239400000&vnp_BankCode=NCB&vnp_BankTranNo=VNP15590717&vnp_CardType=ATM&vnp_OrderInfo=Thanh+toan+dat+coc+don+DH261223-0088&vnp_PayDate=20261223153012&vnp_ResponseCode=00&vnp_TmnCode=TESTTMN1&vnp_TransactionNo=15590717&vnp_TransactionStatus=00&vnp_TxnRef=88T1798037743007&vnp_SecureHash=91e14a4f5a9eb2a20da4833026324a49fc92d28e933127b68a35b642c59b1c546931ebb8ab2daffe0d722fbb4b2445f1c95d668c2d74e51857a60cbdee77645d",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "payments",
+                "vnpay-return"
+              ],
+              "query": [
+                {
+                  "key": "vnp_Amount",
+                  "value": "239400000"
+                },
+                {
+                  "key": "vnp_BankCode",
+                  "value": "NCB"
+                },
+                {
+                  "key": "vnp_BankTranNo",
+                  "value": "VNP15590717"
+                },
+                {
+                  "key": "vnp_CardType",
+                  "value": "ATM"
+                },
+                {
+                  "key": "vnp_OrderInfo",
+                  "value": "Thanh+toan+dat+coc+don+DH261223-0088"
+                },
+                {
+                  "key": "vnp_PayDate",
+                  "value": "20261223153012"
+                },
+                {
+                  "key": "vnp_ResponseCode",
+                  "value": "00"
+                },
+                {
+                  "key": "vnp_TmnCode",
+                  "value": "TESTTMN1"
+                },
+                {
+                  "key": "vnp_TransactionNo",
+                  "value": "15590717"
+                },
+                {
+                  "key": "vnp_TransactionStatus",
+                  "value": "00"
+                },
+                {
+                  "key": "vnp_TxnRef",
+                  "value": "88T1798037743007"
+                },
+                {
+                  "key": "vnp_SecureHash",
+                  "value": "91e14a4f5a9eb2a20da4833026324a49fc92d28e933127b68a35b642c59b1c546931ebb8ab2daffe0d722fbb4b2445f1c95d668c2d74e51857a60cbdee77645d"
+                }
+              ]
+            },
+            "description": "Ghi nhận kết quả thanh toán khi VNPay đưa trình duyệt của khách về `VNP_RETURN_URL` (trang `/thanh-toan/ket-qua` của frontend, Bước 45). Trang đó gửi **nguyên query** VNPay trả về (`vnp_Amount`, `vnp_TxnRef`, `vnp_ResponseCode`, `vnp_TransactionNo`, ..., `vnp_SecureHash`) tới API này. Chạy trên máy cá nhân VNPay không gọi được IPN, nên đây là đường ghi nhận chính.\n\n**Quyền:** không cần đăng nhập; kết quả chỉ được tin khi **đúng chữ ký**: backend ký lại mọi tham số `vnp_` (trừ `vnp_SecureHash`) bằng `VNP_HASH_SECRET` rồi so với `vnp_SecureHash`. Sửa bất kỳ tham số nào (ví dụ số tiền) là sai chữ ký.\n\n**Ghi nhận:** giao dịch thành công (`vnp_ResponseCode` và `vnp_TransactionStatus` đều `00`) thì trong một transaction (khóa dòng đơn): ghi phiếu thu `THANH_TOAN` với `phuong_thuc` = `VNPay`, `ma_giao_dich` = `vnp_TransactionNo`, rồi tính lại `trang_thai_thanh_toan` (`da_dat_coc`/`da_thanh_toan`). **Một giao dịch chỉ ghi một lần:** gửi lại (tải lại trang, IPN tới trước) gặp mã giao dịch đã có thì không ghi nữa; cột `ma_giao_dich` có chỉ mục duy nhất chặn thêm lần cuối.\n\n**Query mẫu** trong request này ký bằng chuỗi bí mật thử của lần kiểm thử nên gửi trên máy bạn sẽ ra 400 sai chữ ký (hoặc 503 khi chưa cấu hình VNPay). Muốn ra 200: thanh toán bằng thẻ test, rồi đổi phần đầu địa chỉ VNPay đưa về (`http://localhost:5173/thanh-toan/ket-qua?...`) thành `{{baseURL}}/payments/vnpay-return?...`; gửi lần hai để thấy không ghi trùng.\n\n**Thành công:** 200, `data`: `ma_don`, `so_tien`, `thanh_cong`, `ma_giao_dich`, `ma_ngan_hang`, `thoi_gian_thanh_toan`, `trang_thai_thanh_toan`, `da_ghi_nhan_truoc`.\n- \"Thanh toán thành công, đã ghi nhận X đ vào đơn\" (`da_ghi_nhan_truoc: false`)\n- \"Giao dịch này đã được ghi nhận vào đơn trước đó\" (`da_ghi_nhan_truoc: true`)\n- \"Thanh toán không thành công: <lý do>\" (`thanh_cong: false`, `ma_phan_hoi` là `vnp_ResponseCode`, ví dụ `24` khách hủy, `11` hết hạn chờ thanh toán, `51` không đủ số dư): không ghi phiếu thu\n\n**Lỗi chính:**\n- 400 \"Kết quả thanh toán không hợp lệ (sai chữ ký), đơn không được cập nhật\"\n- 400 \"Kết quả thanh toán có số tiền hoặc mã giao dịch không hợp lệ, đơn không được cập nhật\"\n- 404 \"Không tìm thấy đơn đặt tour\"\n- 409 \"VNPay đã nhận X đ nhưng đơn đã hủy / đơn đã thanh toán đủ / vượt số còn phải trả Y đ nên khoản này chưa được ghi vào đơn. Vui lòng liên hệ tổng đài để được hỗ trợ hoàn tiền\": đơn đổi trong lúc khách đang ở trang VNPay; nhân viên hoàn tiền ngoài hệ thống\n- 503 \"Chưa cấu hình thanh toán VNPay trên máy chủ, chưa kiểm tra được kết quả giao dịch\""
+          },
+          "response": [
+            {
+              "name": "200 Đặt cọc thành công, đã ghi phiếu thu",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/payments/vnpay-return?vnp_Amount=239400000&vnp_BankCode=NCB&vnp_BankTranNo=VNP15590717&vnp_CardType=ATM&vnp_OrderInfo=Thanh+toan+dat+coc+don+DH261223-0088&vnp_PayDate=20261223153012&vnp_ResponseCode=00&vnp_TmnCode=TESTTMN1&vnp_TransactionNo=15590717&vnp_TransactionStatus=00&vnp_TxnRef=88T1798037743007&vnp_SecureHash=91e14a4f5a9eb2a20da4833026324a49fc92d28e933127b68a35b642c59b1c546931ebb8ab2daffe0d722fbb4b2445f1c95d668c2d74e51857a60cbdee77645d",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "vnpay-return"
+                  ],
+                  "query": [
+                    {
+                      "key": "vnp_Amount",
+                      "value": "239400000"
+                    },
+                    {
+                      "key": "vnp_BankCode",
+                      "value": "NCB"
+                    },
+                    {
+                      "key": "vnp_BankTranNo",
+                      "value": "VNP15590717"
+                    },
+                    {
+                      "key": "vnp_CardType",
+                      "value": "ATM"
+                    },
+                    {
+                      "key": "vnp_OrderInfo",
+                      "value": "Thanh+toan+dat+coc+don+DH261223-0088"
+                    },
+                    {
+                      "key": "vnp_PayDate",
+                      "value": "20261223153012"
+                    },
+                    {
+                      "key": "vnp_ResponseCode",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TmnCode",
+                      "value": "TESTTMN1"
+                    },
+                    {
+                      "key": "vnp_TransactionNo",
+                      "value": "15590717"
+                    },
+                    {
+                      "key": "vnp_TransactionStatus",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TxnRef",
+                      "value": "88T1798037743007"
+                    },
+                    {
+                      "key": "vnp_SecureHash",
+                      "value": "91e14a4f5a9eb2a20da4833026324a49fc92d28e933127b68a35b642c59b1c546931ebb8ab2daffe0d722fbb4b2445f1c95d668c2d74e51857a60cbdee77645d"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Thanh toán thành công, đã ghi nhận 2.394.000 đ vào đơn\",\n    \"data\": {\n        \"ma_don\": 88,\n        \"so_tien\": 2394000,\n        \"thanh_cong\": true,\n        \"ma_giao_dich\": \"15590717\",\n        \"ma_ngan_hang\": \"NCB\",\n        \"thoi_gian_thanh_toan\": \"2026-12-23T15:30:12\",\n        \"trang_thai_thanh_toan\": \"da_dat_coc\",\n        \"da_ghi_nhan_truoc\": false\n    }\n}"
+            },
+            {
+              "name": "200 Gửi lại lần hai, không ghi trùng",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/payments/vnpay-return?vnp_Amount=239400000&vnp_BankCode=NCB&vnp_BankTranNo=VNP15590717&vnp_CardType=ATM&vnp_OrderInfo=Thanh+toan+dat+coc+don+DH261223-0088&vnp_PayDate=20261223153012&vnp_ResponseCode=00&vnp_TmnCode=TESTTMN1&vnp_TransactionNo=15590717&vnp_TransactionStatus=00&vnp_TxnRef=88T1798037743007&vnp_SecureHash=91e14a4f5a9eb2a20da4833026324a49fc92d28e933127b68a35b642c59b1c546931ebb8ab2daffe0d722fbb4b2445f1c95d668c2d74e51857a60cbdee77645d",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "vnpay-return"
+                  ],
+                  "query": [
+                    {
+                      "key": "vnp_Amount",
+                      "value": "239400000"
+                    },
+                    {
+                      "key": "vnp_BankCode",
+                      "value": "NCB"
+                    },
+                    {
+                      "key": "vnp_BankTranNo",
+                      "value": "VNP15590717"
+                    },
+                    {
+                      "key": "vnp_CardType",
+                      "value": "ATM"
+                    },
+                    {
+                      "key": "vnp_OrderInfo",
+                      "value": "Thanh+toan+dat+coc+don+DH261223-0088"
+                    },
+                    {
+                      "key": "vnp_PayDate",
+                      "value": "20261223153012"
+                    },
+                    {
+                      "key": "vnp_ResponseCode",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TmnCode",
+                      "value": "TESTTMN1"
+                    },
+                    {
+                      "key": "vnp_TransactionNo",
+                      "value": "15590717"
+                    },
+                    {
+                      "key": "vnp_TransactionStatus",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TxnRef",
+                      "value": "88T1798037743007"
+                    },
+                    {
+                      "key": "vnp_SecureHash",
+                      "value": "91e14a4f5a9eb2a20da4833026324a49fc92d28e933127b68a35b642c59b1c546931ebb8ab2daffe0d722fbb4b2445f1c95d668c2d74e51857a60cbdee77645d"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Giao dịch này đã được ghi nhận vào đơn trước đó\",\n    \"data\": {\n        \"ma_don\": 88,\n        \"so_tien\": 2394000,\n        \"thanh_cong\": true,\n        \"ma_giao_dich\": \"15590717\",\n        \"ma_ngan_hang\": \"NCB\",\n        \"thoi_gian_thanh_toan\": \"2026-12-23T15:30:12\",\n        \"trang_thai_thanh_toan\": \"da_dat_coc\",\n        \"da_ghi_nhan_truoc\": true\n    }\n}"
+            },
+            {
+              "name": "200 Return tới sau IPN, không ghi trùng",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/payments/vnpay-return?vnp_Amount=558600000&vnp_BankCode=NCB&vnp_BankTranNo=VNP15590720&vnp_CardType=ATM&vnp_OrderInfo=Thanh+toan+don+DH261223-0088&vnp_PayDate=20261223153012&vnp_ResponseCode=00&vnp_TmnCode=TESTTMN1&vnp_TransactionNo=15590720&vnp_TransactionStatus=00&vnp_TxnRef=88T1798037743309&vnp_SecureHash=6fe053fb365c852a90185836cabbde043605657b42a3d93337b0596386139408dc613fb0dac2fd199bd0a0988a5be7bcb5736a8186ee53e1000d5fa9057c3588",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "vnpay-return"
+                  ],
+                  "query": [
+                    {
+                      "key": "vnp_Amount",
+                      "value": "558600000"
+                    },
+                    {
+                      "key": "vnp_BankCode",
+                      "value": "NCB"
+                    },
+                    {
+                      "key": "vnp_BankTranNo",
+                      "value": "VNP15590720"
+                    },
+                    {
+                      "key": "vnp_CardType",
+                      "value": "ATM"
+                    },
+                    {
+                      "key": "vnp_OrderInfo",
+                      "value": "Thanh+toan+don+DH261223-0088"
+                    },
+                    {
+                      "key": "vnp_PayDate",
+                      "value": "20261223153012"
+                    },
+                    {
+                      "key": "vnp_ResponseCode",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TmnCode",
+                      "value": "TESTTMN1"
+                    },
+                    {
+                      "key": "vnp_TransactionNo",
+                      "value": "15590720"
+                    },
+                    {
+                      "key": "vnp_TransactionStatus",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TxnRef",
+                      "value": "88T1798037743309"
+                    },
+                    {
+                      "key": "vnp_SecureHash",
+                      "value": "6fe053fb365c852a90185836cabbde043605657b42a3d93337b0596386139408dc613fb0dac2fd199bd0a0988a5be7bcb5736a8186ee53e1000d5fa9057c3588"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Giao dịch này đã được ghi nhận vào đơn trước đó\",\n    \"data\": {\n        \"ma_don\": 88,\n        \"so_tien\": 5586000,\n        \"thanh_cong\": true,\n        \"ma_giao_dich\": \"15590720\",\n        \"ma_ngan_hang\": \"NCB\",\n        \"thoi_gian_thanh_toan\": \"2026-12-23T15:30:12\",\n        \"trang_thai_thanh_toan\": \"da_thanh_toan\",\n        \"da_ghi_nhan_truoc\": true\n    }\n}"
+            },
+            {
+              "name": "200 Khách hủy giao dịch trên trang VNPay",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/payments/vnpay-return?vnp_Amount=798000000&vnp_BankCode=NCB&vnp_BankTranNo=&vnp_CardType=&vnp_OrderInfo=Thanh+toan+don+DH261223-0088&vnp_PayDate=20261223153512&vnp_ResponseCode=24&vnp_TmnCode=TESTTMN1&vnp_TransactionNo=0&vnp_TransactionStatus=02&vnp_TxnRef=88T1798037743022&vnp_SecureHash=5e49f0e6f9090403b6e24574ebedc9979529d7ab37ae3a42dae5db1fa79af97791b7cb5d7630a0e8307955a03184a12f45080bda81817ab100069c3c932e6fbc",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "vnpay-return"
+                  ],
+                  "query": [
+                    {
+                      "key": "vnp_Amount",
+                      "value": "798000000"
+                    },
+                    {
+                      "key": "vnp_BankCode",
+                      "value": "NCB"
+                    },
+                    {
+                      "key": "vnp_BankTranNo",
+                      "value": ""
+                    },
+                    {
+                      "key": "vnp_CardType",
+                      "value": ""
+                    },
+                    {
+                      "key": "vnp_OrderInfo",
+                      "value": "Thanh+toan+don+DH261223-0088"
+                    },
+                    {
+                      "key": "vnp_PayDate",
+                      "value": "20261223153512"
+                    },
+                    {
+                      "key": "vnp_ResponseCode",
+                      "value": "24"
+                    },
+                    {
+                      "key": "vnp_TmnCode",
+                      "value": "TESTTMN1"
+                    },
+                    {
+                      "key": "vnp_TransactionNo",
+                      "value": "0"
+                    },
+                    {
+                      "key": "vnp_TransactionStatus",
+                      "value": "02"
+                    },
+                    {
+                      "key": "vnp_TxnRef",
+                      "value": "88T1798037743022"
+                    },
+                    {
+                      "key": "vnp_SecureHash",
+                      "value": "5e49f0e6f9090403b6e24574ebedc9979529d7ab37ae3a42dae5db1fa79af97791b7cb5d7630a0e8307955a03184a12f45080bda81817ab100069c3c932e6fbc"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Thanh toán không thành công: Bạn đã hủy giao dịch\",\n    \"data\": {\n        \"ma_don\": 88,\n        \"so_tien\": 7980000,\n        \"thanh_cong\": false,\n        \"ma_giao_dich\": null,\n        \"ma_ngan_hang\": \"NCB\",\n        \"thoi_gian_thanh_toan\": \"2026-12-23T15:35:12\",\n        \"ma_phan_hoi\": \"24\"\n    }\n}"
+            },
+            {
+              "name": "400 Sai chữ ký (sửa số tiền)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/payments/vnpay-return?vnp_Amount=23940000&vnp_BankCode=NCB&vnp_BankTranNo=VNP15590717&vnp_CardType=ATM&vnp_OrderInfo=Thanh+toan+dat+coc+don+DH261223-0088&vnp_PayDate=20261223153012&vnp_ResponseCode=00&vnp_TmnCode=TESTTMN1&vnp_TransactionNo=15590717&vnp_TransactionStatus=00&vnp_TxnRef=88T1798037743007&vnp_SecureHash=91e14a4f5a9eb2a20da4833026324a49fc92d28e933127b68a35b642c59b1c546931ebb8ab2daffe0d722fbb4b2445f1c95d668c2d74e51857a60cbdee77645d",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "vnpay-return"
+                  ],
+                  "query": [
+                    {
+                      "key": "vnp_Amount",
+                      "value": "23940000"
+                    },
+                    {
+                      "key": "vnp_BankCode",
+                      "value": "NCB"
+                    },
+                    {
+                      "key": "vnp_BankTranNo",
+                      "value": "VNP15590717"
+                    },
+                    {
+                      "key": "vnp_CardType",
+                      "value": "ATM"
+                    },
+                    {
+                      "key": "vnp_OrderInfo",
+                      "value": "Thanh+toan+dat+coc+don+DH261223-0088"
+                    },
+                    {
+                      "key": "vnp_PayDate",
+                      "value": "20261223153012"
+                    },
+                    {
+                      "key": "vnp_ResponseCode",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TmnCode",
+                      "value": "TESTTMN1"
+                    },
+                    {
+                      "key": "vnp_TransactionNo",
+                      "value": "15590717"
+                    },
+                    {
+                      "key": "vnp_TransactionStatus",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TxnRef",
+                      "value": "88T1798037743007"
+                    },
+                    {
+                      "key": "vnp_SecureHash",
+                      "value": "91e14a4f5a9eb2a20da4833026324a49fc92d28e933127b68a35b642c59b1c546931ebb8ab2daffe0d722fbb4b2445f1c95d668c2d74e51857a60cbdee77645d"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Kết quả thanh toán không hợp lệ (sai chữ ký), đơn không được cập nhật\"\n}"
+            },
+            {
+              "name": "404 Không tìm thấy đơn",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/payments/vnpay-return?vnp_Amount=239400000&vnp_BankCode=NCB&vnp_BankTranNo=VNP15590719&vnp_CardType=ATM&vnp_OrderInfo=Thanh+toan+dat+coc+don+DH261223-0088&vnp_PayDate=20261223153012&vnp_ResponseCode=00&vnp_TmnCode=TESTTMN1&vnp_TransactionNo=15590719&vnp_TransactionStatus=00&vnp_TxnRef=999999T1798037743271&vnp_SecureHash=cd925452cc0dfc22cc8d5e3416559217eebfb9e8af4aa5e7332f23c4369d52150248506431853395eaad40f81d7ab9d510a85df6a5097c3a3666fbbc3d17de83",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "vnpay-return"
+                  ],
+                  "query": [
+                    {
+                      "key": "vnp_Amount",
+                      "value": "239400000"
+                    },
+                    {
+                      "key": "vnp_BankCode",
+                      "value": "NCB"
+                    },
+                    {
+                      "key": "vnp_BankTranNo",
+                      "value": "VNP15590719"
+                    },
+                    {
+                      "key": "vnp_CardType",
+                      "value": "ATM"
+                    },
+                    {
+                      "key": "vnp_OrderInfo",
+                      "value": "Thanh+toan+dat+coc+don+DH261223-0088"
+                    },
+                    {
+                      "key": "vnp_PayDate",
+                      "value": "20261223153012"
+                    },
+                    {
+                      "key": "vnp_ResponseCode",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TmnCode",
+                      "value": "TESTTMN1"
+                    },
+                    {
+                      "key": "vnp_TransactionNo",
+                      "value": "15590719"
+                    },
+                    {
+                      "key": "vnp_TransactionStatus",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TxnRef",
+                      "value": "999999T1798037743271"
+                    },
+                    {
+                      "key": "vnp_SecureHash",
+                      "value": "cd925452cc0dfc22cc8d5e3416559217eebfb9e8af4aa5e7332f23c4369d52150248506431853395eaad40f81d7ab9d510a85df6a5097c3a3666fbbc3d17de83"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Không tìm thấy đơn đặt tour\"\n}"
+            },
+            {
+              "name": "409 Đơn đã hủy trong lúc thanh toán",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/payments/vnpay-return?vnp_Amount=399000000&vnp_BankCode=NCB&vnp_BankTranNo=VNP15590723&vnp_CardType=ATM&vnp_OrderInfo=Thanh+toan+don+DH261223-0090&vnp_PayDate=20261223153012&vnp_ResponseCode=00&vnp_TmnCode=TESTTMN1&vnp_TransactionNo=15590723&vnp_TransactionStatus=00&vnp_TxnRef=90T1798037743401&vnp_SecureHash=b77677bd79fbf08e85710e750733429bd954eeb23a3350d62699edaccd6bce76c92bb1586752ee8c4d52246c434a5290bfc0575937b12cc4f548355ba152324d",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "vnpay-return"
+                  ],
+                  "query": [
+                    {
+                      "key": "vnp_Amount",
+                      "value": "399000000"
+                    },
+                    {
+                      "key": "vnp_BankCode",
+                      "value": "NCB"
+                    },
+                    {
+                      "key": "vnp_BankTranNo",
+                      "value": "VNP15590723"
+                    },
+                    {
+                      "key": "vnp_CardType",
+                      "value": "ATM"
+                    },
+                    {
+                      "key": "vnp_OrderInfo",
+                      "value": "Thanh+toan+don+DH261223-0090"
+                    },
+                    {
+                      "key": "vnp_PayDate",
+                      "value": "20261223153012"
+                    },
+                    {
+                      "key": "vnp_ResponseCode",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TmnCode",
+                      "value": "TESTTMN1"
+                    },
+                    {
+                      "key": "vnp_TransactionNo",
+                      "value": "15590723"
+                    },
+                    {
+                      "key": "vnp_TransactionStatus",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TxnRef",
+                      "value": "90T1798037743401"
+                    },
+                    {
+                      "key": "vnp_SecureHash",
+                      "value": "b77677bd79fbf08e85710e750733429bd954eeb23a3350d62699edaccd6bce76c92bb1586752ee8c4d52246c434a5290bfc0575937b12cc4f548355ba152324d"
+                    }
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"VNPay đã nhận 3.990.000 đ nhưng đơn đã hủy nên khoản này chưa được ghi vào đơn. Vui lòng liên hệ tổng đài để được hỗ trợ hoàn tiền\"\n}"
+            },
+            {
+              "name": "409 Đơn đã thanh toán đủ bằng giao dịch khác",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/payments/vnpay-return?vnp_Amount=798000000&vnp_BankCode=NCB&vnp_BankTranNo=VNP17028796&vnp_CardType=ATM&vnp_OrderInfo=Thanh+toan+don+DH261223-0088&vnp_PayDate=20261223161520&vnp_ResponseCode=00&vnp_TmnCode=TESTTMN1&vnp_TransactionNo=17028796&vnp_TransactionStatus=00&vnp_TxnRef=88T1798037743022&vnp_SecureHash=41b85c517b516bcf5f5f9a2867d3c1985c182365986c7604a6979c4f2d6c4ab969261dceefbd9095a149959c60aefdc8c8bbc8ae7d58c1b674db350bff0e5dad",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "vnpay-return"
+                  ],
+                  "query": [
+                    {
+                      "key": "vnp_Amount",
+                      "value": "798000000"
+                    },
+                    {
+                      "key": "vnp_BankCode",
+                      "value": "NCB"
+                    },
+                    {
+                      "key": "vnp_BankTranNo",
+                      "value": "VNP17028796"
+                    },
+                    {
+                      "key": "vnp_CardType",
+                      "value": "ATM"
+                    },
+                    {
+                      "key": "vnp_OrderInfo",
+                      "value": "Thanh+toan+don+DH261223-0088"
+                    },
+                    {
+                      "key": "vnp_PayDate",
+                      "value": "20261223161520"
+                    },
+                    {
+                      "key": "vnp_ResponseCode",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TmnCode",
+                      "value": "TESTTMN1"
+                    },
+                    {
+                      "key": "vnp_TransactionNo",
+                      "value": "17028796"
+                    },
+                    {
+                      "key": "vnp_TransactionStatus",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TxnRef",
+                      "value": "88T1798037743022"
+                    },
+                    {
+                      "key": "vnp_SecureHash",
+                      "value": "41b85c517b516bcf5f5f9a2867d3c1985c182365986c7604a6979c4f2d6c4ab969261dceefbd9095a149959c60aefdc8c8bbc8ae7d58c1b674db350bff0e5dad"
+                    }
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"VNPay đã nhận 7.980.000 đ nhưng đơn đã thanh toán đủ nên khoản này chưa được ghi vào đơn. Vui lòng liên hệ tổng đài để được hỗ trợ hoàn tiền\"\n}"
+            },
+            {
+              "name": "503 Chưa cấu hình VNPay",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/payments/vnpay-return?vnp_Amount=239400000&vnp_BankCode=NCB&vnp_BankTranNo=VNP15590717&vnp_CardType=ATM&vnp_OrderInfo=Thanh+toan+dat+coc+don+DH261223-0088&vnp_PayDate=20261223153012&vnp_ResponseCode=00&vnp_TmnCode=TESTTMN1&vnp_TransactionNo=15590717&vnp_TransactionStatus=00&vnp_TxnRef=88T1798037743007&vnp_SecureHash=91e14a4f5a9eb2a20da4833026324a49fc92d28e933127b68a35b642c59b1c546931ebb8ab2daffe0d722fbb4b2445f1c95d668c2d74e51857a60cbdee77645d",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "vnpay-return"
+                  ],
+                  "query": [
+                    {
+                      "key": "vnp_Amount",
+                      "value": "239400000"
+                    },
+                    {
+                      "key": "vnp_BankCode",
+                      "value": "NCB"
+                    },
+                    {
+                      "key": "vnp_BankTranNo",
+                      "value": "VNP15590717"
+                    },
+                    {
+                      "key": "vnp_CardType",
+                      "value": "ATM"
+                    },
+                    {
+                      "key": "vnp_OrderInfo",
+                      "value": "Thanh+toan+dat+coc+don+DH261223-0088"
+                    },
+                    {
+                      "key": "vnp_PayDate",
+                      "value": "20261223153012"
+                    },
+                    {
+                      "key": "vnp_ResponseCode",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TmnCode",
+                      "value": "TESTTMN1"
+                    },
+                    {
+                      "key": "vnp_TransactionNo",
+                      "value": "15590717"
+                    },
+                    {
+                      "key": "vnp_TransactionStatus",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TxnRef",
+                      "value": "88T1798037743007"
+                    },
+                    {
+                      "key": "vnp_SecureHash",
+                      "value": "91e14a4f5a9eb2a20da4833026324a49fc92d28e933127b68a35b642c59b1c546931ebb8ab2daffe0d722fbb4b2445f1c95d668c2d74e51857a60cbdee77645d"
+                    }
+                  ]
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Chưa cấu hình thanh toán VNPay trên máy chủ, chưa kiểm tra được kết quả giao dịch\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "vnpay ipn",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/payments/vnpay-ipn?vnp_Amount=239400000&vnp_BankCode=NCB&vnp_BankTranNo=VNP15590717&vnp_CardType=ATM&vnp_OrderInfo=Thanh+toan+dat+coc+don+DH261223-0088&vnp_PayDate=20261223153012&vnp_ResponseCode=00&vnp_TmnCode=TESTTMN1&vnp_TransactionNo=15590717&vnp_TransactionStatus=00&vnp_TxnRef=88T1798037743007&vnp_SecureHash=91e14a4f5a9eb2a20da4833026324a49fc92d28e933127b68a35b642c59b1c546931ebb8ab2daffe0d722fbb4b2445f1c95d668c2d74e51857a60cbdee77645d",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "payments",
+                "vnpay-ipn"
+              ],
+              "query": [
+                {
+                  "key": "vnp_Amount",
+                  "value": "239400000"
+                },
+                {
+                  "key": "vnp_BankCode",
+                  "value": "NCB"
+                },
+                {
+                  "key": "vnp_BankTranNo",
+                  "value": "VNP15590717"
+                },
+                {
+                  "key": "vnp_CardType",
+                  "value": "ATM"
+                },
+                {
+                  "key": "vnp_OrderInfo",
+                  "value": "Thanh+toan+dat+coc+don+DH261223-0088"
+                },
+                {
+                  "key": "vnp_PayDate",
+                  "value": "20261223153012"
+                },
+                {
+                  "key": "vnp_ResponseCode",
+                  "value": "00"
+                },
+                {
+                  "key": "vnp_TmnCode",
+                  "value": "TESTTMN1"
+                },
+                {
+                  "key": "vnp_TransactionNo",
+                  "value": "15590717"
+                },
+                {
+                  "key": "vnp_TransactionStatus",
+                  "value": "00"
+                },
+                {
+                  "key": "vnp_TxnRef",
+                  "value": "88T1798037743007"
+                },
+                {
+                  "key": "vnp_SecureHash",
+                  "value": "91e14a4f5a9eb2a20da4833026324a49fc92d28e933127b68a35b642c59b1c546931ebb8ab2daffe0d722fbb4b2445f1c95d668c2d74e51857a60cbdee77645d"
+                }
+              ]
+            },
+            "description": "**IPN** (Instant Payment Notification): máy chủ VNPay tự gọi sau khi khách trả, kể cả khi khách đóng trình duyệt trước khi quay về web. Cùng query, cùng cách kiểm tra chữ ký và ghi phiếu thu như `vnpay return`; return và IPN tới cùng lúc thì chỉ một bên ghi.\n\n**Chỉ dùng được khi backend có địa chỉ công khai** (khai báo URL IPN trong trang quản trị sandbox của VNPay). Chạy trên máy cá nhân thì VNPay không gọi tới được, kết quả ghi nhận qua `vnpay return`; request này để thử bằng Postman.\n\n**Trả về** HTTP 200 với đúng định dạng VNPay quy định `{ RspCode, Message }` (không theo `{ success, message, data }`):\n- `00` \"Confirm Success\": đã ghi phiếu thu, hoặc giao dịch không thành công (đã nhận kết quả)\n- `02` \"Order already confirmed\": giao dịch đã ghi trước đó, hoặc đơn không còn nhận khoản này (đã hủy, đã trả đủ)\n- `01` \"Order not found\", `04` \"Invalid amount\", `97` \"Invalid signature\", `99` \"Unknown error\" (lỗi máy chủ hoặc chưa cấu hình VNPay)"
+          },
+          "response": [
+            {
+              "name": "00 Ghi nhận phần còn lại",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/payments/vnpay-ipn?vnp_Amount=558600000&vnp_BankCode=NCB&vnp_BankTranNo=VNP15590720&vnp_CardType=ATM&vnp_OrderInfo=Thanh+toan+don+DH261223-0088&vnp_PayDate=20261223153012&vnp_ResponseCode=00&vnp_TmnCode=TESTTMN1&vnp_TransactionNo=15590720&vnp_TransactionStatus=00&vnp_TxnRef=88T1798037743309&vnp_SecureHash=6fe053fb365c852a90185836cabbde043605657b42a3d93337b0596386139408dc613fb0dac2fd199bd0a0988a5be7bcb5736a8186ee53e1000d5fa9057c3588",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "vnpay-ipn"
+                  ],
+                  "query": [
+                    {
+                      "key": "vnp_Amount",
+                      "value": "558600000"
+                    },
+                    {
+                      "key": "vnp_BankCode",
+                      "value": "NCB"
+                    },
+                    {
+                      "key": "vnp_BankTranNo",
+                      "value": "VNP15590720"
+                    },
+                    {
+                      "key": "vnp_CardType",
+                      "value": "ATM"
+                    },
+                    {
+                      "key": "vnp_OrderInfo",
+                      "value": "Thanh+toan+don+DH261223-0088"
+                    },
+                    {
+                      "key": "vnp_PayDate",
+                      "value": "20261223153012"
+                    },
+                    {
+                      "key": "vnp_ResponseCode",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TmnCode",
+                      "value": "TESTTMN1"
+                    },
+                    {
+                      "key": "vnp_TransactionNo",
+                      "value": "15590720"
+                    },
+                    {
+                      "key": "vnp_TransactionStatus",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TxnRef",
+                      "value": "88T1798037743309"
+                    },
+                    {
+                      "key": "vnp_SecureHash",
+                      "value": "6fe053fb365c852a90185836cabbde043605657b42a3d93337b0596386139408dc613fb0dac2fd199bd0a0988a5be7bcb5736a8186ee53e1000d5fa9057c3588"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"RspCode\": \"00\",\n    \"Message\": \"Confirm Success\"\n}"
+            },
+            {
+              "name": "02 Giao dịch đã được ghi trước đó",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/payments/vnpay-ipn?vnp_Amount=239400000&vnp_BankCode=NCB&vnp_BankTranNo=VNP15590717&vnp_CardType=ATM&vnp_OrderInfo=Thanh+toan+dat+coc+don+DH261223-0088&vnp_PayDate=20261223153012&vnp_ResponseCode=00&vnp_TmnCode=TESTTMN1&vnp_TransactionNo=15590717&vnp_TransactionStatus=00&vnp_TxnRef=88T1798037743007&vnp_SecureHash=91e14a4f5a9eb2a20da4833026324a49fc92d28e933127b68a35b642c59b1c546931ebb8ab2daffe0d722fbb4b2445f1c95d668c2d74e51857a60cbdee77645d",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "vnpay-ipn"
+                  ],
+                  "query": [
+                    {
+                      "key": "vnp_Amount",
+                      "value": "239400000"
+                    },
+                    {
+                      "key": "vnp_BankCode",
+                      "value": "NCB"
+                    },
+                    {
+                      "key": "vnp_BankTranNo",
+                      "value": "VNP15590717"
+                    },
+                    {
+                      "key": "vnp_CardType",
+                      "value": "ATM"
+                    },
+                    {
+                      "key": "vnp_OrderInfo",
+                      "value": "Thanh+toan+dat+coc+don+DH261223-0088"
+                    },
+                    {
+                      "key": "vnp_PayDate",
+                      "value": "20261223153012"
+                    },
+                    {
+                      "key": "vnp_ResponseCode",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TmnCode",
+                      "value": "TESTTMN1"
+                    },
+                    {
+                      "key": "vnp_TransactionNo",
+                      "value": "15590717"
+                    },
+                    {
+                      "key": "vnp_TransactionStatus",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TxnRef",
+                      "value": "88T1798037743007"
+                    },
+                    {
+                      "key": "vnp_SecureHash",
+                      "value": "91e14a4f5a9eb2a20da4833026324a49fc92d28e933127b68a35b642c59b1c546931ebb8ab2daffe0d722fbb4b2445f1c95d668c2d74e51857a60cbdee77645d"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"RspCode\": \"02\",\n    \"Message\": \"Order already confirmed\"\n}"
+            },
+            {
+              "name": "02 Đơn đã thanh toán đủ",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/payments/vnpay-ipn?vnp_Amount=798000000&vnp_BankCode=NCB&vnp_BankTranNo=VNP15590722&vnp_CardType=ATM&vnp_OrderInfo=Thanh+toan+don+DH261223-0088&vnp_PayDate=20261223153012&vnp_ResponseCode=00&vnp_TmnCode=TESTTMN1&vnp_TransactionNo=15590722&vnp_TransactionStatus=00&vnp_TxnRef=88T1798037743022&vnp_SecureHash=047a49df47e6cbcd8508938d732b5d5837c5ab2f828cca8211b6b14c35dee8ffa800fb0d769b7031e8b9ffa4412d199215b1d363c1d363e9b7c276b902b4dfa7",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "vnpay-ipn"
+                  ],
+                  "query": [
+                    {
+                      "key": "vnp_Amount",
+                      "value": "798000000"
+                    },
+                    {
+                      "key": "vnp_BankCode",
+                      "value": "NCB"
+                    },
+                    {
+                      "key": "vnp_BankTranNo",
+                      "value": "VNP15590722"
+                    },
+                    {
+                      "key": "vnp_CardType",
+                      "value": "ATM"
+                    },
+                    {
+                      "key": "vnp_OrderInfo",
+                      "value": "Thanh+toan+don+DH261223-0088"
+                    },
+                    {
+                      "key": "vnp_PayDate",
+                      "value": "20261223153012"
+                    },
+                    {
+                      "key": "vnp_ResponseCode",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TmnCode",
+                      "value": "TESTTMN1"
+                    },
+                    {
+                      "key": "vnp_TransactionNo",
+                      "value": "15590722"
+                    },
+                    {
+                      "key": "vnp_TransactionStatus",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TxnRef",
+                      "value": "88T1798037743022"
+                    },
+                    {
+                      "key": "vnp_SecureHash",
+                      "value": "047a49df47e6cbcd8508938d732b5d5837c5ab2f828cca8211b6b14c35dee8ffa800fb0d769b7031e8b9ffa4412d199215b1d363c1d363e9b7c276b902b4dfa7"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"RspCode\": \"02\",\n    \"Message\": \"Order already confirmed\"\n}"
+            },
+            {
+              "name": "97 Sai chữ ký",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/payments/vnpay-ipn?vnp_Amount=23940000&vnp_BankCode=NCB&vnp_BankTranNo=VNP15590717&vnp_CardType=ATM&vnp_OrderInfo=Thanh+toan+dat+coc+don+DH261223-0088&vnp_PayDate=20261223153012&vnp_ResponseCode=00&vnp_TmnCode=TESTTMN1&vnp_TransactionNo=15590717&vnp_TransactionStatus=00&vnp_TxnRef=88T1798037743007&vnp_SecureHash=91e14a4f5a9eb2a20da4833026324a49fc92d28e933127b68a35b642c59b1c546931ebb8ab2daffe0d722fbb4b2445f1c95d668c2d74e51857a60cbdee77645d",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "vnpay-ipn"
+                  ],
+                  "query": [
+                    {
+                      "key": "vnp_Amount",
+                      "value": "23940000"
+                    },
+                    {
+                      "key": "vnp_BankCode",
+                      "value": "NCB"
+                    },
+                    {
+                      "key": "vnp_BankTranNo",
+                      "value": "VNP15590717"
+                    },
+                    {
+                      "key": "vnp_CardType",
+                      "value": "ATM"
+                    },
+                    {
+                      "key": "vnp_OrderInfo",
+                      "value": "Thanh+toan+dat+coc+don+DH261223-0088"
+                    },
+                    {
+                      "key": "vnp_PayDate",
+                      "value": "20261223153012"
+                    },
+                    {
+                      "key": "vnp_ResponseCode",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TmnCode",
+                      "value": "TESTTMN1"
+                    },
+                    {
+                      "key": "vnp_TransactionNo",
+                      "value": "15590717"
+                    },
+                    {
+                      "key": "vnp_TransactionStatus",
+                      "value": "00"
+                    },
+                    {
+                      "key": "vnp_TxnRef",
+                      "value": "88T1798037743007"
+                    },
+                    {
+                      "key": "vnp_SecureHash",
+                      "value": "91e14a4f5a9eb2a20da4833026324a49fc92d28e933127b68a35b642c59b1c546931ebb8ab2daffe0d722fbb4b2445f1c95d668c2d74e51857a60cbdee77645d"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"RspCode\": \"97\",\n    \"Message\": \"Invalid signature\"\n}"
             }
           ]
         }

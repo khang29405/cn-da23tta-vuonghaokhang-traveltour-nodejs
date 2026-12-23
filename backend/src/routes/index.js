@@ -9,6 +9,7 @@ import adminDepartureRoutes from './adminDeparture.routes.js';
 import bookingRoutes from './booking.routes.js';
 import manageBookingRoutes from './manageBooking.routes.js';
 import reviewRoutes from './review.routes.js';
+import paymentRoutes from './payment.routes.js';
 import adminReviewRoutes from './adminReview.routes.js';
 import favoriteRoutes from './favorite.routes.js';
 import adminStatisticsRoutes from './adminStatistics.routes.js';
@@ -22,8 +23,9 @@ const router = Router();
 
 router.use('/health', healthRoutes);
 router.use('/auth', authRoutes);
-// Đứng trước /tours, /bookings: route đánh giá có đường dẫn đầy đủ (/tours/:id/reviews, /bookings/:id/review)
+// Đứng trước /tours, /bookings: route đánh giá, thanh toán có đường dẫn đầy đủ (/tours/:id/reviews, /bookings/:id/vnpay...)
 router.use(reviewRoutes);
+router.use(paymentRoutes);
 router.use('/categories', categoryRoutes);
 router.use('/tours', tourRoutes);
 router.use('/bookings', bookingRoutes);
