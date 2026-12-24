@@ -18,6 +18,7 @@ import BookingPage from '../pages/customer/BookingPage.jsx';
 import BookingSuccessPage from '../pages/customer/BookingSuccessPage.jsx';
 import MyBookingsPage from '../pages/customer/MyBookingsPage.jsx';
 import MyBookingDetailPage from '../pages/customer/MyBookingDetailPage.jsx';
+import PaymentResultPage from '../pages/customer/PaymentResultPage.jsx';
 import FavoritesPage from '../pages/customer/FavoritesPage.jsx';
 import ProfilePage from '../pages/customer/ProfilePage.jsx';
 import ManageBookingsPage from '../pages/staff/ManageBookingsPage.jsx';
@@ -32,6 +33,7 @@ import TourListPage from '../pages/admin/tour/TourListPage.jsx';
 import TourFormPage from '../pages/admin/tour/TourFormPage.jsx';
 import { ROLES, ADMIN_PATH, STAFF_PATH, PROFILE_PATH } from '../config/roles.js';
 import { adminMenu, staffMenu } from '../config/dashboardMenus.js';
+import { PAYMENT_RESULT_PATH } from '../config/booking.js';
 
 // Thêm mục vào dashboardMenus.js thì phải khai báo trang của mục đó ở đây
 const adminPages = {
@@ -65,6 +67,8 @@ const AppRouter = () => (
       <Route path="diem-den" element={<DestinationsPage />} />
       <Route path="lien-he" element={<ContactPage />} />
       <Route path="chinh-sach" element={<PolicyPage />} />
+      {/* Không bắt đăng nhập: hết phiên trong lúc ở trang VNPay thì kết quả vẫn được gửi về backend ghi nhận */}
+      <Route path={PAYMENT_RESULT_PATH.slice(1)} element={<PaymentResultPage />} />
       <Route element={<GuestRoute />}>
         <Route path="dang-nhap" element={<LoginPage />} />
         <Route path="dang-ky" element={<RegisterPage />} />

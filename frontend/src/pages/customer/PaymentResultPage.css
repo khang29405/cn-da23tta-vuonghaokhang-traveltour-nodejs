@@ -1,0 +1,115 @@
+.payment-result {
+  max-width: 560px;
+  padding-block: var(--space-8);
+}
+
+.payment-result__card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.payment-result__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--space-1);
+  border: 5px solid;
+  border-radius: 50%;
+  background-clip: padding-box;
+  font-size: 1.25rem;
+  color: #fff;
+}
+
+.payment-result__icon--success {
+  background-color: var(--color-success);
+  border-color: #dcf1e5;
+}
+
+.payment-result__icon--failed {
+  background-color: var(--color-danger);
+  border-color: #fbe0e0;
+}
+
+.payment-result__icon--warning {
+  background-color: var(--color-warning);
+  border-color: #fbedd3;
+}
+
+.payment-result__title {
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.payment-result__lead {
+  max-width: 440px;
+  color: var(--color-text-muted);
+}
+
+.payment-result__lead strong {
+  color: var(--color-text);
+}
+
+.payment-result__code {
+  font-weight: 600;
+}
+
+.payment-result__rows {
+  display: grid;
+  justify-self: stretch;
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.payment-result__rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.payment-result__rows dt {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.payment-result__rows dd {
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.payment-result__remaining {
+  color: var(--color-accent);
+}
+
+.payment-result__help,
+.payment-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.payment-result__actions {
+  justify-self: stretch;
+  margin-top: var(--space-2);
+}
+
+.payment-result__actions .btn {
+  flex: 1 1 180px;
+}
+
+.payment-result__skeleton {
+  height: 420px;
+  border-radius: var(--radius-lg);
+}

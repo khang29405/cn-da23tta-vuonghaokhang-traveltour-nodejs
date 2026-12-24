@@ -153,8 +153,8 @@ const BookingSuccessPage = () => {
 
           <p className="confirm__next">
             <FontAwesomeIcon icon={faPhone} className="confirm__next-icon" />
-            Nhân viên sẽ gọi <strong>{booking.so_dien_thoai_lien_he}</strong> để xác nhận đơn. Sau khi xác nhận, số tài khoản và
-            mã QR chuyển khoản hiện trong chi tiết đơn.
+            Nhân viên sẽ gọi <strong>{booking.so_dien_thoai_lien_he}</strong> để xác nhận đơn. Sau khi xác nhận, bạn thanh toán qua
+            VNPay hoặc chuyển khoản bằng mã QR trong chi tiết đơn.
           </p>
         </div>
 

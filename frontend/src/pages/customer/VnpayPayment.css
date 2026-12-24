@@ -1,0 +1,29 @@
+.vnpay-pay {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.vnpay-pay__amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.vnpay-pay__amount strong {
+  font-size: var(--text-lg);
+  color: var(--color-accent);
+}
+
+.vnpay-pay__btn {
+  width: 100%;
+  min-height: 44px;
+}
+
+.vnpay-pay__note {
+  font-size: var(--text-xs);
+  text-align: center;
+  color: var(--color-text-muted);
+}

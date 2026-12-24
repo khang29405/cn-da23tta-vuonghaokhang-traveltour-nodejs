@@ -503,6 +503,8 @@ const ManageBookingDetailPage = () => {
                     <span>
                       {payment.phuong_thuc}
                       <small>{formatDateTime(payment.ngay_ghi_nhan)}</small>
+                      {/* Mã giao dịch để đối chiếu trên trang quản lý của VNPay khi khách hỏi hoặc cần hoàn tiền */}
+                      {payment.ma_giao_dich && <small>Mã giao dịch VNPay: {payment.ma_giao_dich}</small>}
                     </span>
                     <strong>+ {formatPrice(payment.so_tien)}</strong>
                   </li>

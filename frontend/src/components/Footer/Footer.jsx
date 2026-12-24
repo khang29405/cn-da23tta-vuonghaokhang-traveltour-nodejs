@@ -9,6 +9,7 @@ import {
   faHeadset,
   faMoneyBillWave,
   faBuildingColumns,
+  faCreditCard,
   faArrowUp,
 } from '@fortawesome/free-solid-svg-icons';
 import { faFacebookF, faTiktok } from '@fortawesome/free-brands-svg-icons';
@@ -33,7 +34,7 @@ const bookingSteps = [
   { title: 'Thanh toán sau khi xác nhận', text: 'Theo dõi trạng thái đơn trong mục “Đơn của tôi”.' },
 ];
 
-const paymentIcons = { cash: faMoneyBillWave, bank: faBuildingColumns };
+const paymentIcons = { cash: faMoneyBillWave, bank: faBuildingColumns, online: faCreditCard };
 
 const scrollToTop = () => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

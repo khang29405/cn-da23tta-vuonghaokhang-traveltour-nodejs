@@ -131,7 +131,7 @@ export const ConfirmBookingDialog = ({ booking, code, paymentGuide, ...props }) 
         ]}
       />
       <p className="action-dialog__note">
-        Mã QR (điền sẵn số tiền, nội dung) hiện trong chi tiết đơn của khách ngay khi đơn được xác nhận.
+        Mã QR (điền sẵn số tiền, nội dung) và nút thanh toán VNPay hiện trong chi tiết đơn của khách ngay khi đơn được xác nhận. Khoản trả qua VNPay tự ghi phiếu thu.
       </p>
     </section>
 

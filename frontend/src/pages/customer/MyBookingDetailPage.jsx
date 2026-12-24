@@ -56,7 +56,7 @@ import './MyBookingDetailPage.css';
 // Dòng ngắn dưới thanh tiến trình, nói khách đang chờ việc gì
 const NEXT_STEP_TEXT = {
   cho_xac_nhan: 'Nhân viên sẽ gọi số liên hệ để xác nhận đơn và hướng dẫn thanh toán.',
-  da_xac_nhan: 'Đơn đã được xác nhận. Vui lòng chuyển khoản theo thông tin bên dưới hoặc trả tại văn phòng trước hạn.',
+  da_xac_nhan: 'Đơn đã được xác nhận. Vui lòng thanh toán qua VNPay, chuyển khoản theo thông tin bên dưới hoặc trả tại văn phòng trước hạn.',
   hoan_tat: 'Chuyến đi đã hoàn tất. Cảm ơn bạn đã đồng hành cùng chúng tôi!',
 };
 const FULLY_PAID_TEXT = 'Đơn đã được xác nhận và đã thanh toán đủ. Hẹn gặp bạn tại điểm hẹn vào ngày khởi hành.';
@@ -77,7 +77,8 @@ const buildTimeline = (booking) => {
       icon: faMoneyBillWave,
       tone: 'success',
       title: `Ghi nhận thanh toán ${formatPrice(payment.so_tien)}`,
-      text: payment.phuong_thuc,
+      // Khách cần mã giao dịch VNPay khi gọi tổng đài hỏi về khoản đã trả
+      text: payment.ma_giao_dich ? `${payment.phuong_thuc} · mã giao dịch ${payment.ma_giao_dich}` : payment.phuong_thuc,
     })),
   ];
   if (booking.ngay_huy) {
@@ -234,6 +235,12 @@ const MyBookingDetailPage = () => {
     }
   };
 
+  const handlePaymentRejected = (message) => {
+    setNotice({ type: 'error', text: message });
+    loadBooking();
+    window.scrollTo({ top: 0 });
+  };
+
   if (isNotFound) {
     return (
       <div className="container order-detail">
@@ -341,7 +348,13 @@ const MyBookingDetailPage = () => {
           </section>
 
           {showPaymentGuide && (
-            <BankTransferPanel booking={booking} paid={paid} bookingCode={bookingCode} today={today} />
+            <BankTransferPanel
+              booking={booking}
+              paid={paid}
+              bookingCode={bookingCode}
+              today={today}
+              onPaymentRejected={handlePaymentRejected}
+            />
           )}
 
           {booking.trang_thai_don === 'hoan_tat' && (

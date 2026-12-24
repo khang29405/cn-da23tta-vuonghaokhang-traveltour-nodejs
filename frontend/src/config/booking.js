@@ -19,7 +19,7 @@ export const NOT_FULLY_PAID_FILTER = 'chua_tra_du';
 
 // Icon giống cột Thanh toán ở Footer
 export const PAYMENT_METHODS = [
-  { value: 'Chuyển khoản', note: 'Số tài khoản và mã QR hiện trong chi tiết đơn khi đơn được xác nhận', icon: faBuildingColumns },
+  { value: 'Chuyển khoản', note: 'Khi đơn được xác nhận, chi tiết đơn có mã QR chuyển khoản và nút thanh toán qua VNPay', icon: faBuildingColumns },
   { value: 'Tiền mặt', note: 'Thanh toán tại văn phòng công ty', icon: faMoneyBillWave },
 ];
 
@@ -27,6 +27,9 @@ export const MY_BOOKINGS_PATH = '/don-cua-toi';
 export const FAVORITES_PATH = '/tour-yeu-thich';
 
 export const myBookingPath = (bookingId) => `${MY_BOOKINGS_PATH}/${bookingId}`;
+
+// Phải trùng VNP_RETURN_URL trong backend/.env: VNPay đưa khách về đây kèm kết quả giao dịch
+export const PAYMENT_RESULT_PATH = '/thanh-toan/ket-qua';
 
 export const bookingPath = (tourId, departureId) =>
   departureId ? `/tour/${tourId}/dat-tour?lich=${departureId}` : `/tour/${tourId}/dat-tour`;

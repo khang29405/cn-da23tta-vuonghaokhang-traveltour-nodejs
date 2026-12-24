@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
+  faBuildingColumns,
   faCheck,
   faCircleInfo,
   faCopy,
+  faCreditCard,
   faDownload,
   faMoneyBillWave,
   faTriangleExclamation,
@@ -14,6 +16,7 @@ import bookingPolicy from '../../config/bookingPolicy.js';
 import { formatDateOnly, formatPrice } from '../../utils/format.js';
 import { canPayDeposit, getMinimumDeposit, getPaymentReminder } from '../../utils/bookingPolicy.js';
 import { buildVietQr } from '../../utils/vietQr.js';
+import VnpayPayment from './VnpayPayment.jsx';
 import './BankTransferPanel.css';
 
 const CopyButton = ({ value, label }) => {
@@ -80,7 +83,7 @@ const DeadlineAlert = ({ reminder }) => {
         <FontAwesomeIcon icon={faTriangleExclamation} />
         <span>
           Đơn đã quá hạn thanh toán đủ ({formatDateOnly(reminder.deadline)}). Vui lòng gọi{' '}
-          <a href={siteInfo.hotlineHref}>{siteInfo.hotline}</a> trước khi chuyển khoản để nhân viên kiểm tra đơn còn được
+          <a href={siteInfo.hotlineHref}>{siteInfo.hotline}</a> trước khi thanh toán để nhân viên kiểm tra đơn còn được
           giữ chỗ.
         </span>
       </p>
@@ -97,19 +100,38 @@ const DeadlineAlert = ({ reminder }) => {
   return null;
 };
 
+// VNPay đứng đầu vì đơn được cập nhật ngay; chuyển khoản phải chờ nhân viên đối chiếu sao kê
+const PAY_METHODS = [
+  {
+    key: 'vnpay',
+    icon: faCreditCard,
+    title: 'Thanh toán qua VNPay',
+    desc: 'Thẻ ATM nội địa, thẻ quốc tế, QR ngân hàng',
+    tag: 'Cập nhật đơn ngay',
+  },
+  {
+    key: 'transfer',
+    icon: faBuildingColumns,
+    title: 'Chuyển khoản ngân hàng',
+    desc: 'Quét mã QR hoặc chuyển theo số tài khoản',
+    tag: 'Nhân viên xác nhận',
+  },
+];
+
 // Chỉ hiện khi đơn đã xác nhận mà chưa trả đủ: trước đó backend chưa cho ghi nhận thanh toán.
-// Lựa chọn số tiền khớp nút điền nhanh ở trang nhân viên (cọc còn thiếu, số còn lại)
-const BankTransferPanel = ({ booking, paid, bookingCode, today }) => {
+// Lựa chọn số tiền khớp nút điền nhanh ở trang nhân viên (cọc còn thiếu, số còn lại), dùng chung cho VNPay và chuyển khoản;
+// key trùng loai của API tạo link VNPay
+const BankTransferPanel = ({ booking, paid, bookingCode, today, onPaymentRejected }) => {
   const { bankAccount } = siteInfo;
   const qrCanvasRef = useRef(null);
   const remaining = booking.tong_tien - paid;
   const minimumDeposit = getMinimumDeposit(booking.tong_tien);
   const canDeposit = canPayDeposit(booking, paid, today);
-  const fullOption = { key: 'full', label: paid > 0 ? 'Số tiền còn lại' : 'Thanh toán đủ', amount: remaining };
+  const fullOption = { key: 'tra_du', label: paid > 0 ? 'Số tiền còn lại' : 'Thanh toán đủ', amount: remaining };
   const amountOptions = canDeposit
     ? [
         {
-          key: 'deposit',
+          key: 'dat_coc',
           label: paid > 0 ? 'Phần cọc còn thiếu' : `Đặt cọc ${bookingPolicy.depositPercent}%`,
           amount: minimumDeposit - paid,
         },
@@ -120,6 +142,7 @@ const BankTransferPanel = ({ booking, paid, bookingCode, today }) => {
   const [selectedKey, setSelectedKey] = useState(amountOptions[0].key);
   // Vừa ghi nhận đủ cọc thì lựa chọn "Đặt cọc" không còn, quay về lựa chọn đầu tiên
   const selected = amountOptions.find((option) => option.key === selectedKey) ?? amountOptions[0];
+  const [method, setMethod] = useState(PAY_METHODS[0].key);
 
   const qrValue = buildVietQr({
     bankBin: bankAccount.bankBin,
@@ -140,7 +163,7 @@ const BankTransferPanel = ({ booking, paid, bookingCode, today }) => {
   return (
     <section className="order-panel bank-transfer" aria-labelledby="bank-transfer-title">
       <h2 id="bank-transfer-title" className="order-panel__title">
-        Chuyển khoản thanh toán
+        Thanh toán
       </h2>
 
       <DeadlineAlert reminder={getPaymentReminder(booking, today)} />
@@ -149,14 +172,17 @@ const BankTransferPanel = ({ booking, paid, bookingCode, today }) => {
         <p className="bank-transfer__cash">
           <FontAwesomeIcon icon={faMoneyBillWave} />
           <span>
-            Bạn đã chọn trả tiền mặt tại văn phòng: {siteInfo.address} ({siteInfo.workingHours}). Nếu tiện chuyển khoản
-            hơn, bạn dùng thông tin bên dưới.
+            Bạn đã chọn trả tiền mặt tại văn phòng: {siteInfo.address} ({siteInfo.workingHours}). Nếu tiện thanh toán
+            trực tuyến hơn, bạn chọn một cách bên dưới.
           </span>
         </p>
       )}
 
       {amountOptions.length > 1 && (
-        <div className="bank-transfer__amounts" role="radiogroup" aria-label="Số tiền chuyển khoản">
+        <div className="bank-transfer__amounts" role="radiogroup" aria-labelledby="pay-amount-label">
+          <p id="pay-amount-label" className="bank-transfer__label">
+            Số tiền
+          </p>
           {amountOptions.map((option) => {
             const isSelected = option.key === selected.key;
             return (
@@ -176,63 +202,100 @@ const BankTransferPanel = ({ booking, paid, bookingCode, today }) => {
         </div>
       )}
 
-      <div className="bank-transfer__body">
-        <figure className="bank-transfer__qr">
-          <QRCodeSVG
-            value={qrValue}
-            size={176}
-            marginSize={2}
-            title={`Mã QR chuyển ${formatPrice(selected.amount)} cho đơn ${bookingCode}`}
-          />
-          <figcaption>Quét bằng ứng dụng ngân hàng, số tiền và nội dung đã điền sẵn</figcaption>
-          <button type="button" className="btn btn--outline btn--sm" onClick={handleSaveImage}>
-            <FontAwesomeIcon icon={faDownload} />
-            Lưu ảnh QR
-          </button>
-          {/* Bản canvas lớn chỉ để xuất ảnh sắc nét, không hiển thị */}
-          <QRCodeCanvas ref={qrCanvasRef} value={qrValue} size={480} marginSize={2} className="bank-transfer__qr-source" />
-        </figure>
-
-        <dl className="bank-transfer__rows">
-          <div>
-            <dt>Ngân hàng</dt>
-            <dd>{bankAccount.bankName}</dd>
-          </div>
-          <div>
-            <dt>Số tài khoản</dt>
-            <dd className="bank-transfer__value">
-              <span className="bank-transfer__code">{bankAccount.accountNumber}</span>
-              <CopyButton value={bankAccount.accountNumber} label="số tài khoản" />
-            </dd>
-          </div>
-          <div>
-            <dt>Chủ tài khoản</dt>
-            <dd>{bankAccount.accountName}</dd>
-          </div>
-          <div>
-            <dt>Số tiền</dt>
-            <dd className="bank-transfer__value">
-              <span className="bank-transfer__amount">{formatPrice(selected.amount)}</span>
-              <CopyButton value={String(selected.amount)} label="số tiền" />
-            </dd>
-          </div>
-          <div>
-            <dt>Nội dung</dt>
-            <dd className="bank-transfer__value">
-              <span className="bank-transfer__code">{bookingCode}</span>
-              <CopyButton value={bookingCode} label="nội dung chuyển khoản" />
-            </dd>
-          </div>
-        </dl>
+      <div className="pay-methods" role="radiogroup" aria-labelledby="pay-method-label">
+        <p id="pay-method-label" className="bank-transfer__label">
+          Cách thanh toán
+        </p>
+        {PAY_METHODS.map((item) => {
+          const isSelected = item.key === method;
+          return (
+            <label key={item.key} className={`pay-method${isSelected ? ' pay-method--selected' : ''}`}>
+              <input
+                type="radio"
+                name="pay-method"
+                className="pay-method__radio"
+                checked={isSelected}
+                onChange={() => setMethod(item.key)}
+              />
+              <span className="pay-method__dot" aria-hidden="true" />
+              <span className="pay-method__icon" aria-hidden="true">
+                <FontAwesomeIcon icon={item.icon} />
+              </span>
+              <span className="pay-method__text">
+                <span className="pay-method__title">{item.title}</span>
+                <span className="pay-method__desc">{item.desc}</span>
+              </span>
+              <span className={`pay-method__tag pay-method__tag--${item.key}`}>{item.tag}</span>
+            </label>
+          );
+        })}
       </div>
 
-      <p className="bank-transfer__note">
-        <FontAwesomeIcon icon={faCircleInfo} />
-        <span>
-          Ghi đúng nội dung <strong>{bookingCode}</strong> để nhân viên đối chiếu đúng đơn. Trạng thái thanh toán cập nhật
-          sau khi nhân viên kiểm tra đã nhận tiền, trong giờ làm việc ({siteInfo.workingHours}).
-        </span>
-      </p>
+      <div className="pay-detail">
+        {method === 'vnpay' ? (
+          <VnpayPayment bookingId={booking.ma_don} option={selected} onPaymentRejected={onPaymentRejected} />
+        ) : (
+          <>
+            <div className="bank-transfer__body">
+              <figure className="bank-transfer__qr">
+                <QRCodeSVG
+                  value={qrValue}
+                  size={176}
+                  marginSize={2}
+                  title={`Mã QR chuyển ${formatPrice(selected.amount)} cho đơn ${bookingCode}`}
+                />
+                <figcaption>Quét bằng ứng dụng ngân hàng, số tiền và nội dung đã điền sẵn</figcaption>
+                <button type="button" className="btn btn--outline btn--sm" onClick={handleSaveImage}>
+                  <FontAwesomeIcon icon={faDownload} />
+                  Lưu ảnh QR
+                </button>
+                {/* Bản canvas lớn chỉ để xuất ảnh sắc nét, không hiển thị */}
+                <QRCodeCanvas ref={qrCanvasRef} value={qrValue} size={480} marginSize={2} className="bank-transfer__qr-source" />
+              </figure>
+
+              <dl className="bank-transfer__rows">
+                <div>
+                  <dt>Ngân hàng</dt>
+                  <dd>{bankAccount.bankName}</dd>
+                </div>
+                <div>
+                  <dt>Số tài khoản</dt>
+                  <dd className="bank-transfer__value">
+                    <span className="bank-transfer__code">{bankAccount.accountNumber}</span>
+                    <CopyButton value={bankAccount.accountNumber} label="số tài khoản" />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Chủ tài khoản</dt>
+                  <dd>{bankAccount.accountName}</dd>
+                </div>
+                <div>
+                  <dt>Số tiền</dt>
+                  <dd className="bank-transfer__value">
+                    <span className="bank-transfer__amount">{formatPrice(selected.amount)}</span>
+                    <CopyButton value={String(selected.amount)} label="số tiền" />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Nội dung</dt>
+                  <dd className="bank-transfer__value">
+                    <span className="bank-transfer__code">{bookingCode}</span>
+                    <CopyButton value={bookingCode} label="nội dung chuyển khoản" />
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <p className="bank-transfer__note">
+              <FontAwesomeIcon icon={faCircleInfo} />
+              <span>
+                Ghi đúng nội dung <strong>{bookingCode}</strong> để nhân viên đối chiếu đúng đơn. Trạng thái thanh toán cập
+                nhật sau khi nhân viên kiểm tra đã nhận tiền, trong giờ làm việc ({siteInfo.workingHours}).
+              </span>
+            </p>
+          </>
+        )}
+      </div>
     </section>
   );
 };

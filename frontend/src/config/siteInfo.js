@@ -15,11 +15,11 @@ const siteInfo = {
   zalo,
   email: 'khangtv29405@gmail.com',
   workingHours: '8:00 – 20:00, Thứ 2 – Thứ 7',
-  // Thanh toán chỉ ghi nhận trạng thái, không qua cổng trực tuyến
-  // type quyết định icon ở Footer: cash (tiền mặt), bank (chuyển khoản)
+  // type quyết định icon ở Footer: cash (tiền mặt), bank (chuyển khoản), online (VNPay)
   paymentMethods: [
     { type: 'cash', label: 'Tiền mặt tại văn phòng' },
     { type: 'bank', label: 'Chuyển khoản ngân hàng' },
+    { type: 'online', label: 'Thẻ ATM, thẻ quốc tế qua VNPay' },
   ],
   // Tài khoản thật nên quét QR là ra đúng người nhận. bankBin là mã ngân hàng theo NAPAS (MB Bank = 970422),
   // đổi ngân hàng thì phải đổi cả mã này, không thì QR trỏ sai ngân hàng
