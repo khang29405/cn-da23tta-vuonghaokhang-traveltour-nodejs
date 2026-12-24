@@ -237,9 +237,12 @@ export const paymentReminderMail = ({ booking, code, kind, amount, deadline, lin
   };
 };
 
-// Báo khách khi hệ thống tự hủy đơn: quá hạn thanh toán hoặc lịch khởi hành bị hủy (Bước 46)
-export const bookingCancelledMail = ({ booking, code, reason, link, siteUrl }) => {
+const CANCELLED_BY_TEXT = { he_thong: 'hệ thống', nhan_vien: 'nhân viên' };
+
+// Báo khách khi đơn bị hủy: hệ thống tự hủy (quá hạn, lịch bị hủy) có lý do; nhân viên hủy thủ công thì không lưu lý do
+export const bookingCancelledMail = ({ booking, code, cancelledBy, reason, link, siteUrl }) => {
   const rows = bookingRows(booking, code);
+  const cancelledText = `Đơn ${code} đã được ${CANCELLED_BY_TEXT[cancelledBy]} hủy.`;
   const refundNote =
     booking.tong_da_thu > 0
       ? `Khoản ${formatMoney(booking.tong_da_thu)} bạn đã thanh toán được xử lý theo chính sách hủy, nhân viên sẽ liên hệ báo số tiền được hoàn (nếu có).`
@@ -251,7 +254,7 @@ export const bookingCancelledMail = ({ booking, code, reason, link, siteUrl }) =
     text: [
       `Xin chào ${booking.ho_ten},`,
       '',
-      `Đơn ${code} đã được hệ thống hủy. Lý do: ${reason}.`,
+      reason ? `${cancelledText} Lý do: ${reason}.` : cancelledText,
       refundNote,
       '',
       ...rowsToText(rows),
@@ -261,13 +264,13 @@ export const bookingCancelledMail = ({ booking, code, reason, link, siteUrl }) =
       ...textFooter,
     ].join('\n'),
     html: layout({
-      preheader: `Lý do: ${escapeHtml(reason)}.`,
+      preheader: reason ? `Lý do: ${escapeHtml(reason)}.` : cancelledText,
       title,
       siteUrl,
       content: `
           <p style="margin:0 0 12px">Xin chào <strong>${escapeHtml(booking.ho_ten)}</strong>,</p>
-          <p style="margin:0 0 12px">Đơn <strong>${code}</strong> đã được hệ thống hủy.</p>
-          ${notice(`Lý do: <strong>${escapeHtml(reason)}</strong><br>${refundNote}`)}
+          <p style="margin:0 0 12px">Đơn <strong>${code}</strong> đã được ${CANCELLED_BY_TEXT[cancelledBy]} hủy.</p>
+          ${notice(`${reason ? `Lý do: <strong>${escapeHtml(reason)}</strong><br>` : ''}${refundNote}`)}
           ${rowsToHtml(rows)}
           ${button(link, 'Xem đơn')}
           <p style="margin:0 0 20px;padding-top:16px;border-top:1px solid ${COLORS.border};font-size:13px;color:${COLORS.muted}">

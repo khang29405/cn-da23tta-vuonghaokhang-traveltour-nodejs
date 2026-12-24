@@ -35,11 +35,12 @@ import {
   getManageBooking,
 } from '../../api/manageBookingApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
-import { BOOKING_STATUS, PAYMENT_STATUS } from '../../config/booking.js';
+import { BOOKING_STATUS, CANCELLED_BY, PAYMENT_STATUS } from '../../config/booking.js';
 import bookingPolicy from '../../config/bookingPolicy.js';
 import { DEPARTURE_STATUS, SELLING_STATUSES } from '../admin/tour/departureStatus.js';
 import {
   getCancellationEstimate,
+  getDepositDeadline,
   getMinimumDeposit,
   getPaymentDeadline,
   getPaymentReminder,
@@ -217,10 +218,11 @@ const ManageBookingDetailPage = () => {
   const minimumDeposit = getMinimumDeposit(booking.tong_tien);
   const deadline = getPaymentDeadline(booking.ngay_khoi_hanh, booking.ngay_dat);
   const reminder = getPaymentReminder(booking, today);
-  // Hạn cọc tính từ hôm nay (ngày bấm xác nhận) để nhân viên đọc cho khách; CSDL không lưu ngày xác nhận nên không nhắc về sau.
+  // Hạn cọc tính từ hôm nay (ngày bấm xác nhận) để nhân viên đọc cho khách, khớp hạn hệ thống dùng để tự hủy đơn chưa cọc.
   // Đơn sát ngày (hạn cọc không sớm hơn hạn trả đủ) thì chỉ cần báo hạn thanh toán đủ
   const lateBooking = isLateBooking(booking.ngay_khoi_hanh, booking.ngay_dat);
   const depositDeadline = addDays(today, bookingPolicy.depositDays);
+  const confirmedDepositDeadline = isConfirmed ? getDepositDeadline(booking) : null;
   const paymentGuide = {
     deposit: depositDeadline < deadline && !lateBooking ? minimumDeposit : null,
     depositDeadline,
@@ -267,7 +269,8 @@ const ManageBookingDetailPage = () => {
                   <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
                 </a>
                 <p className="detail-hero__meta">
-                  {formatTourCode(booking.ma_tour)} · Đặt lúc {formatDateTime(booking.ngay_dat)} · Nhân viên xử lý:{' '}
+                  {formatTourCode(booking.ma_tour)} · Đặt lúc {formatDateTime(booking.ngay_dat)}
+                  {booking.ngay_xac_nhan && ` · Xác nhận lúc ${formatDateTime(booking.ngay_xac_nhan)}`} · Nhân viên xử lý:{' '}
                   {booking.ten_nhan_vien ?? 'chưa có'}
                 </p>
               </div>
@@ -335,7 +338,11 @@ const ManageBookingDetailPage = () => {
             {isCancelled ? (
               <p className="detail-hero__cancelled">
                 <FontAwesomeIcon icon={faBan} />
-                Đơn đã hủy{booking.ngay_huy && ` lúc ${formatDateTime(booking.ngay_huy)}`}.
+                <span>
+                  Đơn đã hủy{booking.ngay_huy && ` lúc ${formatDateTime(booking.ngay_huy)}`}
+                  {CANCELLED_BY[booking.nguoi_huy] && ` · ${CANCELLED_BY[booking.nguoi_huy].staffLabel}`}
+                  {booking.ly_do_huy && `: ${booking.ly_do_huy}`}.
+                </span>
               </p>
             ) : (
               <div className="detail-hero__progress">
@@ -480,7 +487,9 @@ const ManageBookingDetailPage = () => {
                   <span>Cọc ít nhất</span>
                   <strong>{formatPrice(minimumDeposit)}</strong>
                   <small>
-                    trong {bookingPolicy.depositDays} ngày kể từ khi xác nhận đơn
+                    {confirmedDepositDeadline
+                      ? `chậm nhất ${formatDateOnly(confirmedDepositDeadline)}, quá hạn hệ thống tự hủy`
+                      : `trong ${bookingPolicy.depositDays} ngày kể từ khi xác nhận đơn`}
                   </small>
                 </li>
               )}

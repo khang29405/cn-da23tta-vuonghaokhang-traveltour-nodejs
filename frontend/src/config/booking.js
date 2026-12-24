@@ -14,6 +14,13 @@ export const PAYMENT_STATUS = {
   da_thanh_toan: { label: 'Đã thanh toán', badge: 'visible' },
 };
 
+// Ai hủy đơn (backend: CANCELLED_BY). Đơn hủy trước Bước 46 đã được điền theo việc đơn có nhân viên xử lý hay không
+export const CANCELLED_BY = {
+  khach_hang: { staffLabel: 'Khách tự hủy', customerLabel: 'Bạn đã hủy đơn' },
+  nhan_vien: { staffLabel: 'Nhân viên hủy', customerLabel: 'Nhân viên đã hủy đơn' },
+  he_thong: { staffLabel: 'Hệ thống tự hủy', customerLabel: 'Hệ thống đã tự hủy đơn' },
+};
+
 // Giá trị lọc gộp chưa thanh toán và đã đặt cọc (backend: NOT_FULLY_PAID_FILTER), không phải trạng thái lưu trong CSDL
 export const NOT_FULLY_PAID_FILTER = 'chua_tra_du';
 

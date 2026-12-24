@@ -19,14 +19,14 @@ export const sendPaymentReminder = async (bookingId, { kind, amount, deadline })
 };
 
 // Đơn đã hủy xong, thư lỗi thì chỉ ghi log (sendMail đã ghi) chứ không làm hỏng việc hủy
-export const notifyBookingCancelled = async (bookingId, reason) => {
+export const notifyBookingCancelled = async (bookingId, { nguoiHuy, lyDoHuy = null }) => {
   if (!isMailConfigured()) {
     console.warn(`[Email] Chưa cấu hình SMTP, không gửi được thư báo hủy đơn #${bookingId}`);
     return;
   }
   try {
     const { booking, ...rest } = await prepare(bookingId);
-    await sendMail({ to: booking.email, ...bookingCancelledMail({ booking, reason, ...rest }) });
+    await sendMail({ to: booking.email, ...bookingCancelledMail({ booking, cancelledBy: nguoiHuy, reason: lyDoHuy, ...rest }) });
   } catch (err) {
     console.error(`[Email] Không gửi được thư báo hủy đơn #${bookingId}: ${err.message}`);
   }

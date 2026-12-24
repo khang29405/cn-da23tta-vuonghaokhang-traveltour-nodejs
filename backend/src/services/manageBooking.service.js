@@ -1,6 +1,7 @@
 import AppError from '../utils/AppError.js';
 import * as bookingModel from '../models/booking.model.js';
 import { cancelBookingAndRestoreSeats } from './booking.service.js';
+import { notifyBookingCancelled } from './bookingNotification.service.js';
 import { runInTransaction } from '../utils/transaction.js';
 import { getToday, formatDate, addDaysToDate } from '../utils/date.js';
 import { parsePagination, buildPagination, toPaginatedData } from '../utils/pagination.js';
@@ -128,12 +129,16 @@ export const confirmBooking = (staffId, id) =>
   });
 
 // Hủy được đơn chờ xác nhận và đã xác nhận; phiếu thu đã có giữ nguyên làm lịch sử, tiền hoàn xử lý ngoài hệ thống
-export const cancelBooking = (staffId, id) =>
-  withLockedBooking(id, async (booking, transaction) => {
+export const cancelBooking = async (staffId, id) => {
+  const detail = await withLockedBooking(id, async (booking, transaction) => {
     ensureStatus(booking, CANCEL_ERRORS);
     await bookingModel.assignStaffIfEmpty(booking.ma_don, staffId, transaction);
     await cancelBookingAndRestoreSeats(booking, transaction, { nguoiHuy: CANCELLED_BY.STAFF });
   });
+  // Gửi sau khi đã hủy xong và không chờ thư đi: nhân viên nhận phản hồi ngay, thư lỗi chỉ ghi log
+  notifyBookingCancelled(id, { nguoiHuy: CANCELLED_BY.STAFF });
+  return detail;
+};
 
 // Hoàn tất khi chuyến đã kết thúc và đã thu đủ tiền, để khách không đánh giá chuyến chưa đi và doanh thu không tính đơn còn nợ
 export const completeBooking = (id) =>

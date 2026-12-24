@@ -517,7 +517,9 @@ const TourDepartureManager = ({ tourId }) => {
           confirm?.type === 'delete'
             ? `Lịch ngày ${confirmDate} sẽ bị xóa vĩnh viễn.`
             : `Lịch ngày ${confirmDate} sẽ chuyển sang "Đã hủy" và ngừng nhận đặt chỗ.${
-                confirmBooked > 0 ? ` Lịch đang có ${confirmBooked} chỗ đã đặt, cần liên hệ khách để xử lý các đơn này.` : ''
+                confirmBooked > 0
+                  ? ` Lịch đang có ${confirmBooked} chỗ đã đặt: đơn chờ xác nhận sẽ tự hủy và khách nhận email báo; đơn đã xác nhận cần liên hệ khách để hủy và hoàn tiền.`
+                  : ''
               }`
         }
         confirmLabel={confirm?.type === 'delete' ? 'Xóa lịch' : 'Hủy lịch'}

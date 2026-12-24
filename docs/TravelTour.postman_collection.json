@@ -15148,7 +15148,7 @@
                 "{{departureId}}"
               ]
             },
-            "description": "Sửa lịch khởi hành `{{departureId}}`. Số chỗ còn lại được tính lại = tổng số chỗ mới - số chỗ đã đặt.\n\n**Body (JSON):**\n- `ngay_khoi_hanh` (bắt buộc; đổi ngày thì ngày mới phải sau hôm nay)\n- `tong_so_cho` (bắt buộc, 1–500, không nhỏ hơn số chỗ đã đặt)\n- `trang_thai` (không bắt buộc): `mo`, `da_khoi_hanh` hoặc `da_huy`. `het_cho` do hệ thống tự đặt. Không gửi thì giữ trạng thái cũ.\n\n**Thành công:** 200 \"Đã cập nhật lịch khởi hành\".\n\n**Lỗi chính:**\n- 409 \"Lịch đã có N chỗ được đặt nên không thể đổi ngày...\"\n- 409 \"Tour đã có lịch khởi hành ngày dd/mm/yyyy\"\n- 400 \"Tổng số chỗ không được nhỏ hơn số chỗ đã đặt (N)\"\n- 400 \"Trạng thái \\\"hết chỗ\\\" được hệ thống tự cập nhật theo số chỗ còn lại\"\n- 400 \"Chưa tới ngày khởi hành (...) nên chưa thể chuyển sang \\\"đã khởi hành\\\"\"\n- 404 \"Không tìm thấy lịch khởi hành\""
+            "description": "Sửa lịch khởi hành `{{departureId}}`. Số chỗ còn lại được tính lại = tổng số chỗ mới - số chỗ đã đặt.\n\n**Body (JSON):**\n- `ngay_khoi_hanh` (bắt buộc; đổi ngày thì ngày mới phải sau hôm nay)\n- `tong_so_cho` (bắt buộc, 1–500, không nhỏ hơn số chỗ đã đặt)\n- `trang_thai` (không bắt buộc): `mo`, `da_khoi_hanh` hoặc `da_huy`. `het_cho` do hệ thống tự đặt. Không gửi thì giữ trạng thái cũ.\n\nChuyển sang `da_huy` (lúc trước chưa hủy) thì các đơn **chờ xác nhận** của lịch tự hủy (người hủy `he_thong`, lý do \"Lịch khởi hành bị hủy\"), trả chỗ và gửi email báo khách. Đơn đã xác nhận giữ nguyên để nhân viên liên hệ hoàn tiền rồi hủy.\n\n**Thành công:** 200 \"Đã cập nhật lịch khởi hành\".\n\n**Lỗi chính:**\n- 409 \"Lịch đã có N chỗ được đặt nên không thể đổi ngày...\"\n- 409 \"Tour đã có lịch khởi hành ngày dd/mm/yyyy\"\n- 400 \"Tổng số chỗ không được nhỏ hơn số chỗ đã đặt (N)\"\n- 400 \"Trạng thái \\\"hết chỗ\\\" được hệ thống tự cập nhật theo số chỗ còn lại\"\n- 400 \"Chưa tới ngày khởi hành (...) nên chưa thể chuyển sang \\\"đã khởi hành\\\"\"\n- 404 \"Không tìm thấy lịch khởi hành\""
           },
           "response": [
             {
@@ -15188,6 +15188,44 @@
               ],
               "cookie": [],
               "body": "{\n    \"success\": true,\n    \"message\": \"Đã cập nhật lịch khởi hành\",\n    \"data\": {\n        \"ma_lich_khoi_hanh\": 19,\n        \"ngay_khoi_hanh\": \"2026-12-21\",\n        \"tong_so_cho\": 35,\n        \"so_cho_con_lai\": 35,\n        \"trang_thai\": \"mo\",\n        \"ma_tour\": 9,\n        \"so_cho_da_dat\": 0,\n        \"so_don\": 0\n    }\n}"
+            },
+            {
+              "name": "200 Hủy lịch có đơn chờ xác nhận (đơn tự hủy)",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/admin/departures/87",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "departures",
+                    "87"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ngay_khoi_hanh\": \"2027-01-23\",\n  \"tong_so_cho\": 10,\n  \"trang_thai\": \"da_huy\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã cập nhật lịch khởi hành\",\n    \"data\": {\n        \"ma_lich_khoi_hanh\": 87,\n        \"ngay_khoi_hanh\": \"2027-01-23\",\n        \"tong_so_cho\": 10,\n        \"so_cho_con_lai\": 9,\n        \"trang_thai\": \"da_huy\",\n        \"ma_tour\": 6,\n        \"so_cho_da_dat\": 1,\n        \"so_don\": 2\n    }\n}"
             },
             {
               "name": "409 Đổi sang ngày đã có lịch khác",

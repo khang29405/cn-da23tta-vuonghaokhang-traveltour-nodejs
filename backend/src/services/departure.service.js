@@ -157,7 +157,7 @@ export const updateDeparture = async (id, body) => {
     console.log(`[Lịch khởi hành] Lịch #${id} bị hủy nên hệ thống hủy đơn chờ xác nhận #${bookingId}`);
   }
   // Không chờ thư đi để quản trị nhận phản hồi ngay; notifyBookingCancelled tự ghi log khi lỗi
-  Promise.all(cancelledBookingIds.map((bookingId) => notifyBookingCancelled(bookingId, DEPARTURE_CANCELLED_REASON)));
+  Promise.all(cancelledBookingIds.map((bookingId) => notifyBookingCancelled(bookingId, { nguoiHuy: CANCELLED_BY.SYSTEM, lyDoHuy: DEPARTURE_CANCELLED_REASON })));
   return departureModel.findDepartureById(id);
 };
 

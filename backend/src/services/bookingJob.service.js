@@ -53,7 +53,7 @@ const cancelOverdueBookings = async (today, bookings) => {
       if (!reason) continue;
       count += 1;
       log(`Tự hủy đơn ${codeOf(booking)} (#${booking.ma_don}): ${reason}, đã trả chỗ cho lịch`);
-      await notifyBookingCancelled(booking.ma_don, reason);
+      await notifyBookingCancelled(booking.ma_don, { nguoiHuy: CANCELLED_BY.SYSTEM, lyDoHuy: reason });
     } catch (err) {
       console.error(`[Tác vụ] Lỗi khi tự hủy đơn #${booking.ma_don}: ${err.message}`);
     }

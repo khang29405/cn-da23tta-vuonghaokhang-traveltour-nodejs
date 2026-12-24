@@ -19,8 +19,15 @@ import { formatPrice } from '../../utils/format.js';
 import BackToTopButton from '../../components/BackToTopButton/BackToTopButton.jsx';
 import './PolicyPage.css';
 
-const { depositPercent, depositDays, fullPaymentDaysBefore, lateBookingPaymentDays, refundWorkingDays, cancellationFees } =
-  bookingPolicy;
+const {
+  depositPercent,
+  depositDays,
+  fullPaymentDaysBefore,
+  lateBookingPaymentDays,
+  reminderEmailDaysBefore,
+  refundWorkingDays,
+  cancellationFees,
+} = bookingPolicy;
 
 const SECTIONS = [
   { id: 'dat-tour', title: 'Đặt tour và thanh toán', icon: faWallet },
@@ -52,13 +59,13 @@ const MILESTONES = [
     icon: faWallet,
     when: `Trong ${depositDays} ngày`,
     title: `Đặt cọc ít nhất ${depositPercent}%`,
-    text: 'Quá hạn mà chưa cọc, công ty có thể hủy đơn để nhường chỗ cho khách khác.',
+    text: 'Quá hạn mà chưa cọc, hệ thống tự hủy đơn để nhường chỗ cho khách khác.',
   },
   {
     icon: faHandHoldingDollar,
     when: `Trước khởi hành ${fullPaymentDaysBefore} ngày`,
     title: 'Thanh toán đủ',
-    text: `Đặt sát ngày hơn thì không cần cọc, thanh toán đủ trong ${lateBookingPaymentDays} ngày kể từ ngày đặt (chậm nhất trước ngày khởi hành 1 ngày).`,
+    text: `Quá hạn mà chưa trả đủ, hệ thống tự hủy đơn. Đặt sát ngày hơn thì không cần cọc, thanh toán đủ trong ${lateBookingPaymentDays} ngày kể từ ngày đặt (chậm nhất trước ngày khởi hành 1 ngày).`,
   },
   {
     icon: faPlaneDeparture,
@@ -154,6 +161,11 @@ const PolicyPage = () => (
             Thanh toán bằng tiền mặt tại văn phòng, chuyển khoản ngân hàng hoặc trực tuyến qua VNPay (mã QR chuyển khoản và
             nút thanh toán VNPay hiện trong chi tiết đơn khi đơn được xác nhận). Mỗi khoản tiền công ty nhận được đều ghi vào đơn, bạn xem lại trong mục{' '}
             <Link to={MY_BOOKINGS_PATH}>Đơn của tôi</Link>.
+          </p>
+          <p className="policy-note">
+            Trước hạn cọc và hạn thanh toán đủ {reminderEmailDaysBefore} ngày, hệ thống gửi email nhắc tới địa chỉ email tài
+            khoản đặt tour. Đơn bị hủy (hệ thống tự hủy vì quá hạn, hoặc nhân viên hủy theo yêu cầu của bạn) cũng được báo qua email; khoản
+            đã trả (nếu có) được hoàn theo chính sách hủy bên dưới.
           </p>
         </Section>
 

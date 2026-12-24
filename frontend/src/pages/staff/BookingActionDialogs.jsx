@@ -177,6 +177,7 @@ export const CancelBookingDialog = ({ booking, code, paid, today, ...props }) =>
           ) : (
             <li>Đơn chưa xác nhận nên không tính phí hủy.</li>
           )}
+          <li>Khách nhận email báo hủy (gửi tới email tài khoản đặt tour).</li>
           <li>Đơn đã hủy không khôi phục được.</li>
         </ul>
       </section>

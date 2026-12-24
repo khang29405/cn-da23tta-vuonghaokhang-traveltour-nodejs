@@ -18,9 +18,19 @@ export const getPaymentDeadline = (departureDate, bookedAt) => {
 };
 
 // Đơn sát ngày: hạn trả đủ rơi vào trong số ngày cho phép cọc (tính từ ngày đặt) thì không còn ý nghĩa cọc,
-// chỉ yêu cầu trả đủ. Dùng ngày đặt vì CSDL không lưu ngày xác nhận
+// chỉ yêu cầu trả đủ. Tính theo ngày đặt, giống backend
 export const isLateBooking = (departureDate, bookedAt) =>
   getPaymentDeadline(departureDate, bookedAt) < addDays(bookedAt.slice(0, 10), bookingPolicy.depositDays);
+
+// Giống getDepositDeadline ở backend (hạn hệ thống tự hủy đơn chưa cọc): ngày xác nhận + depositDays, không muộn hơn hạn trả đủ.
+// Đơn xác nhận trước Bước 46 không có ngày xác nhận và đơn sát ngày không có cọc: trả về null
+export const getDepositDeadline = (booking) => {
+  if (!booking.ngay_xac_nhan || isLateBooking(booking.ngay_khoi_hanh, booking.ngay_dat)) return null;
+  return earliestDate(
+    addDays(booking.ngay_xac_nhan.slice(0, 10), bookingPolicy.depositDays),
+    getPaymentDeadline(booking.ngay_khoi_hanh, booking.ngay_dat),
+  );
+};
 
 // Còn mời cọc khi chưa đủ cọc, không phải đơn sát ngày và chưa tới hạn trả đủ (tới hạn thì phải trả đủ luôn)
 export const canPayDeposit = (booking, paid, today) =>

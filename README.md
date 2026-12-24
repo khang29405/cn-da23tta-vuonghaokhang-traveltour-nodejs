@@ -53,9 +53,10 @@ File gốc (mở bằng [draw.io](https://app.diagrams.net/)) nằm trong `docs/
 │   │   ├── models/        # truy vấn SQL có tham số
 │   │   ├── middlewares/   # xác thực, phân quyền, xử lý lỗi
 │   │   ├── utils/         # hằng số, kiểm tra dữ liệu, giao tác, định dạng response
+│   │   ├── jobs/          # tác vụ chạy định kỳ: tự hủy đơn quá hạn, nhắc hạn thanh toán
 │   │   └── app.js
 │   ├── database/          # schema.sql, seed.sql
-│   ├── scripts/           # tiện ích (sinh mã băm mật khẩu mẫu)
+│   ├── scripts/           # tiện ích (sinh mã băm mật khẩu mẫu, chạy tay tác vụ xử lý đơn)
 │   └── uploads/           # ảnh tour được tải lên
 ├── frontend/
 │   ├── public/            # favicon, ảnh banner
@@ -69,6 +70,7 @@ File gốc (mở bằng [draw.io](https://app.diagrams.net/)) nằm trong `docs/
 │       ├── routes/
 │       ├── styles/
 │       └── utils/         # định dạng tiền, ngày; tạo mã VietQR
+├── shared/                # số liệu chính sách đặt tour (cọc, hạn thanh toán, phí hủy) dùng chung cho backend và frontend
 └── docs/                  # sơ đồ use case, mô hình ERD, bộ sưu tập Postman, báo cáo, hướng dẫn sử dụng
 ```
 
@@ -102,6 +104,7 @@ Chạy lại `schema.sql` sẽ xóa toàn bộ dữ liệu cũ để tạo lại
 - `add-contact-requests.sql`: thêm bảng yêu cầu tư vấn (CSDL tạo từ bản 14 bảng).
 - `add-password-reset.sql`: thêm 2 cột phục vụ quên mật khẩu vào bảng `NGUOI_DUNG`.
 - `add-vnpay-payments.sql`: thêm cột mã giao dịch VNPay vào bảng `THANH_TOAN` (một giao dịch chỉ ghi một phiếu thu).
+- `add-booking-automation.sql`: thêm vào bảng `DON_DAT_TOUR` ngày xác nhận, người hủy và lý do hủy, ngày đã gửi email nhắc hạn (phục vụ tự hủy đơn quá hạn).
 
 Backend đăng nhập bằng tài khoản SQL Server, nên cần bật chế độ **SQL Server and Windows Authentication** và có một tài khoản đăng nhập (ví dụ `sa`). Hướng dẫn chi tiết: [backend/database/README.md](backend/database/README.md).
 
@@ -122,7 +125,7 @@ DB_USER=sa
 DB_PASSWORD=mat_khau_tai_khoan_sa
 JWT_SECRET=chuoi_bi_mat_tu_dat
 
-# Gửi email (quên mật khẩu, báo yêu cầu tư vấn) qua Gmail SMTP
+# Gửi email (quên mật khẩu, báo yêu cầu tư vấn, nhắc hạn và báo hủy đơn) qua Gmail SMTP
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=ten_hop_thu@gmail.com
@@ -130,6 +133,10 @@ SMTP_PASS=mat_khau_ung_dung       # mật khẩu ứng dụng 16 ký tự, khôn
 MAIL_FROM="TravelTour <ten_hop_thu@gmail.com>"
 FRONTEND_URL=http://localhost:5173   # địa chỉ frontend, dùng tạo link trong email
 CONTACT_NOTIFY_EMAIL=                # hộp thư nhận báo yêu cầu tư vấn mới; để trống thì gửi về SMTP_USER
+MAIL_REDIRECT_TO=                    # khi chạy thử: mọi email gửi về hộp thư này thay cho người nhận thật; để trống khi chạy thật
+
+# Tác vụ xử lý đơn tự động (tự hủy đơn quá hạn, email nhắc hạn, chuyển lịch đã qua ngày sang đã khởi hành)
+BOOKING_JOBS_ENABLED=true            # false: tắt khi phát triển, chạy tay bằng npm run jobs
 
 # Thanh toán VNPay sandbox (môi trường thử, không trừ tiền thật)
 VNP_TMN_CODE=ma_website
@@ -149,6 +156,8 @@ npm run dev      # chế độ phát triển, tự khởi động lại khi sử
 # hoặc
 npm start
 ```
+
+Khi backend chạy, tác vụ xử lý đơn chạy ngay lúc khởi động rồi mỗi giờ một lần (log có tiền tố `[Tác vụ]`): hủy đơn đã xác nhận mà quá hạn cọc chưa trả đồng nào hoặc quá hạn thanh toán đủ (trả chỗ, email báo khách), gửi email nhắc trước hạn cọc và hạn thanh toán đủ 1 ngày (mỗi mốc một lần), chuyển lịch đã qua ngày khởi hành sang "đã khởi hành". Các con số chính sách nằm ở `shared/bookingPolicy.json`. Đặt `BOOKING_JOBS_ENABLED=false` thì không tự chạy; muốn chạy một lần thì dùng `npm run jobs`. Dữ liệu mẫu có email khách là địa chỉ thật của người khác, nên khi thử hãy đặt `MAIL_REDIRECT_TO` về hộp thư của mình.
 
 Kiểm tra: mở <http://localhost:5000/api/health>. Backend chạy đúng và kết nối được cơ sở dữ liệu sẽ trả về `"success": true` cùng `"connected": true`.
 

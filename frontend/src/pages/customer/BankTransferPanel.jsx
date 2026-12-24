@@ -82,7 +82,7 @@ const DeadlineAlert = ({ reminder }) => {
       <p className="alert alert--warning">
         <FontAwesomeIcon icon={faTriangleExclamation} />
         <span>
-          Đơn đã quá hạn thanh toán đủ ({formatDateOnly(reminder.deadline)}). Vui lòng gọi{' '}
+          Đơn đã quá hạn thanh toán đủ ({formatDateOnly(reminder.deadline)}) và sẽ bị hệ thống tự hủy. Vui lòng gọi{' '}
           <a href={siteInfo.hotlineHref}>{siteInfo.hotline}</a> trước khi thanh toán để nhân viên kiểm tra đơn còn được
           giữ chỗ.
         </span>

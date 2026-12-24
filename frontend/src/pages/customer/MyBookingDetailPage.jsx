@@ -35,7 +35,7 @@ import { REVIEW_MESSAGES, useReviewDelete } from './useReviewActions.jsx';
 import { notifyReviewsChanged } from '../../hooks/usePendingReviews.js';
 import { cancelMyBooking, getMyBooking } from '../../api/bookingApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
-import { BOOKING_STATUS, MY_BOOKINGS_PATH, PAYMENT_STATUS } from '../../config/booking.js';
+import { BOOKING_STATUS, CANCELLED_BY, MY_BOOKINGS_PATH, PAYMENT_STATUS } from '../../config/booking.js';
 import siteInfo from '../../config/siteInfo.js';
 import { toAssetUrl } from '../../utils/assetUrl.js';
 import {
@@ -48,7 +48,7 @@ import {
   formatWeekday,
   toDateInputValue,
 } from '../../utils/format.js';
-import { canPayDeposit, getMinimumDeposit, getPaymentDeadline } from '../../utils/bookingPolicy.js';
+import { canPayDeposit, getDepositDeadline, getMinimumDeposit, getPaymentDeadline } from '../../utils/bookingPolicy.js';
 import bookingPolicy from '../../config/bookingPolicy.js';
 import PolicyLink from '../../components/PolicyLink/PolicyLink.jsx';
 import './MyBookingDetailPage.css';
@@ -62,7 +62,7 @@ const NEXT_STEP_TEXT = {
 const FULLY_PAID_TEXT = 'Đơn đã được xác nhận và đã thanh toán đủ. Hẹn gặp bạn tại điểm hẹn vào ngày khởi hành.';
 const DEPARTURE_CANCELLED_TEXT = 'Lịch khởi hành đã bị hủy, đơn đang chờ nhân viên xử lý.';
 
-// Chỉ dùng các mốc có thời gian thật trong CSDL (đặt đơn, từng phiếu thu, hủy), mới nhất trước
+// Chỉ dùng các mốc có thời gian thật trong CSDL (đặt đơn, xác nhận, từng phiếu thu, hủy), mới nhất trước
 const buildTimeline = (booking) => {
   const events = [
     {
@@ -81,16 +81,26 @@ const buildTimeline = (booking) => {
       text: payment.ma_giao_dich ? `${payment.phuong_thuc} · mã giao dịch ${payment.ma_giao_dich}` : payment.phuong_thuc,
     })),
   ];
+  // Đơn xác nhận trước Bước 46 không lưu ngày xác nhận nên không có mốc này
+  if (booking.ngay_xac_nhan) {
+    events.splice(1, 0, {
+      time: booking.ngay_xac_nhan,
+      icon: faCalendarCheck,
+      tone: 'primary',
+      title: 'Nhân viên xác nhận đơn',
+      text: 'Đơn được giữ chỗ, bạn thanh toán theo hướng dẫn trong mục Thanh toán.',
+    });
+  }
   if (booking.ngay_huy) {
     events.push({
       time: booking.ngay_huy,
       icon: faBan,
       tone: 'muted',
-      title: 'Đơn đã hủy',
-      text: 'Số chỗ đã được trả lại cho lịch khởi hành.',
+      title: CANCELLED_BY[booking.nguoi_huy]?.customerLabel ?? 'Đơn đã hủy',
+      text: `${booking.ly_do_huy ? `Lý do: ${booking.ly_do_huy}. ` : ''}Số chỗ đã được trả lại cho lịch khởi hành.`,
     });
   }
-  // Hai mốc trùng giây thì mốc thêm sau (theo thứ tự nghiệp vụ: đặt → thu tiền → hủy) đứng trước
+  // Hai mốc trùng giây thì mốc thêm sau (theo thứ tự nghiệp vụ: đặt → xác nhận → thu tiền → hủy) đứng trước
   return events
     .map((event, order) => ({ ...event, order }))
     .sort((a, b) => b.time.localeCompare(a.time) || b.order - a.order);
@@ -280,10 +290,12 @@ const MyBookingDetailPage = () => {
   const paidPercent = Math.min(100, Math.round((paid / booking.tong_tien) * 100));
   const tourPath = `/tour/${booking.ma_tour}`;
   const bookingCode = formatBookingCode(booking.ma_don, booking.ngay_dat);
-  // Quản trị hủy lịch thì đơn không tự hủy theo (nhân viên hủy từng đơn), giữa lúc đó không được mời khách trả tiền
+  // Quản trị hủy lịch thì đơn chờ xác nhận tự hủy theo, còn đơn đã xác nhận chờ nhân viên hủy và hoàn tiền;
+  // giữa lúc đó không được mời khách trả tiền. Nhánh canCancel chỉ còn cho đơn của lịch hủy trước Bước 46
   const departureCancelled = booking.trang_thai_lich === 'da_huy' && (canCancel || needsStaffToCancel);
   // Nhắc theo chính sách chỉ khi đơn đã xác nhận (đã được hướng dẫn thanh toán) mà chưa trả đủ
   const showPaymentGuide = needsStaffToCancel && paid < booking.tong_tien && !departureCancelled;
+  const depositDeadline = getDepositDeadline(booking);
 
   return (
     <div className="container order-detail">
@@ -330,6 +342,7 @@ const MyBookingDetailPage = () => {
                 <p className="order-detail__cancelled">
                   <FontAwesomeIcon icon={faBan} />
                   Đơn đã hủy{booking.ngay_huy && ` lúc ${formatDateTime(booking.ngay_huy)}`}.
+                  {booking.ly_do_huy && ` Lý do: ${booking.ly_do_huy}.`}
                   {paid > 0 && ' Phí hủy và tiền hoàn xem ở phần Thanh toán.'}
                 </p>
               ) : (
@@ -503,14 +516,21 @@ const MyBookingDetailPage = () => {
                 {paid === 0 && canPayDeposit(booking, paid, today) && (
                   <li>
                     Đặt cọc ít nhất <strong>{formatPrice(getMinimumDeposit(booking.tong_tien))}</strong> (
-                    {bookingPolicy.depositPercent}% tổng tiền) trong {bookingPolicy.depositDays} ngày kể từ khi nhân viên xác
-                    nhận đơn.
+                    {bookingPolicy.depositPercent}% tổng tiền){' '}
+                    {depositDeadline ? (
+                      <>
+                        chậm nhất ngày <strong>{formatDateOnly(depositDeadline)}</strong>.
+                      </>
+                    ) : (
+                      `trong ${bookingPolicy.depositDays} ngày kể từ khi nhân viên xác nhận đơn.`
+                    )}
                   </li>
                 )}
                 <li>
                   Còn lại <strong>{formatPrice(booking.tong_tien - paid)}</strong>, cần thanh toán đủ chậm nhất ngày{' '}
                   <strong>{formatDateOnly(getPaymentDeadline(booking.ngay_khoi_hanh, booking.ngay_dat))}</strong>.
                 </li>
+                <li>Quá hạn mà chưa thanh toán, hệ thống sẽ tự hủy đơn và trả chỗ cho khách khác.</li>
               </ul>
             )}
           </div>
