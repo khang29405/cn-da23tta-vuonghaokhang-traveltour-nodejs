@@ -137,6 +137,14 @@ CREATE TABLE DON_DAT_TOUR (
   so_dien_thoai_lien_he VARCHAR(15)   NOT NULL,
   ghi_chu               NVARCHAR(500) NULL,
   ngay_huy              DATETIME2 NULL,
+  -- Hạn đặt cọc tính từ ngày nhân viên xác nhận đơn
+  ngay_xac_nhan         DATETIME2 NULL,
+  nguoi_huy             VARCHAR(20) NULL
+    CONSTRAINT CK_DON_DAT_TOUR_nguoi_huy CHECK (nguoi_huy IN ('khach_hang', 'nhan_vien', 'he_thong')),
+  ly_do_huy             NVARCHAR(255) NULL,
+  -- Thời điểm đã gửi email nhắc hạn cọc, hạn trả đủ: mỗi mốc chỉ nhắc một lần
+  ngay_nhac_coc         DATETIME2 NULL,
+  ngay_nhac_tra_du      DATETIME2 NULL,
   ma_lich_khoi_hanh     INT NOT NULL CONSTRAINT FK_DON_DAT_TOUR_LICH REFERENCES LICH_KHOI_HANH (ma_lich_khoi_hanh),
   ma_khach_hang         INT NOT NULL CONSTRAINT FK_DON_DAT_TOUR_KHACH REFERENCES NGUOI_DUNG (ma_nguoi_dung),
   -- Nhân viên xử lý đơn; NULL khi đơn chưa có ai xử lý

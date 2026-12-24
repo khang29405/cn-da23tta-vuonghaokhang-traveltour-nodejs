@@ -13,5 +13,14 @@ export const addDaysToDate = (dateString, days) => {
   return toDateString(new Date(year, month - 1, day + days));
 };
 
+// Số ngày từ from tới to (to trước from thì âm), ví dụ còn bao nhiêu ngày tới hạn thanh toán
+export const daysBetween = (from, to) => {
+  const toUtc = (dateString) => {
+    const [year, month, day] = dateString.split('-').map(Number);
+    return Date.UTC(year, month - 1, day);
+  };
+  return Math.round((toUtc(to) - toUtc(from)) / 86_400_000);
+};
+
 // 2027-01-10 → 10/01/2027 (dùng trong thông báo lỗi)
 export const formatDate = (dateString) => dateString.split('-').reverse().join('/');

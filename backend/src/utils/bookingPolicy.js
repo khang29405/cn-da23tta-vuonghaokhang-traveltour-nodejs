@@ -1,7 +1,7 @@
 import bookingPolicy from '../config/bookingPolicy.js';
-import { addDaysToDate } from './date.js';
+import { addDaysToDate, formatDate } from './date.js';
 
-// Cùng cách tính với frontend/src/utils/bookingPolicy.js để số tiền VNPay khớp số khách thấy ở khung chuyển khoản
+// Cùng cách tính với frontend/src/utils/bookingPolicy.js để số tiền VNPay và hạn tự hủy khớp số khách thấy trên giao diện
 
 export const getMinimumDeposit = (total) => Math.round((total * bookingPolicy.depositPercent) / 100);
 
@@ -24,3 +24,27 @@ export const canPayDeposit = (booking, paid, today) =>
   paid < getMinimumDeposit(booking.tong_tien) &&
   !isLateBooking(booking.ngay_khoi_hanh, booking.ngay_dat) &&
   getPaymentDeadline(booking.ngay_khoi_hanh, booking.ngay_dat) > today;
+
+// Hạn cọc = ngày xác nhận + depositDays, không muộn hơn hạn trả đủ. Đơn xác nhận trước Bước 46 không lưu ngày xác nhận
+// (null) và đơn sát ngày không có cọc: chỉ còn hạn trả đủ
+export const getDepositDeadline = (booking) => {
+  if (!booking.ngay_xac_nhan || isLateBooking(booking.ngay_khoi_hanh, booking.ngay_dat)) return null;
+  return earliestDate(
+    addDaysToDate(booking.ngay_xac_nhan, bookingPolicy.depositDays),
+    getPaymentDeadline(booking.ngay_khoi_hanh, booking.ngay_dat),
+  );
+};
+
+// Hạn là ngày cuối còn được trả, qua hết ngày đó (deadline < today) mới tính là quá hạn.
+// Trả về lý do hủy (ghi vào ly_do_huy và email báo khách), null nếu đơn chưa quá hạn
+export const getOverdueReason = (booking, paid, today) => {
+  const depositDeadline = getDepositDeadline(booking);
+  if (paid === 0 && depositDeadline && depositDeadline < today) {
+    return `Quá hạn đặt cọc (${formatDate(depositDeadline)}) mà chưa thanh toán`;
+  }
+  const paymentDeadline = getPaymentDeadline(booking.ngay_khoi_hanh, booking.ngay_dat);
+  if (paid < booking.tong_tien && paymentDeadline < today) {
+    return `Quá hạn thanh toán đủ (${formatDate(paymentDeadline)})`;
+  }
+  return null;
+};

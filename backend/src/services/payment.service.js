@@ -2,6 +2,7 @@ import AppError from '../utils/AppError.js';
 import * as bookingModel from '../models/booking.model.js';
 import { runInTransaction } from '../utils/transaction.js';
 import { getToday, formatDate } from '../utils/date.js';
+import { toBookingCode } from '../utils/bookingCode.js';
 import { canPayDeposit, getMinimumDeposit, getPaymentDeadline } from '../utils/bookingPolicy.js';
 import { isVnpayConfigured, createPaymentUrl, verifySignature, fromVnpayTime } from '../config/vnpay.js';
 import {
@@ -18,9 +19,6 @@ const VNPAY_MIN_AMOUNT = 5_000;
 const VNPAY_MAX_AMOUNT = 999_999_999;
 
 const formatMoney = (amount) => `${amount.toLocaleString('vi-VN')} đ`;
-
-// Cùng dạng mã đơn khách thấy trên giao diện (formatBookingCode ở frontend), ví dụ DH261223-0012
-const toBookingCode = (id, bookedOn) => `DH${bookedOn.slice(2, 10).replaceAll('-', '')}-${String(id).padStart(4, '0')}`;
 
 // Mã tham chiếu gửi VNPay = mã đơn + thời điểm tạo link: VNPay không nhận trùng mã, mỗi lần bấm thanh toán là một mã mới,
 // và lúc nhận kết quả đọc lại được mã đơn từ đây. Chỉ dùng chữ và số theo yêu cầu của VNPay

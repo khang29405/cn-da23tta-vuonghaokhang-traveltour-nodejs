@@ -25,6 +25,13 @@ export const BOOKING_STATUS = {
   COMPLETED: 'hoan_tat',
 };
 
+// Ai hủy đơn (cột nguoi_huy): khách tự hủy, nhân viên hủy, hoặc tác vụ tự động của hệ thống
+export const CANCELLED_BY = {
+  CUSTOMER: 'khach_hang',
+  STAFF: 'nhan_vien',
+  SYSTEM: 'he_thong',
+};
+
 export const PAYMENT_STATUS = {
   UNPAID: 'chua_thanh_toan',
   DEPOSITED: 'da_dat_coc',

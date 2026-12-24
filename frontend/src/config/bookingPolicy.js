@@ -1,22 +1,15 @@
-// Chính sách chỉ để hiển thị và tự tính số tiền gợi ý; hệ thống không tự trừ hay hoàn tiền.
-// Đổi con số ở đây thì trang /chinh-sach, chi tiết đơn của khách và trang xử lý đơn cùng đổi theo.
+import policy from '../../../shared/bookingPolicy.json';
+
+// Các con số chính sách nằm ở shared/bookingPolicy.json, backend đọc cùng file đó (tự hủy đơn quá hạn, tính tiền VNPay).
+// Đổi số ở file chung thì trang /chinh-sach, chi tiết đơn, trang xử lý đơn và tác vụ tự động cùng đổi theo.
+// reminderDays: trang nhân viên đánh dấu "Sắp tới hạn"; reminderEmailDaysBefore: backend gửi email nhắc trước hạn bấy nhiêu ngày
 export const POLICY_PATH = '/chinh-sach';
 
+// JSON không ghi được -Infinity: mức phí cuối để minDays null, đổi lại ở đây để mọi chỗ so sánh daysLeft >= minDays giữ nguyên.
+// Danh sách xếp theo minDays giảm dần, lấy mức đầu tiên có số ngày còn lại >= minDays
 const bookingPolicy = {
-  depositPercent: 30,
-  depositDays: 2,
-  fullPaymentDaysBefore: 7,
-  // Đơn đặt khi đã qua hạn trên (sát ngày đi): thanh toán đủ trong số ngày này kể từ ngày đặt
-  lateBookingPaymentDays: 1,
-  // Trang nhân viên đánh dấu "Sắp tới hạn" khi còn từ số ngày này trở xuống tới hạn thanh toán đủ
-  reminderDays: 5,
-  refundWorkingDays: 7,
-  // Xếp theo minDays giảm dần: lấy mức đầu tiên có số ngày còn lại >= minDays
-  cancellationFees: [
-    { minDays: 15, percent: 30, label: 'Trước ngày khởi hành từ 15 ngày trở lên' },
-    { minDays: 7, percent: 50, label: 'Trước ngày khởi hành từ 7 đến 14 ngày' },
-    { minDays: -Infinity, percent: 100, label: 'Dưới 7 ngày hoặc không đến điểm hẹn' },
-  ],
+  ...policy,
+  cancellationFees: policy.cancellationFees.map((level) => ({ ...level, minDays: level.minDays ?? -Infinity })),
 };
 
 export default bookingPolicy;

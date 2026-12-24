@@ -1,0 +1,14 @@
+{
+  "depositPercent": 30,
+  "depositDays": 2,
+  "fullPaymentDaysBefore": 7,
+  "lateBookingPaymentDays": 1,
+  "reminderDays": 5,
+  "reminderEmailDaysBefore": 1,
+  "refundWorkingDays": 7,
+  "cancellationFees": [
+    { "minDays": 15, "percent": 30, "label": "Trước ngày khởi hành từ 15 ngày trở lên" },
+    { "minDays": 7, "percent": 50, "label": "Trước ngày khởi hành từ 7 đến 14 ngày" },
+    { "minDays": null, "percent": 100, "label": "Dưới 7 ngày hoặc không đến điểm hẹn" }
+  ]
+}

@@ -1,10 +1,5 @@
-// Các con số chính sách backend cần để tự tính số tiền thanh toán VNPay (không lấy số tiền từ client).
-// Phải khớp frontend/src/config/bookingPolicy.js; Bước 46 sẽ gộp hai bên về một bộ số
-const bookingPolicy = {
-  depositPercent: 30,
-  depositDays: 2,
-  fullPaymentDaysBefore: 7,
-  lateBookingPaymentDays: 1,
-};
+// Các con số chính sách dùng chung với frontend (shared/bookingPolicy.json): tính tiền VNPay, hạn cọc, hạn trả đủ,
+// mốc gửi email nhắc. Chỉ sửa ở file chung để hai bên luôn cùng một bộ số
+import bookingPolicy from '../../../shared/bookingPolicy.json' with { type: 'json' };
 
 export default bookingPolicy;
