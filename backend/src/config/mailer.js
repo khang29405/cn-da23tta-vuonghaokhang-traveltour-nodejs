@@ -27,27 +27,37 @@ const getTransporter = () => {
 // .env chỉ được đọc lúc khởi động: sửa .env xong phải khởi động lại backend
 export const checkMailConnection = async () => {
   if (!isMailConfigured()) {
-    console.warn('[Email] Chưa cấu hình SMTP trong backend/.env: các chức năng gửi email (quên mật khẩu) sẽ báo lỗi');
+    console.warn('[Email] Chưa cấu hình SMTP trong backend/.env: quên mật khẩu báo lỗi, thư báo yêu cầu tư vấn và thư nhắc hạn, báo hủy đơn không được gửi');
     return;
   }
   try {
     await getTransporter().verify();
     console.log(`[Email] Kết nối SMTP thành công (${process.env.SMTP_USER})`);
+    const redirectTo = process.env.MAIL_REDIRECT_TO?.trim();
+    if (redirectTo) console.warn(`[Email] MAIL_REDIRECT_TO đang bật: mọi thư được gửi về ${redirectTo} thay cho người nhận thật`);
   } catch (err) {
     console.error(`[Email] Không kết nối được SMTP: ${err.message}`);
   }
 };
 
-// Hàm gửi mail dùng chung: quên mật khẩu (Bước 41), báo yêu cầu tư vấn (Bước 43), nhắc hạn thanh toán (Bước 46).
+// Chạy thử với dữ liệu mẫu (email khách có thể là địa chỉ thật của người khác): MAIL_REDIRECT_TO có giá trị thì mọi thư
+// đi về hộp thư đó, tiêu đề ghi người nhận gốc để biết thư lẽ ra gửi cho ai
+const applyRedirect = ({ to, subject }) => {
+  const redirectTo = process.env.MAIL_REDIRECT_TO?.trim();
+  return redirectTo ? { to: redirectTo, subject: `[Gửi thay cho ${to}] ${subject}` } : { to, subject };
+};
+
+// Hàm gửi mail dùng chung: quên mật khẩu (Bước 41), báo yêu cầu tư vấn (Bước 43), nhắc hạn và báo hủy đơn (Bước 46).
 // Thành công hay thất bại đều ghi log; lỗi vẫn ném ra để nơi gọi quyết định báo cho người dùng hay bỏ qua
-export const sendMail = async ({ to, subject, text, html }) => {
+export const sendMail = async (mail) => {
+  const { to, subject } = applyRedirect(mail);
   try {
     const info = await getTransporter().sendMail({
       from: process.env.MAIL_FROM || process.env.SMTP_USER,
       to,
       subject,
-      text,
-      html,
+      text: mail.text,
+      html: mail.html,
     });
     console.log(`[Email] Đã gửi "${subject}" tới ${to}`);
     return info;

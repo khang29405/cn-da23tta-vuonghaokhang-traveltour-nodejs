@@ -5,7 +5,7 @@ import { runInTransaction } from '../utils/transaction.js';
 import { getToday, formatDate } from '../utils/date.js';
 import { parsePagination, buildPagination, toPaginatedData } from '../utils/pagination.js';
 import { requireId, requireInteger, requireText, optionalText, requirePhone } from '../utils/validation.js';
-import { BOOKING_STATUS, DEPARTURE_STATUS, PAYMENT_METHODS } from '../utils/constants.js';
+import { BOOKING_STATUS, DEPARTURE_STATUS, PAYMENT_METHODS, CANCELLED_BY } from '../utils/constants.js';
 
 // Cột tiền là DECIMAL(12, 0)
 const MAX_AMOUNT = 999_999_999_999;
@@ -105,10 +105,10 @@ export const getMyBookingDetail = async (customerId, id) => {
   return { ...booking, thanh_toan: thanhToan, danh_gia: danhGia };
 };
 
-// Dùng chung cho khách hủy (Bước 23) và nhân viên hủy (Bước 24). Nơi gọi tự kiểm tra trạng thái được hủy
-// và truyền đơn đã khóa bằng findBookingForUpdate trong cùng transaction
-export const cancelBookingAndRestoreSeats = async (booking, transaction) => {
-  await bookingModel.markBookingCancelled(booking.ma_don, transaction);
+// Dùng chung cho khách hủy (Bước 23), nhân viên hủy (Bước 24) và hệ thống tự hủy (Bước 46). Nơi gọi tự kiểm tra
+// trạng thái được hủy và truyền đơn đã khóa bằng findBookingForUpdate trong cùng transaction
+export const cancelBookingAndRestoreSeats = async (booking, transaction, { nguoiHuy, lyDoHuy = null }) => {
+  await bookingModel.markBookingCancelled(booking.ma_don, { nguoiHuy, lyDoHuy }, transaction);
   await bookingModel.returnSeats(booking.ma_lich_khoi_hanh, booking.so_luong_khach, transaction);
 };
 
@@ -126,7 +126,7 @@ export const cancelMyBooking = async (customerId, id) => {
     if (booking.trang_thai_don !== BOOKING_STATUS.PENDING) {
       throw new AppError(CUSTOMER_CANCEL_ERRORS[booking.trang_thai_don], 400);
     }
-    await cancelBookingAndRestoreSeats(booking, transaction);
+    await cancelBookingAndRestoreSeats(booking, transaction, { nguoiHuy: CANCELLED_BY.CUSTOMER });
   });
   return getMyBookingDetail(customerId, id);
 };

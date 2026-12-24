@@ -12,6 +12,7 @@ import {
   PAYMENT_STATUS,
   PAYMENT_METHODS,
   NOT_FULLY_PAID_FILTER,
+  CANCELLED_BY,
 } from '../utils/constants.js';
 
 const BOOKING_NOT_FOUND = 'Không tìm thấy đơn đặt tour';
@@ -131,7 +132,7 @@ export const cancelBooking = (staffId, id) =>
   withLockedBooking(id, async (booking, transaction) => {
     ensureStatus(booking, CANCEL_ERRORS);
     await bookingModel.assignStaffIfEmpty(booking.ma_don, staffId, transaction);
-    await cancelBookingAndRestoreSeats(booking, transaction);
+    await cancelBookingAndRestoreSeats(booking, transaction, { nguoiHuy: CANCELLED_BY.STAFF });
   });
 
 // Hoàn tất khi chuyến đã kết thúc và đã thu đủ tiền, để khách không đánh giá chuyến chưa đi và doanh thu không tính đơn còn nợ

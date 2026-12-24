@@ -54,7 +54,8 @@ export const findBookingForUpdate = async (id, transaction) => {
   const result = await request.input('id', sql.Int, id).query(`
     SELECT d.ma_don, d.ma_khach_hang, d.trang_thai_don, d.trang_thai_thanh_toan, d.so_luong_khach, d.tong_tien,
            d.ma_lich_khoi_hanh, CONVERT(CHAR(10), l.ngay_khoi_hanh, 23) AS ngay_khoi_hanh,
-           CONVERT(CHAR(10), d.ngay_dat, 23) AS ngay_dat, l.trang_thai AS trang_thai_lich, t.so_ngay
+           CONVERT(CHAR(10), d.ngay_dat, 23) AS ngay_dat, CONVERT(CHAR(10), d.ngay_xac_nhan, 23) AS ngay_xac_nhan,
+           l.trang_thai AS trang_thai_lich, t.so_ngay
     FROM DON_DAT_TOUR d WITH (UPDLOCK, ROWLOCK)
     JOIN LICH_KHOI_HANH l ON l.ma_lich_khoi_hanh = d.ma_lich_khoi_hanh
     JOIN TOUR t ON t.ma_tour = l.ma_tour
@@ -62,12 +63,17 @@ export const findBookingForUpdate = async (id, transaction) => {
   return result.recordset[0] ?? null;
 };
 
-export const markBookingCancelled = async (id, transaction) => {
+// nguoiHuy: khách, nhân viên hay hệ thống (CANCELLED_BY); lyDoHuy chỉ hệ thống ghi, để khách và nhân viên biết vì sao đơn bị hủy
+export const markBookingCancelled = async (id, { nguoiHuy, lyDoHuy = null }, transaction) => {
   const request = await createRequest(transaction);
   await request
     .input('id', sql.Int, id)
     .input('cancelled', sql.VarChar(20), BOOKING_STATUS.CANCELLED)
-    .query('UPDATE DON_DAT_TOUR SET trang_thai_don = @cancelled, ngay_huy = SYSDATETIME() WHERE ma_don = @id');
+    .input('nguoiHuy', sql.VarChar(20), nguoiHuy)
+    .input('lyDoHuy', sql.NVarChar(255), lyDoHuy).query(`
+      UPDATE DON_DAT_TOUR
+      SET trang_thai_don = @cancelled, ngay_huy = SYSDATETIME(), nguoi_huy = @nguoiHuy, ly_do_huy = @lyDoHuy
+      WHERE ma_don = @id`);
 };
 
 // Có chỗ trống lại thì lịch đang "hết chỗ" mở bán lại; lịch đã khởi hành hoặc đã hủy giữ nguyên trạng thái
@@ -154,7 +160,8 @@ export const findBookingsByCustomer = async (customerId, status, { offset, limit
 const DETAIL_SELECT = `
   ${BOOKING_SELECT},
          d.phuong_thuc_thanh_toan, d.ho_ten_lien_he, d.so_dien_thoai_lien_he, d.ghi_chu,
-         CONVERT(CHAR(19), d.ngay_huy, 126) AS ngay_huy,
+         CONVERT(CHAR(19), d.ngay_huy, 126) AS ngay_huy, d.nguoi_huy, d.ly_do_huy,
+         CONVERT(CHAR(19), d.ngay_xac_nhan, 126) AS ngay_xac_nhan,
          dkh.ten_diem_khoi_hanh, dd.ten_diem_den, pt.ten_phuong_tien`;
 
 const DETAIL_FROM = `
@@ -306,7 +313,8 @@ export const markBookingConfirmed = async (id, staffId, transaction) => {
     .input('id', sql.Int, id)
     .input('staffId', sql.Int, staffId)
     .input('confirmed', sql.VarChar(20), BOOKING_STATUS.CONFIRMED)
-    .query('UPDATE DON_DAT_TOUR SET trang_thai_don = @confirmed, ma_nhan_vien = @staffId WHERE ma_don = @id');
+    .query(`UPDATE DON_DAT_TOUR SET trang_thai_don = @confirmed, ma_nhan_vien = @staffId, ngay_xac_nhan = SYSDATETIME()
+            WHERE ma_don = @id`);
 };
 
 export const markBookingCompleted = async (id, transaction) => {
@@ -360,4 +368,73 @@ export const setPaymentStatus = async (id, paymentStatus, transaction) => {
     .input('id', sql.Int, id)
     .input('paymentStatus', sql.VarChar(20), paymentStatus)
     .query('UPDATE DON_DAT_TOUR SET trang_thai_thanh_toan = @paymentStatus WHERE ma_don = @id');
+};
+
+/* ---------- Tác vụ xử lý đơn tự động (Bước 46) ---------- */
+
+// Đơn đã xác nhận còn nợ của chuyến chưa đi. Lịch đã hủy thì bỏ qua: đơn đã xác nhận ở đó để nhân viên xử lý hoàn tiền
+export const findUnpaidConfirmedBookings = async (today) => {
+  const request = await createRequest();
+  const result = await request
+    .input('today', sql.Date, today)
+    .input('confirmed', sql.VarChar(20), BOOKING_STATUS.CONFIRMED)
+    .input('paid', sql.VarChar(20), PAYMENT_STATUS.PAID)
+    .input('departureCancelled', sql.VarChar(20), DEPARTURE_STATUS.CANCELLED).query(`
+      SELECT d.ma_don, d.tong_tien, CONVERT(CHAR(10), d.ngay_dat, 23) AS ngay_dat,
+             CONVERT(CHAR(10), d.ngay_xac_nhan, 23) AS ngay_xac_nhan, CONVERT(CHAR(10), l.ngay_khoi_hanh, 23) AS ngay_khoi_hanh,
+             CAST(CASE WHEN d.ngay_nhac_coc IS NULL THEN 0 ELSE 1 END AS BIT) AS da_nhac_coc,
+             CAST(CASE WHEN d.ngay_nhac_tra_du IS NULL THEN 0 ELSE 1 END AS BIT) AS da_nhac_tra_du,
+             ${PAID_TOTAL} AS tong_da_thu
+      FROM DON_DAT_TOUR d
+      JOIN LICH_KHOI_HANH l ON l.ma_lich_khoi_hanh = d.ma_lich_khoi_hanh
+      WHERE d.trang_thai_don = @confirmed AND d.trang_thai_thanh_toan <> @paid
+        AND l.ngay_khoi_hanh > @today AND l.trang_thai <> @departureCancelled
+      ORDER BY l.ngay_khoi_hanh, d.ma_don`);
+  return result.recordset;
+};
+
+// Thông tin để viết email cho khách: gửi tới email tài khoản đặt đơn
+export const findBookingForMail = async (id) => {
+  const request = await createRequest();
+  const result = await request.input('id', sql.Int, id).query(`
+    SELECT d.ma_don, CONVERT(CHAR(10), d.ngay_dat, 23) AS ngay_dat, d.so_luong_khach, d.tong_tien,
+           CONVERT(CHAR(10), l.ngay_khoi_hanh, 23) AS ngay_khoi_hanh, t.ten_tour, t.ma_tour,
+           kh.ho_ten, kh.email, ${PAID_TOTAL} AS tong_da_thu
+    FROM DON_DAT_TOUR d
+    JOIN LICH_KHOI_HANH l ON l.ma_lich_khoi_hanh = d.ma_lich_khoi_hanh
+    JOIN TOUR t ON t.ma_tour = l.ma_tour
+    JOIN NGUOI_DUNG kh ON kh.ma_nguoi_dung = d.ma_khach_hang
+    WHERE d.ma_don = @id`);
+  return result.recordset[0] ?? null;
+};
+
+const REMINDER_COLUMNS = { dat_coc: 'ngay_nhac_coc', tra_du: 'ngay_nhac_tra_du' };
+
+// Đánh dấu đã nhắc trước khi gửi: chỉ lần chạy đổi được NULL thành giờ hiện tại mới gửi, hai lần chạy trùng nhau không gửi hai thư
+export const claimPaymentReminder = async (id, kind) => {
+  const column = REMINDER_COLUMNS[kind];
+  const request = await createRequest();
+  const result = await request
+    .input('id', sql.Int, id)
+    .query(`UPDATE DON_DAT_TOUR SET ${column} = SYSDATETIME() WHERE ma_don = @id AND ${column} IS NULL`);
+  return result.rowsAffected[0] === 1;
+};
+
+// Gửi thư lỗi thì bỏ đánh dấu để lần chạy sau gửi lại
+export const releasePaymentReminder = async (id, kind) => {
+  const column = REMINDER_COLUMNS[kind];
+  const request = await createRequest();
+  await request.input('id', sql.Int, id).query(`UPDATE DON_DAT_TOUR SET ${column} = NULL WHERE ma_don = @id`);
+};
+
+// Đơn chờ xác nhận của một lịch, khóa dòng để khách không tự hủy (hoặc nhân viên xác nhận) cùng lúc lịch bị hủy
+export const findPendingBookingsForUpdate = async (departureId, transaction) => {
+  const request = await createRequest(transaction);
+  const result = await request
+    .input('departureId', sql.Int, departureId)
+    .input('pending', sql.VarChar(20), BOOKING_STATUS.PENDING).query(`
+      SELECT ma_don, ma_lich_khoi_hanh, so_luong_khach
+      FROM DON_DAT_TOUR WITH (UPDLOCK, ROWLOCK)
+      WHERE ma_lich_khoi_hanh = @departureId AND trang_thai_don = @pending`);
+  return result.recordset;
 };

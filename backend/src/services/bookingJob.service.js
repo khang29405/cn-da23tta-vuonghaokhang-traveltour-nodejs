@@ -1,0 +1,126 @@
+import * as bookingModel from '../models/booking.model.js';
+import * as departureModel from '../models/departure.model.js';
+import { cancelBookingAndRestoreSeats } from './booking.service.js';
+import { sendPaymentReminder, notifyBookingCancelled } from './bookingNotification.service.js';
+import { runInTransaction } from '../utils/transaction.js';
+import { getToday, daysBetween, formatDate } from '../utils/date.js';
+import { toBookingCode } from '../utils/bookingCode.js';
+import { getMinimumDeposit, getPaymentDeadline, getDepositDeadline, getOverdueReason } from '../utils/bookingPolicy.js';
+import { isMailConfigured } from '../config/mailer.js';
+import bookingPolicy from '../config/bookingPolicy.js';
+import { BOOKING_STATUS, DEPARTURE_STATUS, CANCELLED_BY } from '../utils/constants.js';
+
+// Các tác vụ chạy định kỳ (Bước 46). Mỗi việc đều kiểm tra lại trạng thái trước khi làm nên chạy lại nhiều lần
+// (hoặc hai tiến trình chạy cùng lúc) cũng không xử lý một đơn hai lần
+
+const log = (message) => console.log(`[Tác vụ] ${message}`);
+
+const codeOf = (booking) => toBookingCode(booking.ma_don, booking.ngay_dat);
+
+// Hết ngày khởi hành mà lịch vẫn "mở"/"hết chỗ" thì chuyển sang "đã khởi hành", giống lúc quản trị chuyển tay
+const markDepartedDepartures = async (today) => {
+  const departures = await runInTransaction((transaction) => departureModel.markDeparturesDeparted(today, transaction));
+  for (const { ma_lich_khoi_hanh: id, ngay_khoi_hanh: date } of departures) {
+    log(`Lịch khởi hành #${id} (ngày ${formatDate(date)}) chuyển sang đã khởi hành`);
+  }
+  return departures.length;
+};
+
+// Khóa đơn rồi tính lại: nhân viên có thể vừa ghi phiếu thu hoặc khách vừa trả VNPay sau lúc lọc danh sách
+const cancelIfStillOverdue = (bookingId, today) =>
+  runInTransaction(async (transaction) => {
+    const booking = await bookingModel.findBookingForUpdate(bookingId, transaction);
+    if (
+      booking?.trang_thai_don !== BOOKING_STATUS.CONFIRMED ||
+      booking.trang_thai_lich === DEPARTURE_STATUS.CANCELLED ||
+      booking.ngay_khoi_hanh <= today
+    ) {
+      return null;
+    }
+    const paid = await bookingModel.sumPaymentsByBooking(booking.ma_don, transaction);
+    const reason = getOverdueReason(booking, paid, today);
+    if (!reason) return null;
+    await cancelBookingAndRestoreSeats(booking, transaction, { nguoiHuy: CANCELLED_BY.SYSTEM, lyDoHuy: reason });
+    return reason;
+  });
+
+const cancelOverdueBookings = async (today, bookings) => {
+  let count = 0;
+  for (const booking of bookings) {
+    if (!getOverdueReason(booking, booking.tong_da_thu, today)) continue;
+    try {
+      const reason = await cancelIfStillOverdue(booking.ma_don, today);
+      if (!reason) continue;
+      count += 1;
+      log(`Tự hủy đơn ${codeOf(booking)} (#${booking.ma_don}): ${reason}, đã trả chỗ cho lịch`);
+      await notifyBookingCancelled(booking.ma_don, reason);
+    } catch (err) {
+      console.error(`[Tác vụ] Lỗi khi tự hủy đơn #${booking.ma_don}: ${err.message}`);
+    }
+  }
+  return count;
+};
+
+const isReminderDue = (today, deadline) => {
+  const daysLeft = daysBetween(today, deadline);
+  return daysLeft >= 0 && daysLeft <= bookingPolicy.reminderEmailDaysBefore;
+};
+
+// Mỗi mốc chỉ nhắc một lần. Hạn trả đủ đã tới thì chỉ nhắc trả đủ; hạn cọc trùng hạn trả đủ cũng coi là một mốc
+const pickReminder = (booking, today) => {
+  const paid = booking.tong_da_thu;
+  const paymentDeadline = getPaymentDeadline(booking.ngay_khoi_hanh, booking.ngay_dat);
+  if (isReminderDue(today, paymentDeadline)) {
+    return booking.da_nhac_tra_du ? null : { kind: 'tra_du', amount: booking.tong_tien - paid, deadline: paymentDeadline };
+  }
+  const depositDeadline = getDepositDeadline(booking);
+  if (paid > 0 || !depositDeadline || depositDeadline >= paymentDeadline || booking.da_nhac_coc) return null;
+  if (!isReminderDue(today, depositDeadline)) return null;
+  return { kind: 'dat_coc', amount: getMinimumDeposit(booking.tong_tien), deadline: depositDeadline };
+};
+
+const sendPaymentReminders = async (today, bookings) => {
+  if (!isMailConfigured()) {
+    console.warn('[Tác vụ] Chưa cấu hình SMTP, bỏ qua việc gửi thư nhắc hạn thanh toán');
+    return 0;
+  }
+  let count = 0;
+  for (const booking of bookings) {
+    if (getOverdueReason(booking, booking.tong_da_thu, today)) continue;
+    const reminder = pickReminder(booking, today);
+    if (!reminder || !(await bookingModel.claimPaymentReminder(booking.ma_don, reminder.kind))) continue;
+    try {
+      await sendPaymentReminder(booking.ma_don, reminder);
+      count += 1;
+      log(`Đã nhắc ${reminder.kind === 'dat_coc' ? 'đặt cọc' : 'trả đủ'} đơn ${codeOf(booking)}, hạn ${formatDate(reminder.deadline)}`);
+    } catch (err) {
+      await bookingModel.releasePaymentReminder(booking.ma_don, reminder.kind);
+      console.error(`[Tác vụ] Không gửi được thư nhắc đơn #${booking.ma_don}, lần chạy sau sẽ gửi lại: ${err.message}`);
+    }
+  }
+  return count;
+};
+
+// Lỗi của một việc chỉ ghi log, các việc còn lại vẫn chạy
+const runStep = async (name, work) => {
+  try {
+    return await work();
+  } catch (err) {
+    console.error(`[Tác vụ] Lỗi khi ${name}: ${err.message}`);
+    return 0;
+  }
+};
+
+export const runBookingJobs = async () => {
+  const today = getToday();
+  const lichDaKhoiHanh = await runStep('cập nhật lịch đã khởi hành', () => markDepartedDepartures(today));
+  const donTuHuy = await runStep('tự hủy đơn quá hạn', async () =>
+    cancelOverdueBookings(today, await bookingModel.findUnpaidConfirmedBookings(today)),
+  );
+  // Lọc lại sau khi hủy để không nhắc đơn vừa bị hủy
+  const thuNhac = await runStep('gửi thư nhắc hạn', async () =>
+    sendPaymentReminders(today, await bookingModel.findUnpaidConfirmedBookings(today)),
+  );
+  log(`Xong: ${lichDaKhoiHanh} lịch chuyển đã khởi hành, ${donTuHuy} đơn tự hủy, ${thuNhac} thư nhắc hạn`);
+  return { lichDaKhoiHanh, donTuHuy, thuNhac };
+};

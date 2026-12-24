@@ -1,14 +1,17 @@
 import AppError from '../utils/AppError.js';
 import * as tourModel from '../models/tour.model.js';
 import * as departureModel from '../models/departure.model.js';
+import * as bookingModel from '../models/booking.model.js';
+import { notifyBookingCancelled } from './bookingNotification.service.js';
 import { runInTransaction } from '../utils/transaction.js';
 import { requireDate, requireInteger } from '../utils/validation.js';
 import { getToday, formatDate } from '../utils/date.js';
-import { DEPARTURE_STATUS } from '../utils/constants.js';
+import { DEPARTURE_STATUS, CANCELLED_BY } from '../utils/constants.js';
 
 const SQL_FOREIGN_KEY_ERROR = 547;
 const MAX_SEATS = 500;
 const DEPARTURE_NOT_FOUND = 'Không tìm thấy lịch khởi hành';
+const DEPARTURE_CANCELLED_REASON = 'Lịch khởi hành bị hủy';
 
 // Quản trị chỉ chọn được 3 trạng thái này; "hết chỗ" do hệ thống tự đặt theo số chỗ còn lại
 const SETTABLE_STATUSES = [DEPARTURE_STATUS.OPEN, DEPARTURE_STATUS.DEPARTED, DEPARTURE_STATUS.CANCELLED];
@@ -53,6 +56,21 @@ const parseStatus = (value, currentStatus) => {
 const resolveSellingStatus = (status, soChoConLai) => {
   if (!SELLING_STATUSES.includes(status)) return status;
   return soChoConLai === 0 ? DEPARTURE_STATUS.FULL : DEPARTURE_STATUS.OPEN;
+};
+
+// Lịch bị hủy thì đơn chờ xác nhận hủy luôn (khách chưa trả tiền). Đơn đã xác nhận giữ lại để nhân viên
+// liên hệ hoàn tiền rồi tự hủy, vì số tiền hoàn phụ thuộc chính sách và thỏa thuận với khách
+const cancelPendingBookingsIfCancelling = async (current, requestedStatus, transaction) => {
+  if (requestedStatus !== DEPARTURE_STATUS.CANCELLED || current.trang_thai === DEPARTURE_STATUS.CANCELLED) return [];
+  const bookings = await bookingModel.findPendingBookingsForUpdate(current.ma_lich_khoi_hanh, transaction);
+  for (const booking of bookings) {
+    await bookingModel.markBookingCancelled(
+      booking.ma_don,
+      { nguoiHuy: CANCELLED_BY.SYSTEM, lyDoHuy: DEPARTURE_CANCELLED_REASON },
+      transaction,
+    );
+  }
+  return bookings;
 };
 
 /* ---------- Nghiệp vụ ---------- */
@@ -111,26 +129,35 @@ export const updateDeparture = async (id, body) => {
   }
   if (dateChanged) await ensureNoOtherDepartureOnDate(before.ma_tour, ngayKhoiHanh, id);
 
-  await runInTransaction(async (transaction) => {
+  const cancelledBookingIds = await runInTransaction(async (transaction) => {
     const current = await findDepartureOrFail(id, { transaction, lock: true });
+    const cancelledBookings = await cancelPendingBookingsIfCancelling(current, requestedStatus, transaction);
+    const soChoDaDat = current.so_cho_da_dat - cancelledBookings.reduce((sum, booking) => sum + booking.so_luong_khach, 0);
     // Khách đã đặt theo ngày cũ nên không âm thầm đổi ngày của họ
-    if (dateChanged && current.so_cho_da_dat > 0) {
+    if (dateChanged && soChoDaDat > 0) {
       throw new AppError(
-        `Lịch đã có ${current.so_cho_da_dat} chỗ được đặt nên không thể đổi ngày. Hãy hủy lịch này và tạo lịch mới`,
+        `Lịch đã có ${soChoDaDat} chỗ được đặt nên không thể đổi ngày. Hãy hủy lịch này và tạo lịch mới`,
         409,
       );
     }
-    if (tongSoCho < current.so_cho_da_dat) {
-      throw new AppError(`Tổng số chỗ không được nhỏ hơn số chỗ đã đặt (${current.so_cho_da_dat})`, 400);
+    if (tongSoCho < soChoDaDat) {
+      throw new AppError(`Tổng số chỗ không được nhỏ hơn số chỗ đã đặt (${soChoDaDat})`, 400);
     }
 
-    const soChoConLai = tongSoCho - current.so_cho_da_dat;
+    const soChoConLai = tongSoCho - soChoDaDat;
     await departureModel.updateDeparture(
       id,
       { ngayKhoiHanh, tongSoCho, soChoConLai, trangThai: resolveSellingStatus(requestedStatus, soChoConLai) },
       transaction,
     );
+    return cancelledBookings.map((booking) => booking.ma_don);
   });
+
+  for (const bookingId of cancelledBookingIds) {
+    console.log(`[Lịch khởi hành] Lịch #${id} bị hủy nên hệ thống hủy đơn chờ xác nhận #${bookingId}`);
+  }
+  // Không chờ thư đi để quản trị nhận phản hồi ngay; notifyBookingCancelled tự ghi log khi lỗi
+  Promise.all(cancelledBookingIds.map((bookingId) => notifyBookingCancelled(bookingId, DEPARTURE_CANCELLED_REASON)));
   return departureModel.findDepartureById(id);
 };
 

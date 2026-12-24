@@ -139,3 +139,19 @@ export const deleteDeparture = async (id) => {
   const request = await createRequest();
   await request.input('id', sql.Int, id).query('DELETE FROM LICH_KHOI_HANH WHERE ma_lich_khoi_hanh = @id');
 };
+
+// Tới ngày đi thì lịch đang bán (mở, hết chỗ) chuyển sang đã khởi hành, giống điều kiện đặt tour: ngày đi phải sau hôm nay.
+// Trả về các lịch vừa chuyển để ghi log
+export const markDeparturesDeparted = async (today, transaction) => {
+  const request = await createRequest(transaction);
+  const result = await request
+    .input('today', sql.Date, today)
+    .input('open', sql.VarChar(20), DEPARTURE_STATUS.OPEN)
+    .input('full', sql.VarChar(20), DEPARTURE_STATUS.FULL)
+    .input('departed', sql.VarChar(20), DEPARTURE_STATUS.DEPARTED).query(`
+      UPDATE LICH_KHOI_HANH
+      SET trang_thai = @departed
+      OUTPUT inserted.ma_lich_khoi_hanh, CONVERT(CHAR(10), inserted.ngay_khoi_hanh, 23) AS ngay_khoi_hanh
+      WHERE ngay_khoi_hanh <= @today AND trang_thai IN (@open, @full)`);
+  return result.recordset;
+};

@@ -165,3 +165,114 @@ export const passwordResetMail = ({ hoTen, email, link, minutes, siteUrl }) => {
     }),
   };
 };
+
+const formatMoney = (amount) => `${amount.toLocaleString('vi-VN')} đ`;
+const formatDay = (dateString) => dateString.split('-').reverse().join('/');
+
+const textFooter = ['', '--', COMPANY.name, `Hotline: ${COMPANY.hotline} · ${COMPANY.address}`, 'Email này được gửi tự động, vui lòng không trả lời.'];
+
+// Thông tin đơn dùng chung cho thư nhắc hạn và thư báo hủy; tên tour do nhân viên nhập nên cũng thoát HTML
+const bookingRows = (booking, code) => [
+  ['Mã đơn', code],
+  ['Tour', booking.ten_tour],
+  ['Khởi hành', formatDay(booking.ngay_khoi_hanh)],
+  ['Số khách', String(booking.so_luong_khach)],
+  ['Tổng tiền', formatMoney(booking.tong_tien)],
+  ['Đã thanh toán', formatMoney(booking.tong_da_thu)],
+];
+
+const rowsToText = (rows) => rows.map(([label, value]) => `- ${label}: ${value}`);
+
+const rowsToHtml = (rows) => `
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px">${rows
+            .map(([label, value]) => infoRow(label, escapeHtml(value)))
+            .join('')}
+          </table>`;
+
+const notice = (html) => `
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px">
+            <tr><td style="background:${COLORS.background};border-left:3px solid ${COLORS.primary};padding:10px 14px;font-size:14px">${html}</td></tr>
+          </table>`;
+
+const REMINDER_KINDS = {
+  dat_coc: { action: 'đặt cọc', amountLabel: 'Số tiền cọc tối thiểu' },
+  tra_du: { action: 'thanh toán đủ', amountLabel: 'Số tiền còn lại' },
+};
+
+// Nhắc khách trước hạn cọc hoặc hạn trả đủ (Bước 46); quá hạn mà chưa trả thì đơn bị hệ thống tự hủy
+export const paymentReminderMail = ({ booking, code, kind, amount, deadline, link, siteUrl }) => {
+  const { action, amountLabel } = REMINDER_KINDS[kind];
+  const rows = bookingRows(booking, code);
+  const deadlineText = formatDay(deadline);
+  const title = `Nhắc hạn ${action} đơn ${code}`;
+
+  return {
+    subject: `[${COMPANY.brand}] ${title}`,
+    text: [
+      `Xin chào ${booking.ho_ten},`,
+      '',
+      `Đơn ${code} của bạn cần ${action} chậm nhất ngày ${deadlineText}.`,
+      `${amountLabel}: ${formatMoney(amount)}.`,
+      '',
+      ...rowsToText(rows),
+      '',
+      `Thanh toán tại: ${link}`,
+      `Quá hạn mà chưa ${action}, hệ thống sẽ tự hủy đơn và trả chỗ cho khách khác. Bạn đã thanh toán rồi thì bỏ qua email này.`,
+      ...textFooter,
+    ].join('\n'),
+    html: layout({
+      preheader: `${amountLabel} ${formatMoney(amount)}, hạn cuối ngày ${deadlineText}.`,
+      title,
+      siteUrl,
+      content: `
+          <p style="margin:0 0 12px">Xin chào <strong>${escapeHtml(booking.ho_ten)}</strong>,</p>
+          <p style="margin:0 0 12px">Đơn <strong>${code}</strong> của bạn cần ${action} chậm nhất ngày <strong>${deadlineText}</strong>.</p>
+          ${notice(`${amountLabel}: <strong>${formatMoney(amount)}</strong>`)}
+          ${rowsToHtml(rows)}
+          ${button(link, 'Thanh toán ngay')}
+          <p style="margin:0 0 20px;padding-top:16px;border-top:1px solid ${COLORS.border};font-size:13px;color:${COLORS.muted}">
+            Quá hạn mà chưa ${action}, hệ thống sẽ tự hủy đơn và trả chỗ cho khách khác. Bạn đã thanh toán rồi thì bỏ qua email này.
+          </p>`,
+    }),
+  };
+};
+
+// Báo khách khi hệ thống tự hủy đơn: quá hạn thanh toán hoặc lịch khởi hành bị hủy (Bước 46)
+export const bookingCancelledMail = ({ booking, code, reason, link, siteUrl }) => {
+  const rows = bookingRows(booking, code);
+  const refundNote =
+    booking.tong_da_thu > 0
+      ? `Khoản ${formatMoney(booking.tong_da_thu)} bạn đã thanh toán được xử lý theo chính sách hủy, nhân viên sẽ liên hệ báo số tiền được hoàn (nếu có).`
+      : 'Đơn chưa có khoản thanh toán nào nên bạn không mất phí.';
+  const title = `Đơn ${code} đã bị hủy`;
+
+  return {
+    subject: `[${COMPANY.brand}] ${title}`,
+    text: [
+      `Xin chào ${booking.ho_ten},`,
+      '',
+      `Đơn ${code} đã được hệ thống hủy. Lý do: ${reason}.`,
+      refundNote,
+      '',
+      ...rowsToText(rows),
+      '',
+      `Xem đơn: ${link}`,
+      `Cần hỗ trợ hoặc muốn đặt lại, vui lòng gọi hotline ${COMPANY.hotline}.`,
+      ...textFooter,
+    ].join('\n'),
+    html: layout({
+      preheader: `Lý do: ${escapeHtml(reason)}.`,
+      title,
+      siteUrl,
+      content: `
+          <p style="margin:0 0 12px">Xin chào <strong>${escapeHtml(booking.ho_ten)}</strong>,</p>
+          <p style="margin:0 0 12px">Đơn <strong>${code}</strong> đã được hệ thống hủy.</p>
+          ${notice(`Lý do: <strong>${escapeHtml(reason)}</strong><br>${refundNote}`)}
+          ${rowsToHtml(rows)}
+          ${button(link, 'Xem đơn')}
+          <p style="margin:0 0 20px;padding-top:16px;border-top:1px solid ${COLORS.border};font-size:13px;color:${COLORS.muted}">
+            Cần hỗ trợ hoặc muốn đặt lại, vui lòng gọi hotline ${COMPANY.hotline}.
+          </p>`,
+    }),
+  };
+};
