@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowUpRightFromSquare, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import Logo from '../Logo/Logo.jsx';
 import UserAvatar from '../UserAvatar/UserAvatar.jsx';
+import NotificationBell from '../NotificationBell/NotificationBell.jsx';
 import { useAuth } from '../../context/authContext.js';
 import { ROLE_LABELS, PROFILE_PATH } from '../../config/roles.js';
 import { NEW_CONTACT_REQUESTS } from '../../config/dashboardMenus.js';
@@ -30,6 +31,7 @@ const DashboardLayout = ({ title, basePath, menu }) => {
             <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
             <span className="dashboard__hide-mobile">Xem trang web</span>
           </Link>
+          <NotificationBell />
           <Link to={PROFILE_PATH} className="dashboard__user" title="Hồ sơ cá nhân" aria-label={`Hồ sơ cá nhân của ${user.ho_ten}`}>
             <UserAvatar user={user} />
             <span className="dashboard__hide-mobile">

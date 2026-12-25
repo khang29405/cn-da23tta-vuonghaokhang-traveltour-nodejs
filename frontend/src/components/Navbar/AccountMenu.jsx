@@ -16,7 +16,6 @@ import UserAvatar from '../UserAvatar/UserAvatar.jsx';
 import { ROLES, ROLE_LABELS, ADMIN_PATH, STAFF_PATH, PROFILE_PATH } from '../../config/roles.js';
 import { MY_BOOKINGS_PATH, FAVORITES_PATH } from '../../config/booking.js';
 import { POLICY_PATH } from '../../config/bookingPolicy.js';
-import { usePendingReviews } from '../../hooks/usePendingReviews.js';
 
 // Mục riêng theo vai trò; mục Hồ sơ dùng chung nên đặt riêng ở dưới, vai trò nào cũng có
 const roleLinks = {
@@ -33,9 +32,6 @@ const AccountMenu = ({ user }) => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
-  // Nhắc khách còn chuyến đi chưa đánh giá: chấm số trên ảnh đại diện và nhãn cạnh mục Đơn của tôi
-  const { bookings: toReview } = usePendingReviews(user.vai_tro === ROLES.CUSTOMER);
-  const reviewCount = toReview.length;
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -69,16 +65,9 @@ const AccountMenu = ({ user }) => {
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
         aria-haspopup="true"
-        aria-label={`Tài khoản: ${user.ho_ten}${reviewCount ? `, ${reviewCount} chuyến đi chờ đánh giá` : ''}`}
+        aria-label={`Tài khoản: ${user.ho_ten}`}
       >
-        <span className="account-menu__avatar-wrap">
-          <UserAvatar user={user} />
-          {reviewCount > 0 && (
-            <span className="account-menu__dot" aria-hidden="true">
-              {reviewCount}
-            </span>
-          )}
-        </span>
+        <UserAvatar user={user} />
         <span className="account-menu__name">{user.ho_ten}</span>
         <FontAwesomeIcon icon={faChevronDown} className="account-menu__caret" />
       </button>
@@ -95,9 +84,6 @@ const AccountMenu = ({ user }) => {
             <Link key={to} to={to} className="account-menu__item" onClick={() => setIsOpen(false)}>
               <FontAwesomeIcon icon={icon} />
               {label}
-              {to === MY_BOOKINGS_PATH && reviewCount > 0 && (
-                <span className="account-menu__badge">Chờ đánh giá ({reviewCount})</span>
-              )}
             </Link>
           ))}
 

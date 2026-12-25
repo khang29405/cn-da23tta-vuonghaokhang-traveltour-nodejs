@@ -5,6 +5,7 @@ import { faBars, faCircleUser } from '@fortawesome/free-solid-svg-icons';
 import Logo from '../Logo/Logo.jsx';
 import AccountMenu from './AccountMenu.jsx';
 import FavoriteNavLink from './FavoriteNavLink.jsx';
+import NotificationBell from '../NotificationBell/NotificationBell.jsx';
 import NavDropdown from './NavDropdown.jsx';
 import DestinationList from './DestinationList.jsx';
 import ContactDetails from './ContactDetails.jsx';
@@ -75,6 +76,7 @@ const Navbar = () => {
           {user ? (
             <>
               {user.vai_tro === ROLES.CUSTOMER && <FavoriteNavLink />}
+              <NotificationBell />
               <AccountMenu user={user} />
             </>
           ) : (

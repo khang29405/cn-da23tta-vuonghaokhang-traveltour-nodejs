@@ -35,6 +35,7 @@ import {
   getManageBooking,
 } from '../../api/manageBookingApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
+import { notifyNotificationsChanged } from '../../hooks/useUnreadNotificationCount.js';
 import { BOOKING_STATUS, CANCELLED_BY, PAYMENT_STATUS } from '../../config/booking.js';
 import bookingPolicy from '../../config/bookingPolicy.js';
 import { DEPARTURE_STATUS, SELLING_STATUSES } from '../admin/tour/departureStatus.js';
@@ -140,6 +141,8 @@ const ManageBookingDetailPage = () => {
       const updated = await ACTION_REQUESTS[action](booking.ma_don);
       setBooking(updated);
       setNotice({ type: 'success', text: getActionMessage(action, updated) });
+      // Xác nhận, hủy đơn thì thông báo "đơn mới", "lịch bị hủy" của đơn thành đã đọc
+      notifyNotificationsChanged();
     } catch (error) {
       // Thường do nhân viên khác vừa xử lý đơn: báo lý do rồi tải lại để thấy trạng thái mới
       setNotice({ type: 'error', text: getErrorMessage(error) });

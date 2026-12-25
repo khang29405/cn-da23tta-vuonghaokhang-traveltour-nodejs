@@ -33,6 +33,7 @@ import StarRating from '../../components/StarRating/StarRating.jsx';
 import ReviewForm, { STAR_LABELS } from './ReviewForm.jsx';
 import { REVIEW_MESSAGES, useReviewDelete } from './useReviewActions.jsx';
 import { notifyReviewsChanged } from '../../hooks/usePendingReviews.js';
+import { notifyNotificationsChanged } from '../../hooks/useUnreadNotificationCount.js';
 import { cancelMyBooking, getMyBooking } from '../../api/bookingApi.js';
 import { getErrorMessage } from '../../api/axiosClient.js';
 import { BOOKING_STATUS, CANCELLED_BY, MY_BOOKINGS_PATH, PAYMENT_STATUS } from '../../config/booking.js';
@@ -226,6 +227,8 @@ const MyBookingDetailPage = () => {
     setBooking((current) => ({ ...current, danh_gia: review }));
     setNotice({ type: 'success', text: REVIEW_MESSAGES[action] });
     notifyReviewsChanged();
+    // Gửi đánh giá thì backend đánh dấu đã đọc lời mời đánh giá của đơn
+    notifyNotificationsChanged();
   };
 
   const handleCancel = async () => {
