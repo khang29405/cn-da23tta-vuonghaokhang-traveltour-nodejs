@@ -47,10 +47,15 @@ export const findNotifications = async (userId, { offset, limit }) => {
     .input('userId', sql.Int, userId)
     .input('offset', sql.Int, offset)
     .input('limit', sql.Int, limit).query(`
-      SELECT ma_thong_bao, loai, tieu_de, noi_dung, ma_don, da_doc, CONVERT(CHAR(19), ngay_tao, 126) AS ngay_tao
-      FROM THONG_BAO
-      WHERE ma_nguoi_dung = @userId
-      ORDER BY ngay_tao DESC, ma_thong_bao DESC
+      SELECT tb.ma_thong_bao, tb.loai, tb.tieu_de, tb.noi_dung, tb.ma_don, tb.da_doc,
+             CONVERT(CHAR(19), tb.ngay_tao, 126) AS ngay_tao,
+             CONVERT(CHAR(10), d.ngay_dat, 23) AS ngay_dat, t.ten_tour
+      FROM THONG_BAO tb
+      LEFT JOIN DON_DAT_TOUR d ON d.ma_don = tb.ma_don
+      LEFT JOIN LICH_KHOI_HANH l ON l.ma_lich_khoi_hanh = d.ma_lich_khoi_hanh
+      LEFT JOIN TOUR t ON t.ma_tour = l.ma_tour
+      WHERE tb.ma_nguoi_dung = @userId
+      ORDER BY tb.ngay_tao DESC, tb.ma_thong_bao DESC
       OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY`);
   return result.recordset;
 };

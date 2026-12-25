@@ -12549,6 +12549,468 @@
       ]
     },
     {
+      "name": "notifications",
+      "description": "Thông báo trên web (biểu tượng chuông cạnh avatar). Thông báo do hệ thống tạo ngay lúc nghiệp vụ chạy, cùng transaction với thao tác chính, không có API tạo tay.\n\n**Quyền:** mọi vai trò đã đăng nhập. Mã người dùng lấy từ token nên mỗi người chỉ xem, đánh dấu thông báo của mình. Thiếu token → 401 \"Bạn chưa đăng nhập\".\n\n**Các loại (`loai`):**\n- Khách hàng: `xac_nhan_don` (nhân viên xác nhận, kèm hạn cọc và hạn trả đủ), `ghi_nhan_thanh_toan` (phiếu thu của nhân viên hoặc VNPay, kèm số còn lại), `nhac_coc`, `nhac_tra_du` (tác vụ định kỳ, cùng mốc với email nhắc hạn, mỗi mốc một lần, tạo cả khi chưa cấu hình SMTP), `huy_don` (nhân viên hoặc hệ thống hủy; khách tự hủy thì không có), `moi_danh_gia` (đơn hoàn tất; khách gửi đánh giá thì tự thành đã đọc)\n- Nhân viên, quản trị viên (mỗi tài khoản đang hoạt động một dòng riêng): `don_moi` (khách vừa đặt), `lich_bi_huy` (lịch bị hủy mà còn đơn đã xác nhận, cần liên hệ khách hủy và hoàn tiền). Một người đã xác nhận hoặc hủy đơn thì hai loại này của đơn đó thành đã đọc với mọi người.\n\nGửi `auth / login` trước để có `{{token}}` (tài khoản nào cũng được). Các example dùng tài khoản khách thử và nhân viên mẫu trên dữ liệu thử (đã xóa sau khi chụp).",
+      "item": [
+        {
+          "name": "get my notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/notifications?page=1&limit=10",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Danh sách thông báo của người đang đăng nhập, mới nhất trước, kèm số chưa đọc (để hiện trên chuông).\n\n**Query:** `page`, `limit` (mặc định 10, tối đa 50; giá trị sai thì dùng mặc định).\n\n**Thành công:** 200 \"Danh sách thông báo\", `data`: `items` (mỗi thông báo gồm `ma_thong_bao`, `loai`, `tieu_de` (ngắn, một dòng), `noi_dung` (việc cần làm và con số chính), `ma_don` (đơn liên quan, giao diện dựa vào đây và vai trò người xem để mở đúng trang đơn), `da_doc`, `ngay_tao` (giờ Việt Nam, `yyyy-MM-ddTHH:mm:ss`), `ngay_dat`, `ten_tour` (lấy từ đơn lúc đọc, để hiện mã đơn và tên tour; `null` nếu thông báo không gắn đơn)), `pagination`, `chua_doc` (tổng số chưa đọc của mọi trang).\n\n**Lỗi chính:** 401 \"Bạn chưa đăng nhập\"."
+          },
+          "response": [
+            {
+              "name": "200 Thông báo của khách hàng",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/notifications?page=1&limit=3",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "3"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách thông báo\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_thong_bao\": 177,\n                \"loai\": \"nhac_coc\",\n                \"tieu_de\": \"Sắp hết hạn đặt cọc\",\n                \"noi_dung\": \"Đặt cọc tối thiểu 537.000 đ chậm nhất ngày 26/12/2026, quá hạn đơn sẽ tự hủy.\",\n                \"ma_don\": 155,\n                \"da_doc\": false,\n                \"ngay_tao\": \"2026-12-25T17:34:44\",\n                \"ngay_dat\": \"2026-12-23\",\n                \"ten_tour\": \"Mộc Châu 2 ngày 1 đêm: đồi chè trái tim và thác Dải Yếm\"\n            },\n            {\n                \"ma_thong_bao\": 176,\n                \"loai\": \"nhac_tra_du\",\n                \"tieu_de\": \"Sắp hết hạn thanh toán đủ\",\n                \"noi_dung\": \"Thanh toán nốt 1.253.000 đ chậm nhất ngày 26/12/2026, quá hạn đơn sẽ tự hủy.\",\n                \"ma_don\": 156,\n                \"da_doc\": false,\n                \"ngay_tao\": \"2026-12-25T17:34:44\",\n                \"ngay_dat\": \"2026-12-15\",\n                \"ten_tour\": \"Mộc Châu 2 ngày 1 đêm: đồi chè trái tim và thác Dải Yếm\"\n            },\n            {\n                \"ma_thong_bao\": 171,\n                \"loai\": \"ghi_nhan_thanh_toan\",\n                \"tieu_de\": \"Đã nhận 1.790.000 đ (VNPay)\",\n                \"noi_dung\": \"Đơn đã thanh toán đủ. Hẹn gặp bạn ngày 20/01/2027.\",\n                \"ma_don\": 154,\n                \"da_doc\": false,\n                \"ngay_tao\": \"2026-12-25T17:34:43\",\n                \"ngay_dat\": \"2026-12-25\",\n                \"ten_tour\": \"Mộc Châu 2 ngày 1 đêm: đồi chè trái tim và thác Dải Yếm\"\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 3,\n            \"total\": 16,\n            \"totalPages\": 6\n        },\n        \"chua_doc\": 16\n    }\n}"
+            },
+            {
+              "name": "200 Thông báo của nhân viên",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/notifications?page=1&limit=3",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "3"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách thông báo\",\n    \"data\": {\n        \"items\": [\n            {\n                \"ma_thong_bao\": 174,\n                \"loai\": \"lich_bi_huy\",\n                \"tieu_de\": \"Lịch 27/01/2027 bị hủy, đơn cần xử lý\",\n                \"noi_dung\": \"Đã thu 537.000 đ. Gọi Khách thử 47B (0900000047) để hủy đơn và hoàn tiền.\",\n                \"ma_don\": 158,\n                \"da_doc\": false,\n                \"ngay_tao\": \"2026-12-25T17:34:43\",\n                \"ngay_dat\": \"2026-12-25\",\n                \"ten_tour\": \"Mộc Châu 2 ngày 1 đêm: đồi chè trái tim và thác Dải Yếm\"\n            },\n            {\n                \"ma_thong_bao\": 154,\n                \"loai\": \"don_moi\",\n                \"tieu_de\": \"Đơn mới chờ xác nhận\",\n                \"noi_dung\": \"1 khách, đi ngày 27/01/2027. Gọi Khách thử 47B (0900000047) để xác nhận.\",\n                \"ma_don\": 158,\n                \"da_doc\": true,\n                \"ngay_tao\": \"2026-12-25T17:34:42\",\n                \"ngay_dat\": \"2026-12-25\",\n                \"ten_tour\": \"Mộc Châu 2 ngày 1 đêm: đồi chè trái tim và thác Dải Yếm\"\n            },\n            {\n                \"ma_thong_bao\": 151,\n                \"loai\": \"don_moi\",\n                \"tieu_de\": \"Đơn mới chờ xác nhận\",\n                \"noi_dung\": \"1 khách, đi ngày 27/01/2027. Gọi Khách thử 47B (0900000047) để xác nhận.\",\n                \"ma_don\": 157,\n                \"da_doc\": true,\n                \"ngay_tao\": \"2026-12-25T17:34:42\",\n                \"ngay_dat\": \"2026-12-25\",\n                \"ten_tour\": \"Mộc Châu 2 ngày 1 đêm: đồi chè trái tim và thác Dải Yếm\"\n            }\n        ],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 3,\n            \"total\": 12,\n            \"totalPages\": 4\n        },\n        \"chua_doc\": 1\n    }\n}"
+            },
+            {
+              "name": "200 Chưa có thông báo",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/notifications",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Danh sách thông báo\",\n    \"data\": {\n        \"items\": [],\n        \"pagination\": {\n            \"page\": 1,\n            \"limit\": 10,\n            \"total\": 0,\n            \"totalPages\": 1\n        },\n        \"chua_doc\": 0\n    }\n}"
+            },
+            {
+              "name": "401 Chưa đăng nhập",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/notifications",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn chưa đăng nhập\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "mark a notification as read",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/notifications/{{notificationId}}/read",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "notifications",
+                "{{notificationId}}",
+                "read"
+              ]
+            },
+            "description": "Đánh dấu một thông báo là đã đọc (giao diện gọi khi bấm vào thông báo). Gọi lại với thông báo đã đọc vẫn trả 200.\n\n**Thành công:** 200 \"Đã đánh dấu thông báo là đã đọc\", `data`: `ma_thong_bao`, `chua_doc` (số chưa đọc còn lại).\n\n**Lỗi chính:**\n- 404 \"Không tìm thấy thông báo\": không tồn tại hoặc của người khác\n- 400 \"Mã không hợp lệ\"\n- 401 \"Bạn chưa đăng nhập\""
+          },
+          "response": [
+            {
+              "name": "200 Đánh dấu đã đọc",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/notifications/{{notificationId}}/read",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "notifications",
+                    "{{notificationId}}",
+                    "read"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã đánh dấu thông báo là đã đọc\",\n    \"data\": {\n        \"ma_thong_bao\": 177,\n        \"chua_doc\": 15\n    }\n}"
+            },
+            {
+              "name": "200 Thông báo đã đọc từ trước",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/notifications/{{notificationId}}/read",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "notifications",
+                    "{{notificationId}}",
+                    "read"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã đánh dấu thông báo là đã đọc\",\n    \"data\": {\n        \"ma_thong_bao\": 177,\n        \"chua_doc\": 15\n    }\n}"
+            },
+            {
+              "name": "404 Thông báo của người khác",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/notifications/172/read",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "notifications",
+                    "172",
+                    "read"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Không tìm thấy thông báo\"\n}"
+            },
+            {
+              "name": "404 Không có thông báo",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/notifications/999999/read",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "notifications",
+                    "999999",
+                    "read"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Không tìm thấy thông báo\"\n}"
+            },
+            {
+              "name": "400 Mã không hợp lệ",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/notifications/abc/read",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "notifications",
+                    "abc",
+                    "read"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Mã không hợp lệ\"\n}"
+            },
+            {
+              "name": "401 Chưa đăng nhập",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/notifications/{{notificationId}}/read",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "notifications",
+                    "{{notificationId}}",
+                    "read"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn chưa đăng nhập\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "mark all notifications as read",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/notifications/read-all",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "notifications",
+                "read-all"
+              ]
+            },
+            "description": "Nút \"Đánh dấu đã đọc tất cả\": mọi thông báo chưa đọc của người đang đăng nhập thành đã đọc.\n\n**Thành công:** 200 \"Đã đánh dấu tất cả thông báo là đã đọc\", `data`: `so_da_doc` (số thông báo vừa chuyển sang đã đọc, 0 nếu không còn thông báo chưa đọc), `chua_doc: 0`.\n\n**Lỗi chính:** 401 \"Bạn chưa đăng nhập\"."
+          },
+          "response": [
+            {
+              "name": "200 Đánh dấu đã đọc tất cả",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/notifications/read-all",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "notifications",
+                    "read-all"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã đánh dấu tất cả thông báo là đã đọc\",\n    \"data\": {\n        \"so_da_doc\": 15,\n        \"chua_doc\": 0\n    }\n}"
+            },
+            {
+              "name": "200 Không còn thông báo chưa đọc",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/notifications/read-all",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "notifications",
+                    "read-all"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Đã đánh dấu tất cả thông báo là đã đọc\",\n    \"data\": {\n        \"so_da_doc\": 0,\n        \"chua_doc\": 0\n    }\n}"
+            },
+            {
+              "name": "401 Chưa đăng nhập",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseURL}}/notifications/read-all",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "notifications",
+                    "read-all"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": false,\n    \"message\": \"Bạn chưa đăng nhập\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "admin/tours",
       "item": [
         {
@@ -17966,6 +18428,10 @@
     },
     {
       "key": "resetToken",
+      "value": ""
+    },
+    {
+      "key": "notificationId",
       "value": ""
     }
   ]

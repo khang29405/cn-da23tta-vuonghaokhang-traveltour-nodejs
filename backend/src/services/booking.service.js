@@ -76,6 +76,7 @@ export const createBooking = async (customerId, body) => {
         ngay_khoi_hanh: departure.ngay_khoi_hanh,
         so_luong_khach: booking.soLuongKhach,
         ho_ten_lien_he: booking.hoTenLienHe,
+        so_dien_thoai_lien_he: booking.soDienThoaiLienHe,
       },
       transaction,
     );

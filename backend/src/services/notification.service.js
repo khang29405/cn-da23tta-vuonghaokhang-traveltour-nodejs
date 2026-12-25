@@ -2,13 +2,11 @@ import AppError from '../utils/AppError.js';
 import * as notificationModel from '../models/notification.model.js';
 import { parsePagination, buildPagination, toPaginatedData } from '../utils/pagination.js';
 import { formatDate } from '../utils/date.js';
-import { toBookingCode } from '../utils/bookingCode.js';
 import { getMinimumDeposit, getPaymentDeadline, getDepositDeadline } from '../utils/bookingPolicy.js';
 import { CANCELLED_BY, NOTIFICATION_TYPES } from '../utils/constants.js';
 
 const formatMoney = (amount) => `${amount.toLocaleString('vi-VN')} đ`;
-const codeOf = (booking) => toBookingCode(booking.ma_don, booking.ngay_dat);
-// Tên tour do quản trị nhập có thể dài, cắt cho vừa cột để INSERT không lỗi làm hỏng cả thao tác chính
+// Họ tên, lý do hủy có thể dài: cắt cho vừa cột để INSERT không lỗi làm hỏng cả thao tác chính
 const clip = (text, max) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
 
 const build = (loai, booking, tieuDe, noiDung) => ({
@@ -17,8 +15,6 @@ const build = (loai, booking, tieuDe, noiDung) => ({
   tieuDe: clip(tieuDe, 150),
   noiDung: clip(noiDung, 500),
 });
-
-const tripOf = (booking) => `${booking.ten_tour}, khởi hành ngày ${formatDate(booking.ngay_khoi_hanh)}`;
 
 // Người đăng nhập chỉ xem, đánh dấu thông báo của chính mình
 
@@ -43,7 +39,8 @@ export const readAllNotifications = async (userId) => ({
   chua_doc: 0,
 });
 
-// Các hàm tạo nhận transaction của thao tác chính: thao tác lỗi thì không sinh thông báo
+// Các hàm tạo nhận transaction của thao tác chính: thao tác lỗi thì không sinh thông báo.
+// Nội dung chỉ giữ việc cần làm và con số chính; mã đơn, tên tour giao diện lấy từ đơn nên không lặp lại ở đây
 
 // Gửi mọi nhân viên, quản trị: khách vừa đặt, cần gọi xác nhận
 export const createNewBookingNotification = (booking, transaction) =>
@@ -51,8 +48,8 @@ export const createNewBookingNotification = (booking, transaction) =>
     build(
       NOTIFICATION_TYPES.NEW_BOOKING,
       booking,
-      `Đơn mới ${codeOf(booking)} chờ xác nhận`,
-      `${tripOf(booking)}, ${booking.so_luong_khach} khách. Người liên hệ: ${booking.ho_ten_lien_he}. Gọi khách để xác nhận đơn.`,
+      'Đơn mới chờ xác nhận',
+      `${booking.so_luong_khach} khách, đi ngày ${formatDate(booking.ngay_khoi_hanh)}. Gọi ${booking.ho_ten_lien_he} (${booking.so_dien_thoai_lien_he}) để xác nhận.`,
     ),
     transaction,
   );
@@ -62,11 +59,11 @@ export const createConfirmedNotification = (booking, today, transaction) => {
   const paymentDeadline = formatDate(getPaymentDeadline(booking.ngay_khoi_hanh, booking.ngay_dat));
   const depositDeadline = getDepositDeadline({ ...booking, ngay_xac_nhan: today });
   const guide = depositDeadline
-    ? `Vui lòng đặt cọc ít nhất ${formatMoney(getMinimumDeposit(booking.tong_tien))} chậm nhất ngày ${formatDate(depositDeadline)} và thanh toán đủ chậm nhất ngày ${paymentDeadline}.`
-    : `Vui lòng thanh toán đủ ${formatMoney(booking.tong_tien)} chậm nhất ngày ${paymentDeadline}.`;
+    ? `Đặt cọc tối thiểu ${formatMoney(getMinimumDeposit(booking.tong_tien))} chậm nhất ngày ${formatDate(depositDeadline)}, thanh toán đủ chậm nhất ngày ${paymentDeadline}.`
+    : `Thanh toán đủ ${formatMoney(booking.tong_tien)} chậm nhất ngày ${paymentDeadline}.`;
   return notificationModel.insertNotification(
     booking.ma_khach_hang,
-    build(NOTIFICATION_TYPES.BOOKING_CONFIRMED, booking, `Đơn ${codeOf(booking)} đã được xác nhận`, `${tripOf(booking)}. ${guide}`),
+    build(NOTIFICATION_TYPES.BOOKING_CONFIRMED, booking, 'Đơn đã được xác nhận', guide),
     transaction,
   );
 };
@@ -76,39 +73,34 @@ export const createPaymentNotification = (booking, { amount, method, paidTotal }
   const remaining = booking.tong_tien - paidTotal;
   const detail =
     remaining <= 0
-      ? `Đơn đã thanh toán đủ ${formatMoney(booking.tong_tien)}. Hẹn gặp bạn ngày khởi hành ${formatDate(booking.ngay_khoi_hanh)}.`
-      : `Còn lại ${formatMoney(remaining)}, cần thanh toán đủ chậm nhất ngày ${formatDate(getPaymentDeadline(booking.ngay_khoi_hanh, booking.ngay_dat))}.`;
+      ? `Đơn đã thanh toán đủ. Hẹn gặp bạn ngày ${formatDate(booking.ngay_khoi_hanh)}.`
+      : `Còn ${formatMoney(remaining)}, thanh toán đủ chậm nhất ngày ${formatDate(getPaymentDeadline(booking.ngay_khoi_hanh, booking.ngay_dat))}.`;
   return notificationModel.insertNotification(
     booking.ma_khach_hang,
-    build(
-      NOTIFICATION_TYPES.PAYMENT_RECORDED,
-      booking,
-      `Đã ghi nhận ${formatMoney(amount)} cho đơn ${codeOf(booking)}`,
-      `Hình thức: ${method}. ${detail}`,
-    ),
+    build(NOTIFICATION_TYPES.PAYMENT_RECORDED, booking, `Đã nhận ${formatMoney(amount)} (${method})`, detail),
     transaction,
   );
 };
 
 // Chỉ gọi khi hệ thống hoặc nhân viên hủy; khách tự hủy thì không cần báo lại chính khách
 export const createCancelledNotification = (booking, { nguoiHuy, lyDoHuy = null, paid }, transaction) => {
-  const who = nguoiHuy === CANCELLED_BY.SYSTEM ? 'Hệ thống' : 'Nhân viên';
-  const refund =
-    paid > 0
-      ? ` Khoản ${formatMoney(paid)} bạn đã thanh toán được xử lý theo chính sách hủy, nhân viên sẽ liên hệ báo số tiền được hoàn (nếu có).`
-      : '';
+  const parts = [
+    lyDoHuy && `Lý do: ${lyDoHuy}.`,
+    paid > 0 && `Nhân viên sẽ liên hệ về khoản ${formatMoney(paid)} bạn đã trả (hoàn theo chính sách hủy).`,
+  ].filter(Boolean);
   return notificationModel.insertNotification(
     booking.ma_khach_hang,
     build(
       NOTIFICATION_TYPES.BOOKING_CANCELLED,
       booking,
-      `Đơn ${codeOf(booking)} đã bị hủy`,
-      `${who} đã hủy đơn ${booking.ten_tour}.${lyDoHuy ? ` Lý do: ${lyDoHuy}.` : ''}${refund}`,
+      `${nguoiHuy === CANCELLED_BY.SYSTEM ? 'Hệ thống' : 'Nhân viên'} đã hủy đơn`,
+      parts.length ? parts.join(' ') : 'Đơn chưa thanh toán nên không mất phí hủy.',
     ),
     transaction,
   );
 };
 
+// Cùng câu chữ với lời mời tạo sẵn trong add-notifications.sql
 export const createReviewInviteNotification = (booking, transaction) =>
   notificationModel.insertNotificationOnce(
     booking.ma_khach_hang,
@@ -116,7 +108,7 @@ export const createReviewInviteNotification = (booking, transaction) =>
       NOTIFICATION_TYPES.REVIEW_INVITE,
       booking,
       'Mời đánh giá chuyến đi',
-      `Chuyến ${booking.ten_tour} khởi hành ngày ${formatDate(booking.ngay_khoi_hanh)} đã hoàn tất. Chia sẻ cảm nhận của bạn để giúp khách khác chọn tour.`,
+      `Chuyến đi ngày ${formatDate(booking.ngay_khoi_hanh)} đã hoàn tất. Chia sẻ cảm nhận để giúp khách khác chọn tour.`,
     ),
     transaction,
   );
@@ -135,14 +127,13 @@ export const markStaffNotificationsHandled = (bookingId, transaction) =>
 // Cùng mốc với email nhắc hạn (Bước 46); mỗi mốc chỉ một thông báo dù email gửi lỗi rồi gửi lại
 export const createPaymentReminderNotification = (booking, { kind, amount, deadline }) => {
   const isDeposit = kind === 'dat_coc';
-  const action = isDeposit ? 'đặt cọc' : 'thanh toán đủ';
   return notificationModel.insertNotificationOnce(
     booking.ma_khach_hang,
     build(
       isDeposit ? NOTIFICATION_TYPES.DEPOSIT_REMINDER : NOTIFICATION_TYPES.FULL_PAYMENT_REMINDER,
       booking,
-      `Nhắc hạn ${action} đơn ${codeOf(booking)}`,
-      `${isDeposit ? 'Số tiền cọc tối thiểu' : 'Số tiền còn lại'} ${formatMoney(amount)}, hạn chậm nhất ngày ${formatDate(deadline)}. Quá hạn mà chưa ${action}, hệ thống sẽ tự hủy đơn.`,
+      isDeposit ? 'Sắp hết hạn đặt cọc' : 'Sắp hết hạn thanh toán đủ',
+      `${isDeposit ? 'Đặt cọc tối thiểu' : 'Thanh toán nốt'} ${formatMoney(amount)} chậm nhất ngày ${formatDate(deadline)}, quá hạn đơn sẽ tự hủy.`,
     ),
   );
 };
@@ -153,8 +144,8 @@ export const createDepartureCancelledNotification = (booking, transaction) =>
     build(
       NOTIFICATION_TYPES.DEPARTURE_CANCELLED,
       booking,
-      `Lịch ${formatDate(booking.ngay_khoi_hanh)} bị hủy: đơn ${codeOf(booking)} cần xử lý`,
-      `${booking.ten_tour}. Đơn đã xác nhận, ${booking.tong_da_thu > 0 ? `đã thu ${formatMoney(booking.tong_da_thu)}` : 'chưa thu tiền'}. Liên hệ ${booking.ho_ten_lien_he} (${booking.so_dien_thoai_lien_he}) để hủy đơn và hoàn tiền theo chính sách.`,
+      `Lịch ${formatDate(booking.ngay_khoi_hanh)} bị hủy, đơn cần xử lý`,
+      `${booking.tong_da_thu > 0 ? `Đã thu ${formatMoney(booking.tong_da_thu)}` : 'Chưa thu tiền'}. Gọi ${booking.ho_ten_lien_he} (${booking.so_dien_thoai_lien_he}) để hủy đơn và hoàn tiền.`,
     ),
     transaction,
   );

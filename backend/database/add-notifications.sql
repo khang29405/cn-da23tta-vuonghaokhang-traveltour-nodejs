@@ -30,12 +30,11 @@ GO
 -- Trước đây khách được nhắc đánh giá bằng chấm số trên ảnh đại diện; nay chuyển sang thông báo nên tạo sẵn cho các đơn đang chờ
 INSERT INTO THONG_BAO (loai, tieu_de, noi_dung, ma_nguoi_dung, ma_don)
 SELECT 'moi_danh_gia', N'Mời đánh giá chuyến đi',
-       CONCAT(N'Chuyến ', t.ten_tour, N' khởi hành ngày ', CONVERT(CHAR(10), l.ngay_khoi_hanh, 103),
-              N' đã hoàn tất. Chia sẻ cảm nhận của bạn để giúp khách khác chọn tour.'),
+       CONCAT(N'Chuyến đi ngày ', CONVERT(CHAR(10), l.ngay_khoi_hanh, 103),
+              N' đã hoàn tất. Chia sẻ cảm nhận để giúp khách khác chọn tour.'),
        d.ma_khach_hang, d.ma_don
 FROM DON_DAT_TOUR d
 JOIN LICH_KHOI_HANH l ON l.ma_lich_khoi_hanh = d.ma_lich_khoi_hanh
-JOIN TOUR t ON t.ma_tour = l.ma_tour
 WHERE d.trang_thai_don = 'hoan_tat'
   AND NOT EXISTS (SELECT 1 FROM DANH_GIA g WHERE g.ma_don = d.ma_don)
   AND NOT EXISTS (SELECT 1 FROM THONG_BAO n WHERE n.ma_don = d.ma_don AND n.loai = 'moi_danh_gia');
