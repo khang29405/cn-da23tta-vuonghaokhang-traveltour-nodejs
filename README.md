@@ -13,11 +13,11 @@ Hệ thống có ba vai trò:
 
 | Vai trò | Chức năng chính |
 |---|---|
-| Khách hàng | Đăng ký, đăng nhập, xem và tìm kiếm tour, đặt tour, xem lịch sử và hủy đơn chưa xác nhận, chuyển khoản bằng mã QR, đánh giá tour đã đi, lưu tour yêu thích, gửi yêu cầu tư vấn, cập nhật hồ sơ |
+| Khách hàng | Đăng ký, đăng nhập, quên mật khẩu (đặt lại qua email), xem và tìm kiếm tour, đặt tour, xem lịch sử và hủy đơn chưa xác nhận, thanh toán qua VNPay hoặc chuyển khoản bằng mã QR, nhận thông báo về đơn, đánh giá tour đã đi, lưu tour yêu thích, gửi yêu cầu tư vấn, cập nhật hồ sơ |
 | Nhân viên | Xác nhận, hoàn tất hoặc hủy đơn đặt tour, ghi nhận thanh toán, xử lý yêu cầu tư vấn |
 | Quản trị viên | Mọi chức năng của nhân viên; quản lý tour (lịch trình, ảnh), lịch khởi hành, danh mục (loại tour, điểm đến, điểm khởi hành), đánh giá, khách hàng, nhân viên; xem thống kê doanh thu |
 
-Thanh toán do nhân viên ghi nhận sau khi nhận tiền mặt hoặc đối chiếu chuyển khoản (đơn chuyển sang đã đặt cọc, đã thanh toán), không kết nối cổng thanh toán thật. Mã QR chuyển khoản theo chuẩn VietQR chỉ điền sẵn số tiền và nội dung là mã đơn.
+Khách thanh toán trực tuyến qua cổng VNPay (môi trường thử sandbox, không trừ tiền thật): phiếu thu được ghi tự động khi VNPay trả kết quả hợp lệ. Tiền mặt và chuyển khoản do nhân viên ghi nhận sau khi nhận tiền hoặc đối chiếu; mã QR chuyển khoản theo chuẩn VietQR chỉ điền sẵn số tiền và nội dung là mã đơn. Đơn đã xác nhận mà quá hạn đặt cọc hoặc hạn thanh toán đủ thì hệ thống tự hủy (xem mục chạy backend).
 
 ### Sơ đồ use case tổng quát
 
@@ -36,7 +36,7 @@ File gốc (mở bằng [draw.io](https://app.diagrams.net/)) nằm trong `docs/
 | Thành phần | Công nghệ |
 |---|---|
 | Frontend | React (Vite), React Router, Axios, CSS thuần, Font Awesome, Recharts (biểu đồ thống kê), qrcode.react (mã QR chuyển khoản) |
-| Backend | Node.js, Express, RESTful API, ES Modules |
+| Backend | Node.js, Express, RESTful API, ES Modules, Nodemailer (gửi email), VNPay sandbox (thanh toán trực tuyến) |
 | Cơ sở dữ liệu | SQL Server (thư viện `mssql`) |
 | Xác thực, bảo mật | JWT, bcrypt |
 | Tải ảnh | Multer |

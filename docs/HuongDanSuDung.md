@@ -14,7 +14,7 @@ Sau khi chạy frontend, mở <http://localhost:5173>. Dữ liệu mẫu có s�
 
 ### 1.1 Đăng ký, đăng nhập
 
-Bấm **Đăng ký** ở góc trên bên phải, nhập họ tên, email, số điện thoại (không bắt buộc), mật khẩu (ít nhất 8 ký tự, có cả chữ cái và chữ số) và nhập lại mật khẩu. Đã có tài khoản thì bấm **Đăng nhập**. Người dùng chưa đăng nhập vẫn xem và tìm tour được; khi bấm đặt tour, website chuyển sang trang đăng nhập rồi quay lại đúng tour đang xem.
+Bấm **Đăng ký** ở góc trên bên phải, nhập họ tên, email, số điện thoại (không bắt buộc), mật khẩu (ít nhất 8 ký tự, có cả chữ cái và chữ số) và nhập lại mật khẩu. Đã có tài khoản thì bấm **Đăng nhập**. Quên mật khẩu thì bấm **Quên mật khẩu?** ở trang đăng nhập, nhập email đã đăng ký rồi bấm vào link trong email nhận được (có hiệu lực 15 phút) để đặt mật khẩu mới. Người dùng chưa đăng nhập vẫn xem và tìm tour được; khi bấm đặt tour, website chuyển sang trang đăng nhập rồi quay lại đúng tour đang xem.
 
 ### 1.2 Tìm tour
 
@@ -22,7 +22,7 @@ Bấm **Đăng ký** ở góc trên bên phải, nhập họ tên, email, số �
 
 ![Trang chủ](images/huong-dan/trang-chu.png)
 
-Trang **Tour du lịch** có bộ lọc bên trái (loại tour, mức giá, phương tiện) và ô sắp xếp (khởi hành gần nhất, giá, tour mới nhất, đánh giá cao nhất). Bấm biểu tượng trái tim trên thẻ tour để lưu vào danh sách yêu thích.
+Trang **Tour du lịch** có bộ lọc bên trái (loại tour, mức giá, thời gian tour theo số ngày, phương tiện) và ô sắp xếp (khởi hành gần nhất, giá, tour mới nhất, đánh giá cao nhất). Bấm biểu tượng trái tim trên thẻ tour để lưu vào danh sách yêu thích.
 
 ![Danh sách tour](images/huong-dan/danh-sach-tour.png)
 
@@ -50,12 +50,15 @@ Bấm vào tên tài khoản ở góc trên bên phải, chọn **Đơn của t�
 
 Khi đơn đã được xác nhận và chọn chuyển khoản, trang có khung **Chuyển khoản thanh toán**: quét mã QR bằng ứng dụng ngân hàng (số tiền và nội dung là mã đơn đã điền sẵn) hoặc bấm **Chép** để chép từng thông tin. Trạng thái thanh toán được cập nhật sau khi nhân viên kiểm tra đã nhận tiền.
 
+Để trả ngay, bấm **Thanh toán ... qua VNPay** (chọn đặt cọc hoặc trả phần còn lại), nhập thông tin thẻ ở trang VNPay. Trả xong, VNPay đưa về trang kết quả thanh toán của website; phiếu thu được ghi và trạng thái đơn đổi ngay, không cần chờ nhân viên.
+
 ![Chi tiết đơn và chuyển khoản](images/huong-dan/chi-tiet-don.png)
 
 Theo chính sách đặt tour (trang **Chính sách** ở chân trang):
 
 - Đặt cọc ít nhất 30% trong 2 ngày sau khi đơn được xác nhận; thanh toán đủ chậm nhất 7 ngày trước ngày khởi hành.
 - Phí hủy tính theo số ngày còn lại trước ngày khởi hành: từ 15 ngày trở lên 30%, từ 7 đến 14 ngày 50%, dưới 7 ngày 100%.
+- Trước hạn cọc và hạn thanh toán đủ 1 ngày, website gửi thông báo và email nhắc. Quá hạn mà chưa trả, hệ thống tự hủy đơn và trả chỗ cho lịch khởi hành.
 
 ### 1.5 Hủy đơn
 
@@ -69,6 +72,7 @@ Sau khi chuyến đi hoàn tất, trang chi tiết đơn có khung **Đánh giá
 
 ### 1.7 Chức năng khác
 
+- **Thông báo:** biểu tượng chuông trên thanh điều hướng báo khi đơn được xác nhận, đã ghi nhận thanh toán, sắp hết hạn thanh toán, bị hủy, hoặc chuyến đi hoàn tất mời đánh giá; số đỏ là thông báo chưa đọc, bấm vào thông báo để mở đơn.
 - **Tour yêu thích:** xem lại các tour đã lưu ở mục **Yêu thích** trên thanh điều hướng hoặc **Tour yêu thích** trong menu tài khoản.
 - **Hồ sơ cá nhân** (trong menu tài khoản): sửa họ tên, số điện thoại, địa chỉ, đổi mật khẩu và xem chuyến đi sắp tới.
 - **Yêu cầu tư vấn:** gửi câu hỏi ở trang **Liên hệ** hoặc ngay trong trang chi tiết tour; nhân viên sẽ gọi lại.
@@ -77,7 +81,7 @@ Sau khi chuyến đi hoàn tất, trang chi tiết đơn có khung **Đánh giá
 
 ### 2.1 Tìm đơn cần xử lý
 
-Trang **Đơn đặt tour** chia các thẻ theo trạng thái (chờ xác nhận, đã xác nhận, hoàn tất, đã hủy) kèm số lượng. Tìm theo mã đơn, tên hoặc số điện thoại người dùng; lọc theo trạng thái thanh toán và khoảng ngày khởi hành. Đơn sắp tới hạn hoặc quá hạn thanh toán có nhãn nhắc để gọi cho người dùng. Bấm **Xem** để mở đơn.
+Trang **Đơn đặt tour** chia các thẻ theo trạng thái (chờ xác nhận, đã xác nhận, hoàn tất, đã hủy) kèm số lượng. Tìm theo mã đơn, tên hoặc số điện thoại người dùng; lọc theo trạng thái thanh toán và khoảng ngày khởi hành. Đơn sắp tới hạn hoặc quá hạn thanh toán có nhãn nhắc để gọi cho người dùng. Bấm **Xem** để mở đơn. Chuông thông báo ở góc trên báo đơn mới chờ xác nhận và lịch khởi hành bị hủy có đơn cần gọi khách.
 
 ![Danh sách đơn của nhân viên](images/huong-dan/nv-danh-sach-don.png)
 
@@ -97,10 +101,11 @@ Mỗi lần người dùng trả tiền (tiền mặt hoặc đã kiểm tra th�
 
 - **Hoàn tất:** bấm được sau ngày về của chuyến đi và khi người dùng đã thanh toán đủ; nếu chưa đủ điều kiện, nút bị làm mờ kèm lời giải thích.
 - **Hủy đơn:** hộp thoại hiện phí hủy và số tiền cần hoàn cho người dùng theo chính sách. Đơn đã hủy không khôi phục được; số chỗ của đơn được trả lại cho lịch khởi hành.
+- Đơn quá hạn đặt cọc hoặc quá hạn thanh toán đủ được hệ thống tự hủy (người hủy ghi là **Hệ thống**, kèm lý do); thanh toán qua VNPay được ghi phiếu thu tự động, nhân viên không cần nhập.
 
 ### 2.5 Yêu cầu tư vấn
 
-Trang **Yêu cầu tư vấn** liệt kê câu hỏi người dùng gửi. Sau khi gọi lại cho người dùng, bấm **Cập nhật** để chuyển trạng thái (mới, đang xử lý, đã xử lý) và ghi chú nội bộ.
+Trang **Yêu cầu tư vấn** liệt kê câu hỏi người dùng gửi; số đỏ cạnh mục này trên menu là số yêu cầu mới, và mỗi yêu cầu mới cũng được gửi email về hộp thư nhận báo. Sau khi gọi lại cho người dùng, bấm **Cập nhật** để chuyển trạng thái (mới, đang xử lý, đã xử lý) và ghi chú nội bộ.
 
 ## 3. Quản trị viên
 
@@ -123,7 +128,7 @@ Trang thêm, sửa tour:
 1. Thẻ **Thông tin tour**: nhập tên, loại tour, điểm đến, điểm khởi hành, phương tiện, số ngày, số đêm, giá mỗi khách, mô tả và lịch trình từng ngày; đánh dấu **Hiển thị trên website** nếu muốn người dùng thấy tour.
 2. Bấm **Thêm tour** (tour mới) hoặc **Lưu thay đổi**.
 3. Sau khi lưu, khung **Ảnh tour** cho kéo thả hoặc chọn nhiều ảnh (JPG, PNG, WEBP, tối đa 5 MB mỗi ảnh); bấm biểu tượng ngôi sao để chọn ảnh đại diện.
-4. Thẻ **Lịch khởi hành**: bấm **Thêm lịch khởi hành**, chọn ngày và tổng số chỗ. Lịch đã có người dùng đặt thì không đổi ngày và không xóa được, tổng số chỗ không được nhỏ hơn số chỗ đã đặt; muốn ngừng thì bấm **Hủy lịch**.
+4. Thẻ **Lịch khởi hành**: bấm **Thêm lịch khởi hành**, chọn ngày và tổng số chỗ. Lịch đã có người dùng đặt thì không đổi ngày và không xóa được, tổng số chỗ không được nhỏ hơn số chỗ đã đặt; muốn ngừng thì bấm **Hủy lịch**: đơn đang chờ xác nhận của lịch đó được hệ thống hủy luôn, đơn đã xác nhận thì nhân viên nhận thông báo để gọi khách hủy và hoàn tiền.
 
 ![Sửa tour](images/huong-dan/qt-sua-tour.png)
 
