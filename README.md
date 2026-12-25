@@ -25,7 +25,7 @@ Thanh toán do nhân viên ghi nhận sau khi nhận tiền mặt hoặc đối 
 
 ### Mô hình ERD
 
-Cơ sở dữ liệu gồm 15 bảng: 11 bảng cốt lõi, 3 bảng mở rộng (loại tour, đánh giá, yêu thích) và bảng `YEU_CAU_TU_VAN` (yêu cầu tư vấn gửi ở trang Liên hệ).
+Cơ sở dữ liệu gồm 16 bảng: 11 bảng cốt lõi, 3 bảng mở rộng (loại tour, đánh giá, yêu thích), bảng `YEU_CAU_TU_VAN` (yêu cầu tư vấn gửi ở trang Liên hệ) và bảng `THONG_BAO` (thông báo trên web, hiện ở biểu tượng chuông).
 
 ![Mô hình ERD](docs/ERD_WebsiteDatTour.png)
 
@@ -93,7 +93,7 @@ cd cn-da23tta-vuonghaokhang-traveltour-nodejs
 
 Mở SSMS, kết nối tới SQL Server, rồi chạy lần lượt hai file trong `backend/database/`:
 
-1. `schema.sql`: tạo cơ sở dữ liệu `TourDuLich` và 15 bảng.
+1. `schema.sql`: tạo cơ sở dữ liệu `TourDuLich` và 16 bảng.
 2. `seed.sql`: thêm dữ liệu mẫu: vai trò, danh mục, 8 tour kèm lịch trình và lịch khởi hành (tính từ ngày chạy file nên luôn ở tương lai), vài chuyến đã đi có đơn hoàn tất và đánh giá. Có sẵn 3 tài khoản dùng chung mật khẩu `Matkhau@123`:
    - `quantri.traveltour@gmail.com`: quản trị viên
    - `nhanvien.traveltour@gmail.com`: nhân viên
@@ -105,6 +105,7 @@ Chạy lại `schema.sql` sẽ xóa toàn bộ dữ liệu cũ để tạo lại
 - `add-password-reset.sql`: thêm 2 cột phục vụ quên mật khẩu vào bảng `NGUOI_DUNG`.
 - `add-vnpay-payments.sql`: thêm cột mã giao dịch VNPay vào bảng `THANH_TOAN` (một giao dịch chỉ ghi một phiếu thu).
 - `add-booking-automation.sql`: thêm vào bảng `DON_DAT_TOUR` ngày xác nhận, người hủy và lý do hủy, ngày đã gửi email nhắc hạn (phục vụ tự hủy đơn quá hạn).
+- `add-notifications.sql`: thêm bảng thông báo trên web và tạo sẵn lời mời đánh giá cho các đơn đã hoàn tất mà khách chưa đánh giá.
 
 Backend đăng nhập bằng tài khoản SQL Server, nên cần bật chế độ **SQL Server and Windows Authentication** và có một tài khoản đăng nhập (ví dụ `sa`). Hướng dẫn chi tiết: [backend/database/README.md](backend/database/README.md).
 

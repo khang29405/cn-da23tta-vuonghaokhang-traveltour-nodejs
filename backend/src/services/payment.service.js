@@ -1,5 +1,6 @@
 import AppError from '../utils/AppError.js';
 import * as bookingModel from '../models/booking.model.js';
+import * as notificationService from './notification.service.js';
 import { runInTransaction } from '../utils/transaction.js';
 import { getToday, formatDate } from '../utils/date.js';
 import { toBookingCode } from '../utils/bookingCode.js';
@@ -173,6 +174,11 @@ const processVnpayResult = async (query, source) => {
       );
       const status = amount === remaining ? PAYMENT_STATUS.PAID : PAYMENT_STATUS.DEPOSITED;
       await bookingModel.setPaymentStatus(bookingId, status, transaction);
+      await notificationService.createPaymentNotification(
+        booking,
+        { amount, method: VNPAY_METHOD, paidTotal: paid + amount },
+        transaction,
+      );
       console.log(`[VNPay] ${source}: đã ghi phiếu thu ${formatMoney(amount)} cho đơn #${bookingId}, giao dịch ${info.ma_giao_dich}`);
       return { result: 'recorded', info: { ...info, trang_thai_thanh_toan: status } };
     });

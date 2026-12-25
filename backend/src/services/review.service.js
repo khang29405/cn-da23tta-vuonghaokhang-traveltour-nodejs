@@ -1,6 +1,7 @@
 import AppError from '../utils/AppError.js';
 import * as reviewModel from '../models/review.model.js';
 import * as tourModel from '../models/tour.model.js';
+import { markReviewInviteRead } from './notification.service.js';
 import { parsePagination, buildPagination, toPaginatedData } from '../utils/pagination.js';
 import { toFilterId } from '../utils/queryFilter.js';
 import { requireInteger, optionalText, optionalBoolean } from '../utils/validation.js';
@@ -77,6 +78,7 @@ export const createReview = async (customerId, bookingId, body) => {
     }
     throw err;
   }
+  await markReviewInviteRead(bookingId);
   return toReviewResponse(await reviewModel.findReviewById(reviewId));
 };
 

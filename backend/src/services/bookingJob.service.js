@@ -2,6 +2,7 @@ import * as bookingModel from '../models/booking.model.js';
 import * as departureModel from '../models/departure.model.js';
 import { cancelBookingAndRestoreSeats } from './booking.service.js';
 import { sendPaymentReminder, notifyBookingCancelled } from './bookingNotification.service.js';
+import { createPaymentReminderNotification } from './notification.service.js';
 import { runInTransaction } from '../utils/transaction.js';
 import { getToday, daysBetween, formatDate } from '../utils/date.js';
 import { toBookingCode } from '../utils/bookingCode.js';
@@ -79,20 +80,29 @@ const pickReminder = (booking, today) => {
   return { kind: 'dat_coc', amount: getMinimumDeposit(booking.tong_tien), deadline: depositDeadline };
 };
 
+// Thông báo trên web tạo cả khi chưa cấu hình SMTP; thư gửi lỗi thì lần sau gửi lại nhưng không tạo thêm thông báo
 const sendPaymentReminders = async (today, bookings) => {
-  if (!isMailConfigured()) {
-    console.warn('[Tác vụ] Chưa cấu hình SMTP, bỏ qua việc gửi thư nhắc hạn thanh toán');
-    return 0;
-  }
-  let count = 0;
+  const mailReady = isMailConfigured();
+  if (!mailReady) console.warn('[Tác vụ] Chưa cấu hình SMTP, chỉ tạo thông báo trên web, không gửi thư nhắc hạn');
+  const count = { thongBao: 0, thu: 0 };
   for (const booking of bookings) {
     if (getOverdueReason(booking, booking.tong_da_thu, today)) continue;
     const reminder = pickReminder(booking, today);
-    if (!reminder || !(await bookingModel.claimPaymentReminder(booking.ma_don, reminder.kind))) continue;
+    if (!reminder) continue;
+    const label = `${reminder.kind === 'dat_coc' ? 'đặt cọc' : 'trả đủ'} đơn ${codeOf(booking)}, hạn ${formatDate(reminder.deadline)}`;
+    try {
+      if (await createPaymentReminderNotification(booking, reminder)) {
+        count.thongBao += 1;
+        log(`Đã tạo thông báo nhắc ${label}`);
+      }
+    } catch (err) {
+      console.error(`[Tác vụ] Không tạo được thông báo nhắc đơn #${booking.ma_don}: ${err.message}`);
+    }
+    if (!mailReady || !(await bookingModel.claimPaymentReminder(booking.ma_don, reminder.kind))) continue;
     try {
       await sendPaymentReminder(booking.ma_don, reminder);
-      count += 1;
-      log(`Đã nhắc ${reminder.kind === 'dat_coc' ? 'đặt cọc' : 'trả đủ'} đơn ${codeOf(booking)}, hạn ${formatDate(reminder.deadline)}`);
+      count.thu += 1;
+      log(`Đã gửi thư nhắc ${label}`);
     } catch (err) {
       await bookingModel.releasePaymentReminder(booking.ma_don, reminder.kind);
       console.error(`[Tác vụ] Không gửi được thư nhắc đơn #${booking.ma_don}, lần chạy sau sẽ gửi lại: ${err.message}`);
@@ -102,12 +112,12 @@ const sendPaymentReminders = async (today, bookings) => {
 };
 
 // Lỗi của một việc chỉ ghi log, các việc còn lại vẫn chạy
-const runStep = async (name, work) => {
+const runStep = async (name, work, fallback = 0) => {
   try {
     return await work();
   } catch (err) {
     console.error(`[Tác vụ] Lỗi khi ${name}: ${err.message}`);
-    return 0;
+    return fallback;
   }
 };
 
@@ -118,9 +128,13 @@ export const runBookingJobs = async () => {
     cancelOverdueBookings(today, await bookingModel.findUnpaidConfirmedBookings(today)),
   );
   // Lọc lại sau khi hủy để không nhắc đơn vừa bị hủy
-  const thuNhac = await runStep('gửi thư nhắc hạn', async () =>
-    sendPaymentReminders(today, await bookingModel.findUnpaidConfirmedBookings(today)),
+  const { thongBao: thongBaoNhac, thu: thuNhac } = await runStep(
+    'nhắc hạn thanh toán',
+    async () => sendPaymentReminders(today, await bookingModel.findUnpaidConfirmedBookings(today)),
+    { thongBao: 0, thu: 0 },
   );
-  log(`Xong: ${lichDaKhoiHanh} lịch chuyển đã khởi hành, ${donTuHuy} đơn tự hủy, ${thuNhac} thư nhắc hạn`);
-  return { lichDaKhoiHanh, donTuHuy, thuNhac };
+  log(
+    `Xong: ${lichDaKhoiHanh} lịch chuyển đã khởi hành, ${donTuHuy} đơn tự hủy, ${thongBaoNhac} thông báo nhắc hạn, ${thuNhac} thư nhắc hạn`,
+  );
+  return { lichDaKhoiHanh, donTuHuy, thongBaoNhac, thuNhac };
 };

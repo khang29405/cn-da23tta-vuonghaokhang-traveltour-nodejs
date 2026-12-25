@@ -12,7 +12,7 @@ GO
 
 -- Xóa bảng con trước, bảng cha sau (ngược thứ tự khóa ngoại)
 DROP TABLE IF EXISTS
-  YEU_CAU_TU_VAN, YEU_THICH, DANH_GIA, THANH_TOAN, DON_DAT_TOUR, LICH_KHOI_HANH,
+  THONG_BAO, YEU_CAU_TU_VAN, YEU_THICH, DANH_GIA, THANH_TOAN, DON_DAT_TOUR, LICH_KHOI_HANH,
   ANH_TOUR, LICH_TRINH, TOUR, LOAI_TOUR, PHUONG_TIEN,
   DIEM_KHOI_HANH, DIEM_DEN, NGUOI_DUNG, VAI_TRO;
 GO
@@ -208,6 +208,24 @@ CREATE TABLE YEU_CAU_TU_VAN (
   -- Nhân viên cập nhật gần nhất
   ma_nhan_vien  INT NULL CONSTRAINT FK_YEU_CAU_TU_VAN_NHAN_VIEN REFERENCES NGUOI_DUNG (ma_nguoi_dung)
 );
+
+/* ========== Chức năng thêm ở Giai đoạn 5: thông báo trên web ========== */
+
+-- Nội dung được ghi sẵn lúc tạo (không dựng lại từ đơn) để thông báo cũ vẫn đúng với lúc xảy ra
+CREATE TABLE THONG_BAO (
+  ma_thong_bao  INT IDENTITY(1, 1) CONSTRAINT PK_THONG_BAO PRIMARY KEY,
+  loai          VARCHAR(30) NOT NULL
+    CONSTRAINT CK_THONG_BAO_loai CHECK (loai IN ('nhac_coc', 'nhac_tra_du', 'xac_nhan_don', 'ghi_nhan_thanh_toan',
+                                                 'huy_don', 'moi_danh_gia', 'don_moi', 'lich_bi_huy')),
+  tieu_de       NVARCHAR(150) NOT NULL,
+  noi_dung      NVARCHAR(500) NOT NULL,
+  da_doc        BIT NOT NULL CONSTRAINT DF_THONG_BAO_da_doc DEFAULT 0,
+  ngay_tao      DATETIME2 NOT NULL CONSTRAINT DF_THONG_BAO_ngay_tao DEFAULT SYSDATETIME(),
+  ma_nguoi_dung INT NOT NULL CONSTRAINT FK_THONG_BAO_NGUOI_DUNG REFERENCES NGUOI_DUNG (ma_nguoi_dung), -- người nhận
+  -- Đơn liên quan: giao diện mở chi tiết đơn khi bấm (đường dẫn tùy vai trò người nhận)
+  ma_don        INT NULL CONSTRAINT FK_THONG_BAO_DON REFERENCES DON_DAT_TOUR (ma_don)
+);
+CREATE INDEX IX_THONG_BAO_nguoi_dung ON THONG_BAO (ma_nguoi_dung, ngay_tao DESC);
 GO
 
-PRINT N'Đã tạo xong 15 bảng. Tiếp theo: chạy seed.sql.';
+PRINT N'Đã tạo xong 16 bảng. Tiếp theo: chạy seed.sql.';

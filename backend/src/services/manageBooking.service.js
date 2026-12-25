@@ -1,6 +1,7 @@
 import AppError from '../utils/AppError.js';
 import * as bookingModel from '../models/booking.model.js';
 import { cancelBookingAndRestoreSeats } from './booking.service.js';
+import * as notificationService from './notification.service.js';
 import { notifyBookingCancelled } from './bookingNotification.service.js';
 import { runInTransaction } from '../utils/transaction.js';
 import { getToday, formatDate, addDaysToDate } from '../utils/date.js';
@@ -126,6 +127,8 @@ export const confirmBooking = (staffId, id) =>
       throw new AppError(`Đã qua ngày khởi hành ${formatDate(booking.ngay_khoi_hanh)}, không thể xác nhận đơn`, 400);
     }
     await bookingModel.markBookingConfirmed(booking.ma_don, staffId, transaction);
+    await notificationService.createConfirmedNotification(booking, getToday(), transaction);
+    await notificationService.markStaffNotificationsHandled(booking.ma_don, transaction);
   });
 
 // Hủy được đơn chờ xác nhận và đã xác nhận; phiếu thu đã có giữ nguyên làm lịch sử, tiền hoàn xử lý ngoài hệ thống
@@ -156,6 +159,7 @@ export const completeBooking = (id) =>
       );
     }
     await bookingModel.markBookingCompleted(booking.ma_don, transaction);
+    await notificationService.createReviewInviteNotification(booking, transaction);
   });
 
 const parsePayment = (body) => {
@@ -184,5 +188,10 @@ export const addPayment = (id, body) => {
     await bookingModel.insertPayment(booking.ma_don, payment, transaction);
     const status = payment.soTien === remaining ? PAYMENT_STATUS.PAID : PAYMENT_STATUS.DEPOSITED;
     await bookingModel.setPaymentStatus(booking.ma_don, status, transaction);
+    await notificationService.createPaymentNotification(
+      booking,
+      { amount: payment.soTien, method: payment.phuongThuc, paidTotal: paid + payment.soTien },
+      transaction,
+    );
   });
 };

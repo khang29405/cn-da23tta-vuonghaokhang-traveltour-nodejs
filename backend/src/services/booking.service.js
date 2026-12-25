@@ -1,6 +1,7 @@
 import AppError from '../utils/AppError.js';
 import * as bookingModel from '../models/booking.model.js';
 import * as reviewModel from '../models/review.model.js';
+import * as notificationService from './notification.service.js';
 import { runInTransaction } from '../utils/transaction.js';
 import { getToday, formatDate } from '../utils/date.js';
 import { parsePagination, buildPagination, toPaginatedData } from '../utils/pagination.js';
@@ -67,6 +68,17 @@ export const createBooking = async (customerId, body) => {
     if (!(await bookingModel.takeSeats(booking.maLichKhoiHanh, booking.soLuongKhach, transaction))) {
       throw new AppError('Lịch khởi hành không còn đủ chỗ, vui lòng thử lại', 409);
     }
+    await notificationService.createNewBookingNotification(
+      {
+        ma_don: id,
+        ngay_dat: getToday(),
+        ten_tour: departure.ten_tour,
+        ngay_khoi_hanh: departure.ngay_khoi_hanh,
+        so_luong_khach: booking.soLuongKhach,
+        ho_ten_lien_he: booking.hoTenLienHe,
+      },
+      transaction,
+    );
     return id;
   });
 
@@ -110,6 +122,11 @@ export const getMyBookingDetail = async (customerId, id) => {
 export const cancelBookingAndRestoreSeats = async (booking, transaction, { nguoiHuy, lyDoHuy = null }) => {
   await bookingModel.markBookingCancelled(booking.ma_don, { nguoiHuy, lyDoHuy }, transaction);
   await bookingModel.returnSeats(booking.ma_lich_khoi_hanh, booking.so_luong_khach, transaction);
+  await notificationService.markStaffNotificationsHandled(booking.ma_don, transaction);
+  if (nguoiHuy !== CANCELLED_BY.CUSTOMER) {
+    const paid = await bookingModel.sumPaymentsByBooking(booking.ma_don, transaction);
+    await notificationService.createCancelledNotification(booking, { nguoiHuy, lyDoHuy, paid }, transaction);
+  }
 };
 
 const CUSTOMER_CANCEL_ERRORS = {

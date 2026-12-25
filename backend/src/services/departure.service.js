@@ -3,6 +3,7 @@ import * as tourModel from '../models/tour.model.js';
 import * as departureModel from '../models/departure.model.js';
 import * as bookingModel from '../models/booking.model.js';
 import { notifyBookingCancelled } from './bookingNotification.service.js';
+import * as notificationService from './notification.service.js';
 import { runInTransaction } from '../utils/transaction.js';
 import { requireDate, requireInteger } from '../utils/validation.js';
 import { getToday, formatDate } from '../utils/date.js';
@@ -60,15 +61,19 @@ const resolveSellingStatus = (status, soChoConLai) => {
 
 // Lịch bị hủy thì đơn chờ xác nhận hủy luôn (khách chưa trả tiền). Đơn đã xác nhận giữ lại để nhân viên
 // liên hệ hoàn tiền rồi tự hủy, vì số tiền hoàn phụ thuộc chính sách và thỏa thuận với khách
+// Đơn đã xác nhận có thể đã thu tiền nên không tự hủy, chỉ báo nhân viên liên hệ khách hủy và hoàn tiền
 const cancelPendingBookingsIfCancelling = async (current, requestedStatus, transaction) => {
   if (requestedStatus !== DEPARTURE_STATUS.CANCELLED || current.trang_thai === DEPARTURE_STATUS.CANCELLED) return [];
   const bookings = await bookingModel.findPendingBookingsForUpdate(current.ma_lich_khoi_hanh, transaction);
+  const cancellation = { nguoiHuy: CANCELLED_BY.SYSTEM, lyDoHuy: DEPARTURE_CANCELLED_REASON };
   for (const booking of bookings) {
-    await bookingModel.markBookingCancelled(
-      booking.ma_don,
-      { nguoiHuy: CANCELLED_BY.SYSTEM, lyDoHuy: DEPARTURE_CANCELLED_REASON },
-      transaction,
-    );
+    await bookingModel.markBookingCancelled(booking.ma_don, cancellation, transaction);
+    await notificationService.markStaffNotificationsHandled(booking.ma_don, transaction);
+    await notificationService.createCancelledNotification(booking, { ...cancellation, paid: 0 }, transaction);
+  }
+  const confirmed = await bookingModel.findConfirmedBookingsByDeparture(current.ma_lich_khoi_hanh, transaction);
+  for (const booking of confirmed) {
+    await notificationService.createDepartureCancelledNotification(booking, transaction);
   }
   return bookings;
 };

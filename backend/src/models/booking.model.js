@@ -8,7 +8,7 @@ export const findDepartureForBooking = async (id, transaction) => {
   const request = await createRequest(transaction);
   const result = await request.input('id', sql.Int, id).query(`
     SELECT l.ma_lich_khoi_hanh, CONVERT(CHAR(10), l.ngay_khoi_hanh, 23) AS ngay_khoi_hanh,
-           l.so_cho_con_lai, l.trang_thai, t.gia, t.trang_thai_hien_thi
+           l.so_cho_con_lai, l.trang_thai, t.gia, t.trang_thai_hien_thi, t.ten_tour
     FROM LICH_KHOI_HANH l WITH (UPDLOCK, ROWLOCK)
     JOIN TOUR t ON t.ma_tour = l.ma_tour
     WHERE l.ma_lich_khoi_hanh = @id`);
@@ -55,7 +55,7 @@ export const findBookingForUpdate = async (id, transaction) => {
     SELECT d.ma_don, d.ma_khach_hang, d.trang_thai_don, d.trang_thai_thanh_toan, d.so_luong_khach, d.tong_tien,
            d.ma_lich_khoi_hanh, CONVERT(CHAR(10), l.ngay_khoi_hanh, 23) AS ngay_khoi_hanh,
            CONVERT(CHAR(10), d.ngay_dat, 23) AS ngay_dat, CONVERT(CHAR(10), d.ngay_xac_nhan, 23) AS ngay_xac_nhan,
-           l.trang_thai AS trang_thai_lich, t.so_ngay
+           l.trang_thai AS trang_thai_lich, t.so_ngay, t.ten_tour
     FROM DON_DAT_TOUR d WITH (UPDLOCK, ROWLOCK)
     JOIN LICH_KHOI_HANH l ON l.ma_lich_khoi_hanh = d.ma_lich_khoi_hanh
     JOIN TOUR t ON t.ma_tour = l.ma_tour
@@ -380,13 +380,14 @@ export const findUnpaidConfirmedBookings = async (today) => {
     .input('confirmed', sql.VarChar(20), BOOKING_STATUS.CONFIRMED)
     .input('paid', sql.VarChar(20), PAYMENT_STATUS.PAID)
     .input('departureCancelled', sql.VarChar(20), DEPARTURE_STATUS.CANCELLED).query(`
-      SELECT d.ma_don, d.tong_tien, CONVERT(CHAR(10), d.ngay_dat, 23) AS ngay_dat,
+      SELECT d.ma_don, d.ma_khach_hang, d.tong_tien, CONVERT(CHAR(10), d.ngay_dat, 23) AS ngay_dat, t.ten_tour,
              CONVERT(CHAR(10), d.ngay_xac_nhan, 23) AS ngay_xac_nhan, CONVERT(CHAR(10), l.ngay_khoi_hanh, 23) AS ngay_khoi_hanh,
              CAST(CASE WHEN d.ngay_nhac_coc IS NULL THEN 0 ELSE 1 END AS BIT) AS da_nhac_coc,
              CAST(CASE WHEN d.ngay_nhac_tra_du IS NULL THEN 0 ELSE 1 END AS BIT) AS da_nhac_tra_du,
              ${PAID_TOTAL} AS tong_da_thu
       FROM DON_DAT_TOUR d
       JOIN LICH_KHOI_HANH l ON l.ma_lich_khoi_hanh = d.ma_lich_khoi_hanh
+      JOIN TOUR t ON t.ma_tour = l.ma_tour
       WHERE d.trang_thai_don = @confirmed AND d.trang_thai_thanh_toan <> @paid
         AND l.ngay_khoi_hanh > @today AND l.trang_thai <> @departureCancelled
       ORDER BY l.ngay_khoi_hanh, d.ma_don`);
@@ -433,8 +434,26 @@ export const findPendingBookingsForUpdate = async (departureId, transaction) => 
   const result = await request
     .input('departureId', sql.Int, departureId)
     .input('pending', sql.VarChar(20), BOOKING_STATUS.PENDING).query(`
-      SELECT ma_don, ma_lich_khoi_hanh, so_luong_khach
-      FROM DON_DAT_TOUR WITH (UPDLOCK, ROWLOCK)
-      WHERE ma_lich_khoi_hanh = @departureId AND trang_thai_don = @pending`);
+      SELECT d.ma_don, d.ma_lich_khoi_hanh, d.so_luong_khach, d.ma_khach_hang, CONVERT(CHAR(10), d.ngay_dat, 23) AS ngay_dat,
+             CONVERT(CHAR(10), l.ngay_khoi_hanh, 23) AS ngay_khoi_hanh, t.ten_tour
+      FROM DON_DAT_TOUR d WITH (UPDLOCK, ROWLOCK)
+      JOIN LICH_KHOI_HANH l ON l.ma_lich_khoi_hanh = d.ma_lich_khoi_hanh
+      JOIN TOUR t ON t.ma_tour = l.ma_tour
+      WHERE d.ma_lich_khoi_hanh = @departureId AND d.trang_thai_don = @pending`);
+  return result.recordset;
+};
+
+// Đơn đã xác nhận của lịch vừa bị hủy: hệ thống không tự hủy, chỉ nhắc nhân viên liên hệ khách (Bước 47)
+export const findConfirmedBookingsByDeparture = async (departureId, transaction) => {
+  const request = await createRequest(transaction);
+  const result = await request
+    .input('departureId', sql.Int, departureId)
+    .input('confirmed', sql.VarChar(20), BOOKING_STATUS.CONFIRMED).query(`
+      SELECT d.ma_don, CONVERT(CHAR(10), d.ngay_dat, 23) AS ngay_dat, d.ho_ten_lien_he, d.so_dien_thoai_lien_he,
+             CONVERT(CHAR(10), l.ngay_khoi_hanh, 23) AS ngay_khoi_hanh, t.ten_tour, ${PAID_TOTAL} AS tong_da_thu
+      FROM DON_DAT_TOUR d
+      JOIN LICH_KHOI_HANH l ON l.ma_lich_khoi_hanh = d.ma_lich_khoi_hanh
+      JOIN TOUR t ON t.ma_tour = l.ma_tour
+      WHERE d.ma_lich_khoi_hanh = @departureId AND d.trang_thai_don = @confirmed`);
   return result.recordset;
 };

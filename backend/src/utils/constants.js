@@ -38,6 +38,18 @@ export const PAYMENT_STATUS = {
   PAID: 'da_thanh_toan',
 };
 
+// Loại thông báo trên web (THONG_BAO.loai, Bước 47); 2 loại cuối gửi cho nhân viên và quản trị
+export const NOTIFICATION_TYPES = {
+  DEPOSIT_REMINDER: 'nhac_coc',
+  FULL_PAYMENT_REMINDER: 'nhac_tra_du',
+  BOOKING_CONFIRMED: 'xac_nhan_don',
+  PAYMENT_RECORDED: 'ghi_nhan_thanh_toan',
+  BOOKING_CANCELLED: 'huy_don',
+  REVIEW_INVITE: 'moi_danh_gia',
+  NEW_BOOKING: 'don_moi',
+  DEPARTURE_CANCELLED: 'lich_bi_huy',
+};
+
 export const CONTACT_REQUEST_STATUS = {
   NEW: 'moi',
   IN_PROGRESS: 'dang_xu_ly',

@@ -17,6 +17,7 @@ import adminUserRoutes from './adminUser.routes.js';
 import profileRoutes from './profile.routes.js';
 import contactRequestRoutes from './contactRequest.routes.js';
 import manageContactRequestRoutes from './manageContactRequest.routes.js';
+import notificationRoutes from './notification.routes.js';
 
 // Gom tất cả route, gắn vào /api trong app.js
 const router = Router();
@@ -32,6 +33,7 @@ router.use('/bookings', bookingRoutes);
 router.use('/favorites', favoriteRoutes);
 router.use('/profile', profileRoutes);
 router.use('/contact-requests', contactRequestRoutes);
+router.use('/notifications', notificationRoutes);
 router.use('/manage/bookings', manageBookingRoutes);
 router.use('/manage/contact-requests', manageContactRequestRoutes);
 router.use('/admin', adminCategoryRoutes);
