@@ -93,6 +93,15 @@
   white-space: nowrap;
 }
 
+/* Hai ô đầu là tiền: chữ co theo bề rộng ô (cqi) để doanh thu hàng trăm tỷ vẫn không tràn khỏi ô */
+.stat-tile:nth-child(-n + 2) {
+  container-type: inline-size;
+}
+
+.stat-tile:nth-child(-n + 2) .stat-tile__value {
+  font-size: min(var(--text-lg), 9.5cqi);
+}
+
 /* Đẩy dòng phụ xuống đáy để liên kết của các ô cùng hàng thẳng nhau dù chữ phía trên dài ngắn khác nhau */
 .stat-tile__sub {
   margin-top: auto;
@@ -483,6 +492,10 @@
     font-size: 1.25rem;
   }
 
+  .stat-tile:nth-child(-n + 2) .stat-tile__value {
+    font-size: min(1.25rem, 9.5cqi);
+  }
+
   /* Màn vừa: lưới 6 cột để hàng trên là 2 ô tiền (mỗi ô 3 cột), hàng dưới là 3 ô số lượng (mỗi ô 2 cột) */
   .stat-tiles {
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -498,9 +511,10 @@
   }
 }
 
+/* Hai ô tiền rộng hơn ba ô số lượng vì con số dài hơn nhiều */
 @media (min-width: 1280px) {
   .stat-tiles {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1.2fr)) repeat(3, minmax(0, 1fr));
   }
 
   .stat-tile,
